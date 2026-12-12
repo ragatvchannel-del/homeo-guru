@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Homeo Guru</title>
+<meta name="claude:search" content="Homeo Guru prescription software, a homoeopathy clinic tool in Tamil, English and Hindi: type or tap symptoms for acute and chronic conditions and it suggests remedies and mother tinctures with potency, highlighting the best match. Warns about danger signs that need a hospital. Remedies go onto a prescription with patient details, dose and timing, sent straight to the patient's WhatsApp. Like a quick repertory and e-prescription pad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf6ec,#0f1d17);--ink:light-dark(#16261e,#ece6d6);--mute:light-dark(#5a6b61,#a3b0a6);--card:light-dark(#fff,#16281f);--line:light-dark(#e4dcc6,#2a3f33);--green:#1f4d3a;--gold:#b8892f;--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fdecea,#3a1512)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Tamil","Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--green);color:#f5efdf;padding:18px 0 24px}
+.hbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.lang{display:flex;gap:4px;background:#ffffff14;border-radius:99px;padding:3px}
+.lang button{border:0;background:transparent;color:#f5efdf;border-radius:99px;padding:4px 12px;min-height:36px;font-size:14px}
+.lang button[aria-pressed=true]{background:var(--gold);color:#fff}
+header h1{font-family:Fraunces,"Noto Sans Tamil","Noto Sans Devanagari",serif;font-size:clamp(26px,6vw,42px)}
+header p{margin:6px 0 16px;color:#d9d0b8;font-size:15px}
+.sbox{display:flex;gap:8px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 6px 24px #0003}
+.sbox input{flex:1;border:0;background:transparent;color:#16261e;font-size:17px;padding:10px;outline:none}
+.sbox button{border:0;background:var(--gold);color:#fff;border-radius:10px;padding:0 16px;min-height:44px;font-weight:600}
+.mode{display:inline-flex;gap:4px;background:#ffffff14;border-radius:99px;padding:3px;margin-top:14px}
+.mode button{border:0;background:transparent;color:#f5efdf;border-radius:99px;padding:6px 14px;min-height:40px;font-size:14px}
+.mode button[aria-pressed=true]{background:#f5efdf;color:var(--green);font-weight:600}
+.bmap{position:relative;max-width:460px;margin:14px auto 0;aspect-ratio:400/510}
+.bmap[hidden],.cats[hidden]{display:none}
+.bsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#lines path{fill:none;stroke:#f5efdf;stroke-opacity:.35;stroke-width:1.2}
+#lines path.on{stroke:var(--gold);stroke-opacity:1;stroke-width:2}
+#dots .d{fill:var(--gold);stroke:#f5efdf;stroke-width:1.5}
+#dots .d.on{fill:#fff;stroke:var(--gold);stroke-width:3.5}
+#dots .ring{fill:none;stroke:var(--gold);stroke-width:2;animation:pr 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pr{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(2.6)}}
+#dots .hit{fill:transparent;cursor:pointer}
+.pb{position:absolute;width:29%;transform:translateY(-50%);border:1px solid #ffffff3d;background:#0f2a1f99;color:#f5efdf;border-radius:10px;padding:5px 8px;min-height:44px;font-size:13px;line-height:1.2;backdrop-filter:blur(2px);box-shadow:0 2px 8px #0003}
+.pb.l{left:0;text-align:end}.pb.r{right:0;text-align:start}
+.pb[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
+@media(hover:hover){.pb:hover{border-color:var(--gold)}}
+.cats{margin-top:12px;display:grid;gap:10px}
+.cg{background:#ffffff0d;border:1px solid #ffffff26;border-radius:12px;overflow:hidden}
+.ch{width:100%;display:flex;align-items:center;gap:8px;border:0;background:#ffffff14;color:#f5efdf;padding:10px 12px;min-height:46px;font-size:15px;font-weight:600;text-align:start}
+.ch span:first-child{flex:1}
+.ch .n{font-size:12px;font-weight:400;background:var(--gold);color:#fff;border-radius:99px;padding:1px 8px}
+.ch .cv{font-size:20px;line-height:1;width:20px;text-align:center}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;padding:8px}
+.db{border:1px solid #e4dcc6;background:#f5efdf;color:#16261e;border-radius:8px;padding:8px 10px;min-height:44px;font-size:14px;text-align:start;line-height:1.3}
+.db[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
+.panel{margin-top:8px;background:#f5efdf;color:#16261e;border-radius:12px;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;box-shadow:0 8px 24px #0004}
+.panel:empty{display:none}
+.panel button{border:1px solid #e4dcc6;background:#fff;color:#16261e;border-radius:8px;padding:8px 10px;min-height:44px;font-size:14px;text-align:start;line-height:1.3}
+.panel button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.picked{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.picked:empty{display:none}
+.picked button{border:0;background:var(--gold);color:#fff;border-radius:99px;padding:4px 12px;min-height:36px;font-size:13px}
+</style>
+<header>
+ <div class="wrap">
+  <div class="hbar"><span style="font-size:13px;color:#d9d0b8">Prescription Software</span>
+   <div class="lang" id="lang" role="group" aria-label="Language"><button data-l="ta">தமிழ்</button><button data-l="en">English</button><button data-l="hi">हिन्दी</button></div></div>
+  <h1 data-k="title">ஹோமியோ குரு</h1>
+  <p data-k="sub"></p>
+  <form class="sbox" id="f">
+   <input id="q" type="search" autocomplete="off" data-kp="ph" aria-label="Symptoms">
+   <button type="submit" data-k="search"></button>
+  </form>
+  <div id="chips"><div class="mode" id="mode"><button type="button" data-m="body" data-k="mBody"></button><button type="button" data-m="cat" data-k="mCat"></button></div>
+  <div class="bmap" id="bodyv"><svg class="bsvg" viewBox="0 0 400 510" role="img" aria-label="Body map">
+   <defs><radialGradient id="gl" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#f5efdf" stop-opacity=".16"/><stop offset="1" stop-color="#f5efdf" stop-opacity="0"/></radialGradient>
+   <linearGradient id="bf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5efdf" stop-opacity=".30"/><stop offset="1" stop-color="#f5efdf" stop-opacity=".12"/></linearGradient></defs>
+   <ellipse cx="200" cy="255" rx="150" ry="250" fill="url(#gl)"/>
+   <g fill="url(#bf)" stroke="#d9b56a" stroke-width="1.6" stroke-linejoin="round"><path d="M208.6 83.2C211.6 85.2 206.3 92.4 209.5 95.4C212.6 98.5 221.9 99.4 227.5 101.6C233.1 103.8 239.3 104.9 243.0 108.6C246.7 112.3 248.2 116.1 249.9 123.5C251.6 131.0 252.2 143.1 253.3 153.3C254.5 163.6 255.3 175.0 256.8 184.9C258.2 194.9 260.2 203.6 261.9 213.0C263.6 222.3 265.5 232.3 267.1 241.1C268.7 249.8 270.1 259.2 271.4 265.6C272.7 272.0 274.7 274.7 274.8 279.7C275.0 284.6 273.8 292.2 272.2 295.4C270.7 298.7 267.4 300.1 265.4 298.9C263.4 297.8 261.3 293.4 260.2 288.4C259.1 283.5 259.6 277.0 258.5 269.1C257.3 261.2 255.0 250.4 253.3 241.1C251.6 231.7 249.6 222.0 248.2 213.0C246.7 203.9 245.9 195.4 244.7 186.7C243.6 177.9 242.4 168.8 241.3 160.4C240.1 151.9 238.7 136.4 237.8 135.8C237.0 135.2 237.0 147.8 236.1 156.8C235.3 165.9 232.4 179.1 232.7 190.2C233.0 201.3 236.6 213.0 237.8 223.5C239.1 234.0 240.6 241.1 240.4 253.3C240.3 265.6 238.3 282.3 237.0 297.2C235.7 312.1 233.8 330.5 232.7 342.8C231.5 355.1 230.2 360.9 230.1 370.9C230.0 380.8 232.2 390.8 231.8 402.5C231.4 414.2 228.8 430.2 227.5 441.1C226.2 451.9 223.2 460.4 224.1 467.4C224.9 474.4 232.7 479.4 232.7 483.2C232.7 487.0 228.4 489.3 224.1 490.2C219.8 491.1 209.7 491.9 206.9 488.4C204.0 484.9 206.6 478.5 206.9 469.1C207.2 459.8 208.0 445.7 208.6 432.3C209.2 418.8 210.0 400.1 210.3 388.4C210.6 376.7 210.6 373.8 210.3 362.1C210.0 350.4 209.9 333.5 208.6 318.2C207.3 303.0 204.0 279.4 202.6 270.9C201.1 262.4 200.9 267.4 200.0 267.4C199.1 267.4 198.9 262.4 197.4 270.9C196.0 279.4 192.7 303.0 191.4 318.2C190.1 333.5 190.0 350.4 189.7 362.1C189.4 373.8 189.4 376.7 189.7 388.4C190.0 400.1 190.8 418.8 191.4 432.3C192.0 445.7 192.8 459.8 193.1 469.1C193.4 478.5 196.0 484.9 193.1 488.4C190.3 491.9 180.2 491.1 175.9 490.2C171.6 489.3 167.3 487.0 167.3 483.2C167.3 479.4 175.1 474.4 175.9 467.4C176.8 460.4 173.8 451.9 172.5 441.1C171.2 430.2 168.6 414.2 168.2 402.5C167.8 390.8 170.0 380.8 169.9 370.9C169.8 360.9 168.5 355.1 167.3 342.8C166.2 330.5 164.3 312.1 163.0 297.2C161.7 282.3 159.7 265.6 159.6 253.3C159.4 241.1 160.9 234.0 162.2 223.5C163.4 213.0 167.0 201.3 167.3 190.2C167.6 179.1 164.7 165.9 163.9 156.8C163.0 147.8 163.0 135.2 162.2 135.8C161.3 136.4 159.9 151.9 158.7 160.4C157.6 168.8 156.4 177.9 155.3 186.7C154.1 195.4 153.3 203.9 151.8 213.0C150.4 222.0 148.4 231.7 146.7 241.1C145.0 250.4 142.7 261.2 141.5 269.1C140.4 277.0 140.9 283.5 139.8 288.4C138.7 293.4 136.6 297.8 134.6 298.9C132.6 300.1 129.3 298.7 127.8 295.4C126.2 292.2 125.0 284.6 125.2 279.7C125.3 274.7 127.3 272.0 128.6 265.6C129.9 259.2 131.3 249.8 132.9 241.1C134.5 232.3 136.4 222.3 138.1 213.0C139.8 203.6 141.8 194.9 143.2 184.9C144.7 175.0 145.5 163.6 146.7 153.3C147.8 143.1 148.4 131.0 150.1 123.5C151.8 116.1 153.3 112.3 157.0 108.6C160.7 104.9 166.9 103.8 172.5 101.6C178.1 99.4 187.4 98.5 190.5 95.4C193.7 92.4 188.4 85.2 191.4 83.2C194.4 81.1 205.6 81.1 208.6 83.2Z"/><ellipse cx="200" cy="56.8" rx="20.6" ry="26.3"/></g>
+   <g stroke="#d9b56a" stroke-opacity=".35" stroke-width="1" fill="none"><path d="M200 92V300"/><path d="M178 112Q200 122 222 112"/><path d="M186 196Q200 204 214 196"/></g>
+   <g id="lines"></g><g id="dots"></g></svg><div id="bbtn"></div></div>
+  <div class="cats" id="cats"></div><div class="panel" id="panel"></div><div class="picked" id="picked"></div></div>
+ </div>
+</header>
+
+<style>
+#alert{display:none;background:var(--redbg);color:var(--red);border-bottom:3px solid var(--red)}
+#alert.on{display:block}
+#alert .wrap{padding:14px 16px}
+#alert b{font-size:18px;display:block}
+#alert ul{margin:6px 0 0;padding-left:20px}
+</style>
+<section id="alert" role="alert" aria-live="assertive"><div class="wrap" id="alertIn"></div></section>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:20px 0 40px}
+@media(min-width:760px){main{grid-template-columns:minmax(0,1fr) 330px;align-items:start}#slip{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}}
+@media(min-width:1100px){main{grid-template-columns:minmax(0,1fr) 380px;gap:28px}}
+@media(min-width:1000px){
+ header .wrap{display:grid;grid-template-columns:minmax(0,1fr) 430px;column-gap:48px;align-items:start}
+ header .wrap>*{grid-column:1}
+ #chips{display:contents}
+ #chips>*{grid-column:1}
+ #chips>#bodyv{grid-column:2;grid-row:1/span 9;margin:6px 0 0;width:100%;max-width:none}
+ #chips>#cats{grid-column:1/-1}
+ #chips>.mode{justify-self:start}
+ header h1{margin-top:8px}
+}
+@media(min-width:1400px){.wrap{max-width:1320px}header .wrap{grid-template-columns:minmax(0,1fr) 480px}}
+.best{background:var(--green);color:#f5efdf;border-radius:14px;padding:14px 16px;margin-bottom:22px}
+.best h2{font-size:19px;color:#fff}
+.best p.h{margin:4px 0 8px;font-size:13px;color:#d9d0b8}
+.bi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #ffffff26}
+.bi b{font-size:17px}.bi .pot{background:#ffffff26;margin-left:4px;vertical-align:2px}.bi small{display:block;color:#d9d0b8;font-size:13px}
+.bi button{border:0;background:var(--gold);color:#fff;border-radius:10px;min-height:44px;min-width:64px;padding:0 10px;font-weight:600}
+.cond{margin-bottom:22px}
+.cond h2{font-size:22px;color:var(--green);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+:root[data-theme=dark] .cond h2{color:#cfe3d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cond h2{color:#cfe3d5}}
+.cond h2 small{font-size:14px;color:var(--mute);font-weight:400}
+.cnote{margin:6px 0 0;font-size:14px;color:var(--red)}
+.rem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.rem.top{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.rh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.star{display:block;font-size:13px;font-weight:700;color:var(--gold);margin-bottom:2px}
+.rem h3{font-size:18px;line-height:1.25}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pot{background:var(--green);color:#fff;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600;white-space:nowrap}
+.pot.q{background:var(--gold)}
+.pot.oi{background:#2f5d8a}
+.ext{font-size:12px;border:1px solid var(--red);color:var(--red);border-radius:6px;padding:0 6px}
+.rem p{margin:8px 0 0;font-size:15px}
+.rem p.use{margin-top:2px;color:var(--mute);font-size:14px}
+.pick{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;padding:8px 12px;border-radius:10px;background:light-dark(#eef4ef,#1b3328);font-size:14px}
+.pick b{color:var(--green)}:root[data-theme=dark] .pick b{color:#cfe3d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pick b{color:#cfe3d5}}
+.pick .pq b{color:var(--gold)}
+.rem.keyq{border-color:var(--gold);border-left:5px solid var(--gold);background:light-dark(#fdf8ec,#22301f)}
+.star.qs{color:#fff;background:var(--gold);display:inline-block;border-radius:6px;padding:1px 8px;margin-bottom:4px}
+.rem .dose{font-size:13px;font-weight:600;color:var(--ink);background:light-dark(#f3ead2,#22362b);border-left:3px solid var(--gold);border-radius:6px;padding:6px 10px}
+.add{flex:none;border:1px solid var(--green);background:transparent;color:inherit;border-radius:10px;min-height:44px;min-width:64px;padding:0 10px;font-weight:600}
+.add.in{background:var(--green);color:#fff}
+.empty{color:var(--mute);padding:20px 0}
+.note{font-size:13px;color:var(--mute);margin:0 0 12px}
+</style>
+<div class="wrap">
+<main>
+ <div>
+  <p class="note" data-k="disc"></p>
+  <div id="res"></div>
+ </div>
+
+<style>
+#slip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+#slip h2{font-size:20px;font-family:Fraunces,"Noto Sans Tamil","Noto Sans Devanagari",serif}
+#slip label{display:block;font-size:13px;color:var(--mute);margin-top:8px}
+#slip input,#slip textarea,#slip select{width:100%;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;min-height:44px}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px}
+.pg .w{grid-column:1/-1}
+.wrow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:6px}
+.li{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:grid;gap:8px}
+.lh{display:grid;grid-template-columns:auto minmax(0,1fr) 84px 36px;gap:8px;align-items:center}
+.lh b{color:var(--gold)}.lh .nm{font-weight:700;font-size:16px;line-height:1.25}
+.lh button{border:0;background:transparent;font-size:22px;min-height:40px;color:var(--mute);padding:0}
+.fl{display:grid;gap:3px;margin:0!important;font-size:12px!important;color:var(--mute)!important}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end}
+#slip .li select,#slip .li input{display:block;width:100%;height:44px;min-height:44px;font-size:15px;line-height:1.2;padding:0 10px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;vertical-align:top}
+#slip select{-webkit-appearance:none;appearance:none;padding-right:30px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b8892f' stroke-width='2'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important}
+#slip input[type=number]{-moz-appearance:textfield;appearance:textfield}#slip input::-webkit-inner-spin-button,#slip input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.fl>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;height:18px}
+.tm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tm button,.ac{min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:13px;padding:0 4px}
+.tm button[aria-pressed=true],.ac[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.r3{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.ac{padding:0 12px;height:44px}
+.ds{margin:0;font-size:13px;line-height:1.45;color:var(--ink);background:light-dark(#f3ead2,#22362b);border-left:3px solid var(--gold);border-radius:6px;padding:8px 10px}
+.dtag{display:block;width:fit-content;margin-top:4px;font-size:12px;font-weight:600;color:#fff;background:var(--gold);border-radius:6px;padding:1px 8px;line-height:1.5}
+.pt2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pt2 button{min-height:44px;border-radius:10px;border:1px solid var(--green);background:transparent;font-weight:600;font-size:14px;padding:4px 8px}
+.pt2 #clr{background:var(--green);color:#fff}
+.pt2 #fu[aria-expanded=true]{background:var(--gold);border-color:var(--gold);color:#fff}
+#fuBox{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg)}
+#fuList{max-height:280px;overflow-y:auto;margin-top:6px;display:grid;gap:6px}
+.fr{display:grid;gap:2px;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 10px;min-height:44px;font-size:14px}
+.fr b{font-size:15px}.fr small{color:var(--mute);font-size:13px}
+.futag{margin:8px 0 0;font-size:13px;font-weight:600;color:var(--gold)}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.acts button,.acts a{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--green);background:transparent;font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 12px;color:inherit}
+.acts #clm{flex-basis:100%;border-color:var(--red);color:var(--red)}
+.acts a.wa{background:#1e9e4a;border-color:#1e9e4a;color:#fff;flex:1 1 45%}
+.acts a.sms{background:#2f5d8a;border-color:#2f5d8a;color:#fff;flex:1 1 45%}
+#smsBox{margin-top:10px;border:1px solid #2f5d8a;border-radius:10px;padding:10px 12px;background:light-dark(#eef3f9,#16232f);font-size:14px}
+#smsBox p{margin:0 0 4px;font-weight:700;color:#2f5d8a}
+#smsBox ol{margin:0 0 8px;padding-left:20px}
+#smsBox .sb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#smsBox .sb button{min-height:44px;border-radius:8px;border:1px solid #2f5d8a;background:#2f5d8a;color:#fff;font-weight:600;font-size:13px}
+#smsBox .sb button+button{background:transparent;color:inherit}
+#smsBox pre{white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.5;max-height:160px;overflow:auto;background:var(--card);border-radius:6px;padding:8px;margin:8px 0 0}
+.acts a.wa,.acts a.sms{text-align:center;line-height:1.25;font-size:14px;padding:4px 10px;min-height:48px}
+.acts a.wa[aria-disabled=true],.acts a.sms[aria-disabled=true]{opacity:.5}
+.acts #clm{flex-basis:100%}
+#msg{font-size:14px;color:var(--gold);min-height:20px;margin-top:6px}
+</style>
+ <aside id="slip">
+  <h2 data-k="slipH"></h2>
+  <div class="pt2"><button type="button" id="clr" data-k="clear"></button><button type="button" id="fu" data-k="fu" aria-expanded="false"></button></div>
+  <div id="fuBox" hidden><input id="fuQ" type="search" autocomplete="off" data-kp="fuS" aria-label="Search patients"><div id="fuList"></div></div>
+  <p id="fuTag" class="futag" hidden></p>
+  <div class="pg"><div><label for="dr" data-k="doctor"></label><input id="dr" placeholder="Dr. "></div><div><label for="cn" data-k="clinic"></label><input id="cn"></div></div>
+  <div class="pg">
+   <div class="w"><label for="pn" data-k="pname"></label><input id="pn"></div>
+   <div><label for="pa" data-k="age"></label><input id="pa" inputmode="numeric"></div>
+   <div><label for="pd" data-k="date"></label><input id="pd" type="date"></div>
+   <div class="w"><label for="wn" data-k="mobile"></label><div class="wrow"><input id="cc" value="91" inputmode="numeric" aria-label="Country code"><input id="wn" type="tel" inputmode="numeric" placeholder="98xxxxxxxx"></div></div>
+   <div class="w"><label for="pl" data-k="place"></label><input id="pl"></div>
+  </div>
+  <div id="items"></div>
+  <label for="nt" data-k="note"></label><textarea id="nt" rows="2"></textarea>
+  <div class="acts"><a id="wa" class="wa" href="#" target="_blank" rel="noopener" aria-disabled="true" data-k="send"></a><a id="sms" class="sms" href="#" target="_blank" rel="noopener" aria-disabled="true" data-k="smsBtn"></a><button id="clm" data-k="clearMed"></button><button id="cp" data-k="copy"></button></div>
+  <div id="smsBox" hidden><p id="smsH"></p><ol><li id="sms1"></li><li id="sms2"></li><li id="sms3"></li></ol><div class="sb"><button type="button" id="smsCpT"></button><button type="button" id="smsCpN"></button></div><pre id="smsPrev"></pre></div>
+  <div id="msg" aria-live="polite"></div>
+ </aside>
+</main>
+</div>
+
+<script>
+{
+const L={
+ta:{smsH1:"SMS சீட்டு காப்பி ஆனது ✓",smsH0:"கீழே உள்ள பட்டனில் சீட்டைக் காப்பி செய்யுங்கள்",smsS1:"போனின் Messages / SMS ஆப்பைத் திறக்கவும்.",smsS2:"புதிய செய்தியில் இந்த எண்ணைப் போடவும்:",smsS3:"செய்திப் பெட்டியில் அழுத்திப் பிடித்து Paste செய்து Send அழுத்தவும்.",smsCpT:"சீட்டை காப்பி",smsCpN:"எண்ணை காப்பி",advS:"அறிவுரை: மாத்திரையை மூடியில் எடுத்து, கையால் தொடாமல் நாக்கில் போடவும். காபி, புதினா, கற்பூரம் தவிர்க்கவும்.",smsBtn:"SMS-ல் அனுப்பு",mSms:"SMS திறக்கிறது — அங்கே Send அழுத்துங்கள். திறக்காவிட்டால், சீட்டு காப்பி ஆகியுள்ளது; SMS-ல் paste செய்யுங்கள்.",forD:"நோய்",other:"மற்ற மருந்துகள்",keyQ:"★ முக்கிய மதர் டிஞ்சர்",sumFirst:"முதல் தேர்வு",sumQ:"மதர் டிஞ்சர்",fu:"ஃபாலோ-அப் நோயாளி",fuS:"பெயர் / மொபைல் எண் தேடு",fuNone:"சேமித்த நோயாளிகள் இல்லை. WhatsApp-ல் அனுப்பும்போது அல்லது காப்பி செய்யும்போது நோயாளி தானாகச் சேமிக்கப்படுவார்.",fuLoaded:"பழைய விவரம் ஏற்றப்பட்டது — மருந்துகளை மாற்றி அனுப்பலாம்.",fuLine:"ஃபாலோ-அப் வருகை — முந்தைய வருகை",visits:"வருகைகள்",last:"கடைசி",mBody:"உடல் பகுதி வாரியாக",mCat:"பிரிவு வாரியாக",formL:"வகை",qtyL:"அளவு / வேளை",dayL:"நாட்கள்",timeL:"வேளை",foodL:"உணவு",all:"எல்லா நோய்களும் (தட்டவும்)",title:"ஹோமியோ குரு",sub:"அறிகுறிகளை டைப் செய்யுங்கள் அல்லது கீழே தட்டுங்கள் — மருந்தும் potency-யும் உடனே வரும்.",ph:"எ.கா. காய்ச்சல் தாகம் இல்லை / மூட்டு வலி",search:"தேடு",gA:"அவசர நிலைகள்",gC:"நீண்டகால நோய்கள்",gQ:"மதர் டிஞ்சர்",gS:"தோல் வியாதிகள்",gHd:"தலைவலி வகைகள்",gB:"எலும்பு / முதுகெலும்பு / மூட்டு",gR:"ஆஸ்துமா / சுவாச அலர்ஜி",gK:"கற்கள் (Calculus)",gW:"மாதவிடாய் / பெண்கள் நலம்",gH:"முடி பிரச்சனைகள்",disc:"தகுதியுள்ள ஹோமியோபதி மருத்துவர் பயன்பாட்டுக்கு மட்டும். இறுதி மருந்து, potency, டோஸ் — மருத்துவர் முடிவு செய்ய வேண்டும்.",alertH:"அவசரம்: உடனே மருத்துவமனை / 108 அழைக்கவும்",alertS:"ஹோமியோ மருந்து மருத்துவமனைக்குச் செல்லும் வழியில் துணையாக மட்டும்.",best:"★ சிறந்த பரிந்துரை",first:"★ முதல் தேர்வு",bestH:"இந்த அறிகுறிகளுக்கு சிறந்த மருந்துகள்",bestHint:"மேலும் அறிகுறி சேர்த்தால் (தாகம், இரவு, அசைவு, குளிர்…) பரிந்துரை துல்லியமாகும்.",add:"சேர்",usual:"வழக்கமாக",extOnly:"வெளிப்பூச்சு மட்டும்",slipH:"மருந்துச் சீட்டு",clinic:"கிளினிக் பெயர்",doctor:"டாக்டர் பெயர்",pname:"நோயாளி பெயர்",age:"வயது",date:"தேதி",mobile:"மொபைல் (WhatsApp)",place:"ஊர்",note:"குறிப்பு",tapAdd:"மருந்தின் அருகில் “சேர்” தட்டுங்கள்.",send:"WhatsApp-ல் அனுப்பு",copy:"காப்பி",clear:"புதிய நோயாளி",clearMed:"மருந்துகளை மட்டும் அழி",mCleared:"மருந்துகள் அழிக்கப்பட்டன; நோயாளி விவரம் அப்படியே உள்ளது.",mAdd:"முதலில் மருந்து சேர்க்கவும்.",mNum:"சரியான மொபைல் எண் போடுங்கள்.",mOpen:"WhatsApp திறக்கிறது — அங்கே Send அழுத்துங்கள்.",mCopied:"காப்பி ஆனது.",mNoCopy:"காப்பி அனுமதி இல்லை.",emptyQ:"பொருந்தும் நிலை இல்லை. வேறு சொல் (காய்ச்சல், மூட்டு, Arnica) முயலுங்கள்.",emptyN:"மேலே அறிகுறி / மருந்துப் பெயர் டைப் செய்யுங்கள் அல்லது ஒரு நிலையைத் தட்டுங்கள்.",rx:"மருந்துச் சீட்டு",advT:"அறிவுரை",advice:"• மாத்திரைகளை பாட்டிலின் மூடியில் எடுத்து, கையால் தொடாமல் நேரடியாக நாக்கின் மேல் போட்டுக் கரைய விடவும்.\n• சொட்டு மருந்தை சுத்தமான கரண்டி அல்லது டம்ளரில் நீருடன் கலந்து குடிக்கவும்.\n• மருந்து நாட்களில் காபி, புதினா, கற்பூரம், கடும் வாசனைப் பொருட்களைத் தவிர்க்கவும்.\n• மருந்து பாட்டில்களை வெயில், வாசனைப் பொருட்களிலிருந்து தள்ளி, மூடி இறுக்கமாக மூடி வைக்கவும்.",days:"நாள்",often:"அடிக்கடி",acute:"அவசரம்: 15–30 நிமிடத்துக்கு ஒருமுறை, குணம் தெரிந்ததும் குறைக்கவும்",pickT:"வேளை தேர்வு செய்யவும்",noFood:"உணவு குறிப்பு இல்லை",
+ nT:(n,l)=>`${n} வேளை (${l})`,times:["காலை","மதியம்","மாலை","இரவு"],
+ forms:{oint:"களிம்பு (Ointment)",pills:"மாத்திரை (Pills)",tab:"டேப்லெட் (Biochemic)",drops:"சொட்டு (நாக்கில்)",water:"சொட்டு (நீரில் கலந்து)",ext:"வெளிப்பூச்சு"},
+ unit:{oint:"களிம்பு — பாதிக்கப்பட்ட இடத்தில் மெல்லியதாகத் தடவவும்",pills:"மாத்திரை",tab:"மாத்திரை",drops:"சொட்டு நாக்கில்",water:"சொட்டு அரை கப் நீரில் கலந்து",ext:"சொட்டு கால் கப் நீரில் கலந்து வெளியே தடவவும்"},
+ food:["உணவுக்கு 30 நிமிடம் முன்","உணவுக்கு 30 நிமிடம் பின்","வெறும் வயிற்றில்","இரவு படுக்கும் முன்","—"]},
+en:{smsH1:"SMS prescription copied ✓",smsH0:"Copy the prescription with the button below",smsS1:"Open your phone's Messages / SMS app.",smsS2:"Start a new message to:",smsS3:"Long-press the message box, Paste, and press Send.",smsCpT:"Copy prescription",smsCpN:"Copy number",advS:"Advice: tip pills into the cap and put them on the tongue without touching. Avoid coffee, mint, camphor.",smsBtn:"Send by SMS",mSms:"Opening SMS — press Send there. If it does not open, the prescription is copied; paste it into an SMS.",forD:"For",other:"Other medicines",keyQ:"★ Key mother tincture",sumFirst:"First choice",sumQ:"Mother tincture",fu:"Follow-up patient",fuS:"Search name / mobile",fuNone:"No saved patients yet. A patient is saved automatically when you send on WhatsApp or copy.",fuLoaded:"Previous details loaded — change medicines and send.",fuLine:"Follow-up visit — previous visit",visits:"visits",last:"Last",mBody:"By body part",mCat:"By category",formL:"Form",qtyL:"Dose / time",dayL:"Days",timeL:"When",foodL:"Food",all:"All conditions (tap)",title:"Homeo Guru",sub:"Type symptoms or tap a condition — remedies with potency appear instantly.",ph:"e.g. fever red face no thirst / joint pain",search:"Search",gA:"Acute",gC:"Chronic",gQ:"Mother tinctures",gS:"Skin diseases",gHd:"Headache types",gB:"Bones, spine & joints",gR:"Asthma & respiratory allergy",gK:"Stones (calculus)",gW:"Women's health",gH:"Hair problems",disc:"For qualified homoeopathic physicians. The final remedy, potency and dose are the doctor's decision.",alertH:"Emergency: go to hospital / call 108 now",alertS:"Homoeopathic remedies only as support on the way.",best:"★ Best match",first:"★ First choice",bestH:"Best remedies for these symptoms",bestHint:"Add modalities (thirst, night, motion, cold…) to sharpen the match.",add:"Add",usual:"Usual",extOnly:"External only",slipH:"Prescription",clinic:"Clinic name",doctor:"Doctor name",pname:"Patient name",age:"Age",date:"Date",mobile:"Mobile (WhatsApp)",place:"Place",note:"Notes",tapAdd:"Tap “Add” next to a remedy.",send:"Send on WhatsApp",copy:"Copy",clear:"New patient",clearMed:"Clear medicines only",mCleared:"Medicines cleared; patient details kept.",mAdd:"Add a remedy first.",mNum:"Enter a valid mobile number.",mOpen:"Opening WhatsApp — press Send there.",mCopied:"Copied.",mNoCopy:"Copy not allowed here.",emptyQ:"No match. Try another word (fever, joint, Arnica).",emptyN:"Type a symptom or remedy name above, or tap a condition.",rx:"Prescription",advT:"Instructions",advice:"• Tip the pills into the bottle cap and put them straight on the tongue without touching them; let them dissolve.\n• Mix drops with water in a clean spoon or glass.\n• Avoid coffee, mint, camphor and strong smells during treatment.\n• Keep bottles tightly closed, away from sunlight and strong smells.",days:"days",often:"Frequent",acute:"Acute: every 15–30 min, reduce as it improves",pickT:"Choose times",noFood:"No food note",
+ nT:(n,l)=>`${n} times a day (${l})`,times:["Morning","Noon","Evening","Night"],
+ forms:{oint:"Ointment",pills:"Pills",tab:"Tablets (biochemic)",drops:"Drops on tongue",water:"Drops in water",ext:"External"},
+ unit:{oint:"Ointment — apply a thin layer on the affected area",pills:"pills",tab:"tablets",drops:"drops on tongue",water:"drops in half cup water",ext:"drops in quarter cup water, apply externally"},
+ food:["30 min before food","30 min after food","Empty stomach","At bedtime","—"]},
+hi:{smsH1:"SMS पर्ची कॉपी हो गई ✓",smsH0:"नीचे के बटन से पर्ची कॉपी करें",smsS1:"फ़ोन का Messages / SMS ऐप खोलें।",smsS2:"नया संदेश इस नंबर पर:",smsS3:"संदेश बॉक्स को दबाकर रखें, Paste करें और Send दबाएँ।",smsCpT:"पर्ची कॉपी",smsCpN:"नंबर कॉपी",advS:"सलाह: गोलियाँ ढक्कन में लेकर बिना छुए जीभ पर रखें। कॉफी, पुदीना, कपूर से बचें।",smsBtn:"SMS से भेजें",mSms:"SMS खुल रहा है — वहाँ Send दबाएँ। न खुले तो पर्ची कॉपी हो गई है; SMS में पेस्ट करें।",forD:"रोग",other:"अन्य दवाएँ",keyQ:"★ मुख्य मदर टिंचर",sumFirst:"पहली पसंद",sumQ:"मदर टिंचर",fu:"फॉलो-अप मरीज़",fuS:"नाम / मोबाइल खोजें",fuNone:"अभी कोई सहेजा मरीज़ नहीं। WhatsApp पर भेजने या कॉपी करने पर मरीज़ अपने-आप सहेजा जाता है।",fuLoaded:"पिछला विवरण लोड हुआ — दवाएँ बदलकर भेजें।",fuLine:"फॉलो-अप विज़िट — पिछली विज़िट",visits:"विज़िट",last:"अंतिम",mBody:"शरीर के अंग से",mCat:"श्रेणी से",formL:"प्रकार",qtyL:"मात्रा / बार",dayL:"दिन",timeL:"समय",foodL:"भोजन",all:"सभी रोग (टैप करें)",title:"होमियो गुरु",sub:"लक्षण लिखें या नीचे टैप करें — दवा और पोटेंसी तुरंत दिखेगी।",ph:"जैसे बुखार प्यास नहीं / जोड़ों का दर्द",search:"खोजें",gA:"तीव्र रोग",gC:"पुराने रोग",gQ:"मदर टिंचर",gS:"त्वचा रोग",gHd:"सिरदर्द के प्रकार",gB:"हड्डी, रीढ़ और जोड़",gR:"दमा / श्वसन एलर्जी",gK:"पथरी",gW:"महिला स्वास्थ्य",gH:"बालों की समस्याएँ",disc:"केवल योग्य होम्योपैथिक चिकित्सक के लिए। अंतिम दवा, पोटेंसी और खुराक डॉक्टर तय करें।",alertH:"आपातकाल: तुरंत अस्पताल जाएँ / 108 पर कॉल करें",alertS:"होम्योपैथिक दवा केवल रास्ते में सहायक के रूप में।",best:"★ सर्वोत्तम सुझाव",first:"★ पहली पसंद",bestH:"इन लक्षणों के लिए सर्वोत्तम दवाएँ",bestHint:"और लक्षण (प्यास, रात, हिलना, ठंड…) जोड़ें तो सुझाव सटीक होगा।",add:"जोड़ें",usual:"सामान्यतः",extOnly:"केवल बाहरी",slipH:"पर्ची",clinic:"क्लिनिक का नाम",doctor:"डॉक्टर का नाम",pname:"मरीज़ का नाम",age:"उम्र",date:"तारीख",mobile:"मोबाइल (WhatsApp)",place:"स्थान",note:"नोट",tapAdd:"दवा के पास “जोड़ें” टैप करें।",send:"WhatsApp पर भेजें",copy:"कॉपी",clear:"नया मरीज़",clearMed:"केवल दवाएँ हटाएँ",mCleared:"दवाएँ हटा दी गईं; मरीज़ का विवरण बना है।",mAdd:"पहले दवा जोड़ें।",mNum:"सही मोबाइल नंबर डालें।",mOpen:"WhatsApp खुल रहा है — वहाँ Send दबाएँ।",mCopied:"कॉपी हो गया।",mNoCopy:"कॉपी की अनुमति नहीं।",emptyQ:"कोई मेल नहीं। दूसरा शब्द आज़माएँ (बुखार, जोड़, Arnica)।",emptyN:"ऊपर लक्षण या दवा का नाम लिखें, या कोई रोग टैप करें।",rx:"पर्ची",advT:"सलाह",advice:"• गोलियाँ बोतल के ढक्कन में निकालें और हाथ लगाए बिना सीधे जीभ पर रखकर घुलने दें।\n• बूँदों को साफ़ चम्मच या गिलास में पानी के साथ मिलाकर लें।\n• दवा के दिनों में कॉफी, पुदीना, कपूर और तेज़ गंध से बचें।\n• बोतलें कसकर बंद रखें, धूप और तेज़ गंध से दूर।",days:"दिन",often:"बार-बार",acute:"तीव्र: हर 15–30 मिनट, आराम मिलने पर कम करें",pickT:"समय चुनें",noFood:"भोजन नोट नहीं",
+ nT:(n,l)=>`दिन में ${n} बार (${l})`,times:["सुबह","दोपहर","शाम","रात"],
+ forms:{oint:"मरहम (Ointment)",pills:"गोलियाँ",tab:"टैबलेट (बायोकेमिक)",drops:"बूँदें जीभ पर",water:"बूँदें पानी में",ext:"बाहरी"},
+ unit:{oint:"मरहम — प्रभावित जगह पर पतली परत लगाएँ",pills:"गोलियाँ",tab:"टैबलेट",drops:"बूँदें जीभ पर",water:"बूँदें आधा कप पानी में",ext:"बूँदें चौथाई कप पानी में, बाहर लगाएँ"},
+ food:["खाने से 30 मिनट पहले","खाने के 30 मिनट बाद","खाली पेट","सोने से पहले","—"]}};
+const RX={ta:{r:"டாக்டர்",d:"தேதி",n:"பெயர்",a:"வயது",m:"மொபைல்",p:"ஊர்"},en:{r:"Doctor",d:"Date",n:"Name",a:"Age",m:"Mobile",p:"Place"},hi:{r:"डॉक्टर",d:"तारीख",n:"नाम",a:"उम्र",m:"मोबाइल",p:"स्थान"}};
+
+// ---------- Danger signs ----------
+const FLAGS=[
+ {k:["chest pain","நெஞ்சு வலி","nenju vali","heart attack","सीने में दर्द"],t:["நெஞ்சு வலி — மாரடைப்பு சாத்தியம்","Chest pain — possible heart attack","सीने में दर्द — हार्ट अटैक संभव"]},
+ {k:["breathless","can't breathe","மூச்சுத் திணறல்","moochu thinaral","blue lips","பேச முடியவில்லை","सांस फूल","साँस नहीं"],t:["கடும் மூச்சுத் திணறல் / உதடு நீலம்","Severe breathlessness / blue lips","तेज़ साँस फूलना / नीले होंठ"]},
+ {k:["unconscious","faint","மயக்கம்","mayakkam","not responding","बेहोश"],t:["மயக்கம் / பதிலளிக்காமை","Unconscious / not responding","बेहोशी"]},
+ {k:["fits","seizure","convulsion","வலிப்பு","valippu","दौरा","मिर्गी"],t:["வலிப்பு","Seizure","दौरा"]},
+ {k:["stroke","face droop","slurred","பக்கவாதம்","paralysis","लकवा"],t:["பக்கவாத அறிகுறி","Stroke signs (face droop, slurred speech)","लकवे के लक्षण"]},
+ {k:["heavy bleeding","அதிக ரத்தம்","ரத்தப்போக்கு","blood vomit","ரத்த வாந்தி","खून की उल्टी","ज़्यादा खून"],t:["அதிக ரத்தப்போக்கு / ரத்த வாந்தி","Heavy bleeding / vomiting blood","अधिक रक्तस्राव / खून की उल्टी"]},
+ {k:["black stool","கருப்பு மலம்","blood in urine","சிறுநீரில் ரத்தம்","काला मल","पेशाब में खून"],t:["கருப்பு மலம் / சிறுநீரில் ரத்தம் — உடனே பரிசோதனை","Black stool / blood in urine — investigate now","काला मल / पेशाब में खून — तुरंत जाँच"]},
+ {k:["snake","பாம்பு","pambu","सांप","साँप"],t:["பாம்புக்கடி — உடனே அரசு மருத்துவமனை (anti-venom)","Snake bite — government hospital now (anti-venom)","साँप का काटना — तुरंत अस्पताल (एंटी-वेनम)"]},
+ {k:["dog bite","நாய்க்கடி","naai","cat bite","monkey bite","rabies","कुत्ते"],t:["நாய்/பூனை/குரங்கு கடி — சோப்பு நீரில் 15 நிமிடம் கழுவி rabies தடுப்பூசி அவசியம்","Animal bite — wash 15 min with soap, rabies vaccine needed","जानवर का काटना — 15 मिनट साबुन से धोएँ, रेबीज़ टीका ज़रूरी"]},
+ {k:["low sugar","sugar low","சர்க்கரை குறைந்","சுகர் குறைந்","hypoglyc","शुगर कम"],t:["சர்க்கரை மிகக் குறைவு (வியர்வை, நடுக்கம், மயக்கம்) — உடனே குளுக்கோஸ் / இனிப்பு, பின் மருத்துவமனை","Low blood sugar (sweating, shaking, drowsy) — give glucose now, then hospital","शुगर बहुत कम (पसीना, काँपना, बेहोशी) — तुरंत ग्लूकोज़, फिर अस्पताल"]},
+ {k:["lip swelling","உதடு வீக்கம்","tongue swelling","நாக்கு வீக்கம்","தொண்டை வீக்கம்","throat swelling","anaphyl","होंठ सूज"],t:["உதடு / நாக்கு / தொண்டை வீக்கம் — அலர்ஜி அவசரம் (anaphylaxis)","Lip / tongue / throat swelling — allergic emergency (anaphylaxis)","होंठ / जीभ / गले में सूजन — एलर्जी आपातकाल"]},
+ {k:["bladder control","bowel control","சிறுநீர் கட்டுப்பாடு","foot drop","கால் தளர்ந்து","saddle"],t:["முதுகு வலியுடன் சிறுநீர் / மலக் கட்டுப்பாடு இழப்பு அல்லது கால் தளர்ச்சி — உடனே மருத்துவமனை (cauda equina)","Back pain with loss of bladder/bowel control or leg weakness — hospital now (cauda equina)","कमर दर्द के साथ पेशाब/मल पर नियंत्रण खोना या पैर कमज़ोर — तुरंत अस्पताल"]},
+ {k:["worst headache","sudden severe headache","thunderclap","திடீர் கடும் தலைவலி","neck stiffness","கழுத்து விறைப்பு","headache with fever and vomiting"],t:["திடீர் கடும் தலைவலி, அல்லது காய்ச்சல் + கழுத்து விறைப்பு, பார்வை இழப்பு, கை கால் தளர்ச்சியுடன் தலைவலி — உடனே மருத்துவமனை","Sudden worst-ever headache, or headache with fever and stiff neck, vision loss or weakness — hospital now","अचानक बहुत तेज़ सिरदर्द, या बुखार और गर्दन अकड़न, दृष्टि जाना या कमज़ोरी के साथ — तुरंत अस्पताल"]},
+ {k:["poison","விஷம்","pesticide","overdose","மருந்து குடித்","ज़हर"],t:["விஷம் / அதிக மருந்து","Poisoning / overdose","ज़हर / ओवरडोज़"]},
+ {k:["head injury","தலையில் அடி","தலை அடி","सिर में चोट"],t:["தலையில் அடி — வாந்தி, தூக்கக் கலக்கம், குழப்பம் இருந்தால் ஸ்கேன்","Head injury — scan if vomiting, drowsy or confused","सिर में चोट — उल्टी, नींद या भ्रम हो तो स्कैन"]},
+ {k:["fracture","எலும்பு முறிவு","bone broken","हड्डी टूट"],t:["எலும்பு முறிவு சந்தேகம் — X-ray","Suspected fracture — X-ray","हड्डी टूटने का शक — एक्स-रे"]},
+ {k:["infant fever","பச்சிளம்","newborn","3 month","नवजात"],t:["3 மாதத்துக்குக் குறைவான குழந்தைக்குக் காய்ச்சல்","Fever in a baby under 3 months","3 महीने से छोटे शिशु को बुखार"]},
+ {k:["dengue","டெங்கு","gum bleeding","ஈறு ரத்தம்","डेंगू"],t:["டெங்கு எச்சரிக்கை — platelet பரிசோதனை","Dengue warning — platelet test","डेंगू चेतावनी — प्लेटलेट जाँच"]},
+ {k:["no urine","சிறுநீர் இல்லை","dehydration","நீர்ச்சத்து","sunken eyes","पेशाब नहीं"],t:["கடும் நீர்ச்சத்து இழப்பு — ORS / IV","Severe dehydration — ORS / IV fluids","गंभीर पानी की कमी — ORS / ड्रिप"]},
+ {k:["heat stroke","no sweat","confusion","குழப்பம்","लू लगना"],t:["வெப்பத் தாக்கு — உடலை உடனே குளிர்விக்கவும்","Heat stroke — cool the body now","लू — शरीर को तुरंत ठंडा करें"]},
+ {k:["large burn","face burn","electric","மின்சாரம்","करंट"],t:["பெரிய / முகத் தீக்காயம் அல்லது மின் அதிர்ச்சி","Large or facial burn, or electric shock","बड़ा / चेहरे का जलना या करंट"]},
+ {k:["severe abdominal","appendix","கடும் வயிற்று வலி","right lower","तेज़ पेट दर्द"],t:["கடும் வயிற்று வலி — appendicitis சாத்தியம்","Severe abdominal pain — possible appendicitis","तेज़ पेट दर्द — अपेंडिक्स संभव"]}
+];
+
+// ---------- Conditions & remedies: [name, potency, Tamil indication, English indication, external] ----------
+const D=[
+ {id:"fever",ta:"காய்ச்சல்",en:"Fever",k:["fever","காய்ச்சல்","kaichal","jwaram","flu","temperature","chill","குளிர்"],r:[
+  ["Aconitum napellus","30C","திடீர் காய்ச்சல், குளிர்ந்த வறண்ட காற்று / பயத்துக்குப் பின்; அமைதியின்மை, பயம், அதிக தாகம்","Sudden onset, first hours, after cold wind or fright"],
+  ["Belladonna","30C / 200C","கடும் காய்ச்சல், முகம் சிவந்து சூடு, கண் விரிவு, துடிக்கும் தலைவலி; தாகம் குறைவு","High fever, red hot face, throbbing, dilated pupils"],
+  ["Ferrum phosphoricum","6X","ஆரம்ப நிலை மிதமான காய்ச்சல், தெளிவான அறிகுறி இல்லை","Early stage, mild, few symptoms"],
+  ["Gelsemium","30C","ஃப்ளூ, தூக்கக் கலக்கம், கண் இமை கனம், நடுக்கம், தாகம் இல்லை","Flu, drowsy, heavy eyelids, chills up spine, thirstless"],
+  ["Bryonia alba","30C","அசைந்தால் மோசம், அதிக தாகம் (நிறைய தண்ணீர்), உதடு வறட்சி, எரிச்சல்","Worse any motion, great thirst for large quantities"],
+  ["Eupatorium perfoliatum","30C","எலும்பை உடைப்பது போன்ற உடல் வலி, கண்வலி","Bone-breaking body pains (viral fevers)"],
+  ["Rhus toxicodendron","30C","உடல் வலி, அமைதியின்மை, அசைந்தால் நல்லது","Aching, restless, better moving"],
+  ["Arsenicum album","30C","அமைதியின்மை, பயம், சிறிது சிறிதாக அடிக்கடி தாகம், நள்ளிரவில் அதிகம்","Restless, anxious, thirst for small sips, worse after midnight"],
+  ["China officinalis","30C","குறிப்பிட்ட நேரத்தில் வரும் காய்ச்சல், அதிக வியர்வை, பலவீனம்","Periodic fever with sweating and weakness"],
+  ["Ocimum sanctum (துளசி)","Q","சளி, இருமலுடன் கூடிய காய்ச்சலுக்குத் துணை மருந்து","Supportive in fever with cold and cough"],
+  ["Andrographis paniculata (நிலவேம்பு)","Q","காய்ச்சல், பசியின்மை, வாய் கசப்பு","Fever with loss of appetite, bitter taste"],
+  ["Echinacea angustifolia","Q","தொற்றுக் காய்ச்சல், உடல் சோர்வு","Infective states, prostration"]]},
+ {id:"cold",ta:"சளி / ஜலதோஷம்",en:"Cold & coryza",k:["cold","சளி","sali","jaladosham","ஜலதோஷம்","sneez","தும்மல்","running nose","மூக்கு"],r:[
+  ["Allium cepa","30C","எரியும் நீர் போன்ற மூக்கு ஒழுகல், கண்ணீர் எரியாது, தும்மல்","Burning watery nasal discharge, bland tears"],
+  ["Euphrasia","30C","எரியும் கண்ணீர், மூக்கு ஒழுகல் எரியாது","Burning tears, bland nasal discharge"],
+  ["Arsenicum album","30C","மெல்லிய எரியும் ஒழுகல், குளிர் உணர்வு, சிறு சிறு குடிப்பு","Thin burning discharge, chilly, sips"],
+  ["Nux vomica","30C","இரவில் மூக்கடைப்பு, காலையில் தும்மல், எரிச்சல்","Blocked at night, sneezing mornings, irritable"],
+  ["Pulsatilla","30C","கெட்டியான மஞ்சள் சளி, தாகம் இல்லை, திறந்த காற்றில் நல்லது","Thick yellow bland mucus, thirstless, better open air"],
+  ["Natrum muriaticum","30C","முட்டை வெள்ளை போல நீர்வடிதல், தும்மல், வாசனை / ருசி இழப்பு","Watery egg-white discharge, sneezing, loss of smell and taste"],
+  ["Kali bichromicum","30C","கெட்டியான, இழுபடும் சளி, மூக்கடைப்பு","Thick, stringy discharge, blocked nose"],
+  ["Sambucus nigra","30C","குழந்தைகளின் மூக்கடைப்பு, பால் குடிக்கும்போது மூச்சு விட முடியாமை","Infant snuffles, cannot breathe while feeding"],
+  ["Ocimum sanctum (துளசி)","Q","சளி, தும்மல், மூக்கடைப்பு","Coryza, sneezing, blocked nose"]]},
+ {id:"cough",ta:"இருமல்",en:"Cough",k:["cough","இருமல்","irumal","kabam","கபம்","croup","whooping"],r:[
+  ["Bryonia alba","30C","வறட்டு இருமல், நெஞ்சைப் பிடித்துக்கொள்ளும் வலி, அசைவில் மோசம்","Dry painful cough, holds chest"],
+  ["Spongia tosta","30C","குரைப்பது போன்ற (croupy) வறட்டு இருமல், ரம்பம் அறுப்பது போல ஒலி","Barking, sawing croupy cough"],
+  ["Drosera","30C","இரவில் தொடர் இழுப்பு இருமல், வாந்தி வரை","Spasmodic night cough, whooping"],
+  ["Antimonium tartaricum","30C","நெஞ்சில் கொர கொர சளி, வெளியே வராது","Loud rattling, cannot expectorate"],
+  ["Hepar sulphuris","30C","தளர்ந்த இருமல், குளிர்க் காற்றுக்கு மிகவும் உணர்திறன்","Loose rattling, very sensitive to cold"],
+  ["Rumex crispus","30C","குளிர் காற்றில் தொண்டை அரிப்புடன் வறட்டு இருமல்","Dry tickling cough, worse cold air"],
+  ["Phosphorus","30C","வறட்டு இருமல், குரல் கரகரப்பு, பேசினால் அதிகம், குளிர்ந்த நீர் விருப்பம்","Dry hacking cough with hoarseness, worse talking, wants cold drinks"],
+  ["Ipecacuanha","30C","இருமலுடன் குமட்டல், வாந்தி, நெஞ்சில் சளிக் கரகரப்பு","Cough with nausea, gagging, rattling chest"],
+  ["Justicia adhatoda (ஆடாதொடை)","Q","சளியுடன் இருமல், நெஞ்சு அடைப்பு","Cough with coryza, chest congestion"],
+  ["Ocimum sanctum (துளசி)","Q","சளி இருமல், தொண்டை கரகரப்பு","Cough with cold"]]},
+ {id:"throat",ta:"தொண்டை வலி",en:"Sore throat",k:["throat","தொண்டை","thondai","tonsil","விழுங்க"],r:[
+  ["Belladonna","30C","திடீர், சிவந்த வறண்ட தொண்டை, வலது பக்கம்","Sudden, bright red, dry, right side"],
+  ["Mercurius solubilis","30C","வாய் துர்நாற்றம், அதிக உமிழ்நீர், இரவில் மோசம்","Offensive breath, salivation, worse night"],
+  ["Hepar sulphuris","30C","முள் குத்துவது போல வலி, சீழ் ஆரம்பம்","Splinter-like pain, suppurating"],
+  ["Lachesis","30C","இடது பக்கம், சூடான பானத்தில் மோசம்","Left side, worse warm drinks"],
+  ["Phytolacca","30C","கருஞ்சிவப்பு, விழுங்கும்போது காதுக்கு வலி","Dark red, pain to ears on swallowing"],
+  ["Apis mellifica","30C","வீங்கிய, குத்தும் வலியுள்ள தொண்டை, குளிர்ந்ததில் குறையும்","Swollen, stinging throat, better cold drinks"],
+  ["Lycopodium clavatum","30C","வலது பக்கம் தொடங்கும் தொண்டை வலி, சூடான பானத்தில் குறையும்","Right-sided sore throat, better warm drinks"],
+  ["Baryta carbonica","30C","அடிக்கடி வரும் டான்சில் வீக்கம், பெரிய டான்சில்","Recurrent tonsillitis, enlarged tonsils"],
+  ["Ferrum phosphoricum","6X","தொடக்க நிலை தொண்டை அழற்சி, லேசான காய்ச்சல்","Early stage inflammation with mild fever"]]},
+ {id:"injury",ta:"அடிபட்டது / காயம்",en:"Injury & bruise",k:["injury","fall","bruise","அடி","adi","காயம்","விழுந்","வீக்கம்","accident","blunt"],r:[
+  ["Arnica montana","30C / 200C","அடி, சதை நசுங்கல், அதிர்ச்சி; “எனக்கு ஒன்றும் இல்லை” என்பார்","Bruising, trauma, shock; says nothing is wrong"],
+  ["Hypericum","30C","நரம்பு அதிகமுள்ள பகுதிகள் — விரல், நகம், முதுகுத்தண்டு; சுடும் வலி","Crushed fingers, nerve injury, shooting pains"],
+  ["Ruta graveolens","30C","தசைநார் (tendon), எலும்புச் சவ்வு அடி","Tendons, periosteum"],
+  ["Bellis perennis","30C","ஆழமான உள் தசை அடி","Deep tissue trauma"],
+  ["Symphytum","30C","எலும்பு முறிவு சேர (கட்டு போட்ட பின்)","Fracture healing, after setting"],
+  ["Ledum palustre","30C","குத்துக்காயம், கண்ணில் அடி (கருவளையம்), குளிர்ந்த ஒத்தடத்தில் குறையும்","Puncture wounds, black eye, better cold application"],
+  ["Hamamelis","30C","அடியால் ரத்தக்கட்டு, கருமையான ரத்தக் கசிவு","Bruising with dark venous bleeding"],
+  ["Arnica montana","Q","தோல் உடையாத அடி, வீக்கத்துக்கு வெளிப்பூச்சு — திறந்த காயத்தில் தடவக் கூடாது","External only, unbroken skin",1],
+  ["Arnica montana","Ointment","தோல் உடையாத அடி, வீக்கம் — திறந்த காயத்தில் தடவக் கூடாது","Bruises on unbroken skin only",1]]},
+ {id:"cut",ta:"வெட்டுக்காயம்",en:"Cuts & wounds",k:["cut","wound","வெட்டு","vettu","கீறல்","puncture","nail","ஆணி","முள்"],r:[
+  ["Arnica montana","30C","காயத்துடன் அதிர்ச்சி, ரத்தக்கட்டு, வலி","Shock and bruising with the injury"],
+  ["Silicea","30C","முள், சிராய் போன்றவை வெளியே வர, தாமதமாக ஆறும் காயம்","Helps expel splinters, slow-healing wounds"],
+  ["Calendula officinalis","Q","காயத்தைச் சுத்தம் செய்து நீரில் கலந்து தடவவும்; சீழ் வராமல் ஆற உதவும்","Wash and dress wounds",1],
+  ["Hypericum","Q","நரம்பு வலியுள்ள காயத்துக்கு வெளிப்பூச்சு","External dressing for nerve-rich wounds",1],
+  ["Staphysagria","30C","கூர்மையான வெட்டு, அறுவை சிகிச்சைக் காயம்","Clean incised wounds"],
+  ["Ledum palustre","30C","ஆணி / முள் குத்திய காயம், குளிர்ச்சியில் நல்லது","Puncture wounds, better cold"],
+  ["Hypericum","30C","நரம்பு வலி, சுடும் வலி","Shooting nerve pain"],
+  ["Calendula officinalis","Ointment","காயத்தைச் சுத்தம் செய்தபின் மெல்லியதாகத் தடவவும்","Thin layer after cleaning the wound",1]]},
+ {id:"sprain",ta:"சுளுக்கு",en:"Sprain & strain",k:["sprain","சுளுக்கு","sulukku","strain","twist","back pain","முதுகு"],r:[
+  ["Rhus toxicodendron","30C","ஆரம்ப அசைவில் வலி, தொடர்ந்து அசைந்தால் நல்லது","Worse first motion, better continued motion"],
+  ["Bryonia alba","30C","சிறு அசைவிலும் மோசம், அசையாமல் இருந்தால் நல்லது","Worse any motion"],
+  ["Ruta graveolens","30C","தசைநார், மணிக்கட்டு, கணுக்கால்","Tendons, wrist, ankle"],
+  ["Arnica montana","30C","அடியுடன் கூடிய சுளுக்கு","With bruising"],
+  ["Ledum palustre","30C","கணுக்கால் சுளுக்கு, வீக்கம், குளிர்ந்ததில் குறையும்","Ankle sprain with swelling, better cold"],
+  ["Bellis perennis","30C","ஆழமான தசைக் காயம், அதிக எடை தூக்கியதால் வலி","Deep muscle strain, from heavy lifting"],
+  ["Strontium carbonicum","30C","பழைய கணுக்கால் சுளுக்கு, நீடிக்கும் வீக்கம்","Old ankle sprain with lasting swelling"],
+  ["Arnica montana","Ointment","சுளுக்கிய இடத்தில் தடவி மென்மையாகத் தேய்க்கவும்","Rub gently on the sprain",1],
+  ["Rhus toxicodendron","Ointment","விறைப்புடன் சுளுக்கு, தசைப் பிடிப்பு","Sprain with stiffness",1]]},
+ {id:"burn",ta:"தீக்காயம்",en:"Burns",k:["burn","தீ","theekayam","தீக்காயம்","scald","சுடு"],r:[
+  ["Cantharis","30C","எரிச்சல், கொப்புளம் (2nd degree)","Burning, blisters"],
+  ["Urtica urens","30C","சிறிய முதல்நிலை தீக்காயம், குத்தும் எரிச்சல்","Minor first-degree, stinging"],
+  ["Causticum","30C","ஆழமான, தாமதமாக ஆறும் தீக்காயம்","Deeper burns, slow healing"],
+  ["Arnica montana","30C","அதிர்ச்சிக்கு","For shock"],
+  ["Arsenicum album","30C","எரிச்சல், அமைதியின்மை, சூட்டில் குறையும் தீக்காய வலி","Burning pain with restlessness, better warmth"],
+  ["Hepar sulphuris","30C","சீழ் பிடிக்கும் தீக்காயம், தொட்டால் வலி","Burn turning septic, very sensitive to touch"],
+  ["Urtica urens","Q","சிறிய தீக்காயம் — நீரில் கலந்து ஈரத்துணியால் ஒற்றடம்","Diluted compress for minor burns",1],
+  ["Calendula officinalis","Q","தீக்காயம் ஆறும் நிலையில் வெளிப்பூச்சு","Dressing while healing",1],
+  ["Calendula officinalis","Ointment","சிறிய தீக்காயம் ஆற, மெல்லியதாகத் தடவவும்","Thin layer on minor burns to aid healing",1],
+  ["Cantharis","Ointment","கொப்புளமுள்ள தீக்காய எரிச்சலுக்கு","For burning, blistered burns",1],
+  ["Urtica urens","Ointment","சிறிய தீக்காயம், குத்தும் எரிச்சல்","Minor burns with stinging",1]]},
+ {id:"bite",ta:"பூச்சிக்கடி",en:"Insect bite & sting",k:["bite","sting","பூச்சி","தேனீ","bee","wasp","குளவி","கொசு","mosquito","எறும்பு","ant"],r:[
+  ["Apis mellifica","30C","இளஞ்சிவப்பு நிற வீக்கம், குத்தும் வலி, குளிர்ச்சியில் நல்லது","Rosy puffy swelling, stinging, better cold"],
+  ["Ledum palustre","30C","கடிபட்ட இடம் குளிர்ந்திருக்கும், குளிர்ச்சியில் நல்லது","Bite area cold, better cold"],
+  ["Hypericum","30C","சுடும் நரம்பு வலி","Shooting pains"],
+  ["Urtica urens","30C","அரிப்பு, தடிப்பு","Itching, hives"],
+  ["Staphysagria","30C","கொசுக்கடி அதிக அரிப்பு, குழந்தைகளில்","Itchy mosquito bites, in children"],
+  ["Caladium seguinum","30C","எரிச்சலும் அரிப்பும் உள்ள பூச்சிக்கடி","Burning, itching insect bites"],
+  ["Ledum palustre","Q","கடிபட்ட இடத்தில் நீரில் கலந்து தடவவும்","Local application on bites",1],
+  ["Urtica urens","Ointment","அரிப்பு, எரிச்சல் உள்ள கடியில்","On itchy, burning bites",1]]},
+ {id:"vomit",ta:"வாந்தி / உணவு விஷம்",en:"Vomiting & food poisoning",k:["vomit","வாந்தி","vanthi","nausea","குமட்டல்","food poison","உணவு"],r:[
+  ["Arsenicum album","30C","வாந்தி + பேதி, எரிச்சல், பயம், சிறு சிறு குடிப்பு, சோர்வு","Vomiting with diarrhoea, anxiety, sips, weak"],
+  ["Ipecacuanha","30C","தொடர் குமட்டல், வாந்தி எடுத்தும் சரியாகாது, நாக்கு சுத்தம்","Persistent nausea, not relieved, clean tongue"],
+  ["Nux vomica","30C","அதிகம் சாப்பிட்ட பின், மது அல்லது இரவு விழிப்புக்குப் பின்","After overeating, alcohol, late nights"],
+  ["Veratrum album","30C","அதிக வாந்தி-பேதி, குளிர் வியர்வை, சோர்ந்து விழுதல்","Profuse, cold sweat, collapse — refer urgently"],
+  ["Phosphorus","30C","குடித்த நீர் வயிற்றில் சூடானதும் வாந்தி","Vomits water as soon as it warms in the stomach"],
+  ["Aethusa cynapium","30C","குழந்தைகள் பாலைத் தயிர் போலக் கட்டியாக வாந்தி எடுத்தல்","Infants vomit curdled milk"],
+  ["China officinalis","30C","நீர் இழப்புக்குப் பின் பலவீனம்","Weakness after loss of fluids"]]},
+ {id:"diarr",ta:"வயிற்றுப்போக்கு",en:"Diarrhoea",k:["diarr","loose","பேதி","bedhi","வயிற்றுப்போக்கு","motion"],r:[
+  ["Podophyllum","30C","பீய்ச்சியடிக்கும் அதிக, வலியில்லாத பேதி; காலையில் மோசம்","Profuse gushing painless, early morning"],
+  ["Aloe socotrina","30C","அவசர உணர்வு, கட்டுப்படுத்த முடியாது","Sudden urgency"],
+  ["China officinalis","30C","நீர் இழப்புக்குப் பின் சோர்வு, வயிறு உப்புசம்","Weakness after fluid loss"],
+  ["Arsenicum album","30C","எரிச்சல், பயம், சோர்வு, இரவில் மோசம்","Burning, anxious, worse after midnight"],
+  ["Croton tiglium","30C","சாப்பிட்டவுடன் / குடித்தவுடன் பீய்ச்சியடிக்கும் மஞ்சள் நீர்ப்போக்கு","Gushing yellow watery stool, worse eating or drinking"],
+  ["Veratrum album","30C","அதிக நீர்ப்போக்குடன் குளிர் வியர்வை, சோர்வு","Profuse stool with cold sweat and collapse"],
+  ["Sulphur","30C","அதிகாலையில் படுக்கையிலிருந்து எழுப்பும் வயிற்றுப்போக்கு","Early-morning diarrhoea that drives out of bed"],
+  ["Chamomilla","30C","பல் முளைக்கும்போது பச்சை நிற வயிற்றுப்போக்கு, எரிச்சலான குழந்தை","Green stool during teething, irritable child"],
+  ["Aegle marmelos (வில்வம்)","Q","சீதம் கலந்த பேதி, வயிற்று இரைச்சல்","Diarrhoea with mucus"],
+  ["Holarrhena antidysenterica (குடசப்பாலை)","Q","சீதபேதி — ரத்தம் இருந்தால் பரிசோதனை அவசியம்","Dysentery; investigate if blood"]]},
+ {id:"colic",ta:"வயிற்று வலி",en:"Colic & stomach pain",k:["stomach","colic","வயிற்று வலி","vayiru","gas","வாயு","bloat","cramp"],r:[
+  ["Colocynthis","30C","முன்னே குனிந்து அழுத்தினால் வலி குறையும்; கோபத்துக்குப் பின்","Bends double, better hard pressure"],
+  ["Magnesia phosphorica","6X","வெந்நீர் ஒத்தடத்தில் நல்லது, பிடிப்பு வலி","Cramping, better warmth (dissolve in hot water)"],
+  ["Chamomilla","30C","குழந்தைகள், கோபம், தூக்கிக்கொண்டு நடந்தால் நல்லது","Children, angry, better being carried"],
+  ["Carbo vegetabilis","30C","வயிறு உப்புசம், ஏப்பம் வந்தால் நல்லது","Bloating, better belching"],
+  ["Dioscorea villosa","30C","பின்னால் வளைந்து நிமிர்ந்தால் குறையும் வயிற்று வலி","Colic better bending backwards"],
+  ["Nux vomica","30C","அதிகம் சாப்பிட்டதால் / காரமான உணவால் வயிற்று வலி","Pain after overeating or spicy food"],
+  ["Lycopodium clavatum","30C","சிறிது சாப்பிட்டாலே வயிறு உப்புசம், வாயு","Bloating and gas after a little food"],
+  ["Carica papaya","Q","அஜீரணம், உணவு செரிக்காமை","Indigestion"]]},
+ {id:"head",g:"hd",ta:"தலைவலி (பொது)",en:"Headache (general)",k:["headache","தலைவலி","thalaivali","migraine","head"],r:[
+  ["Belladonna","30C","துடிக்கும் வலி, முகம் சிவப்பு, வெளிச்சம் / சத்தத்தில் மோசம்","Throbbing, red face, worse light & noise"],
+  ["Glonoinum","30C","வெயிலுக்குப் பின், தலை வெடிப்பது போல","After sun, bursting"],
+  ["Nux vomica","30C","இரவு விழிப்பு, காபி, மது, அதிக வேலைக்குப் பின்","After late nights, coffee, overwork"],
+  ["Bryonia alba","30C","கண்ணை அசைத்தாலும் மோசம்","Worse slightest motion"],
+  ["Gelsemium","30C","பின்தலை வலி, கனமான இமை","Back of head, heavy eyelids"],
+  ["Natrum muriaticum","200C","சுத்தியால் அடிப்பது போன்ற தலைவலி, வெயிலால், படிப்பால்","Hammering headache from sun or study"],
+  ["Silicea","30C","பின் கழுத்தில் தொடங்கி கண்ணுக்கு மேல் வரும் தலைவலி","Starts at nape, settles over the eyes"],
+  ["Kali phosphoricum","6X","மன உழைப்பு, சோர்வால் தலைவலி","Headache from mental fatigue"]]},
+ {id:"sun",ta:"வெயில் தாக்கம்",en:"Sun & heat",k:["sun","heat","வெயில்","veyil","sunstroke"],r:[
+  ["Glonoinum","30C","தலை வெடிப்பது போல, முகம் சிவப்பு","Bursting head, flushed"],
+  ["Belladonna","30C","சூடான சிவந்த தோல், துடிப்பு","Hot red skin, throbbing"],
+  ["Natrum muriaticum","30C","வெயிலில் மோசமாகும் தலைவலி","Sun headaches"],
+  ["Antimonium crudum","30C","வெயில் வெப்பத்தால் சோர்வு, வெள்ளை நாக்கு","Exhaustion from sun heat, white-coated tongue"],
+  ["Carbo vegetabilis","30C","மயக்கம், குளிர்ந்த உடல், காற்று வீச வேண்டும்","Collapse, cold body, wants to be fanned"],
+  ["Lachesis","30C","வெயிலில் அதிகமாகும் தலைவலி, கழுத்தில் இறுக்கம் பிடிக்காது","Worse from sun, cannot bear tightness at neck"]]},
+ {id:"tooth",ta:"பல்வலி",en:"Toothache",k:["tooth","பல்","pal vali","பல்வலி","gum","ஈறு"],r:[
+  ["Plantago major","30C","பல்வலி, காது வரை பரவும் வலி","Toothache extending to ear"],
+  ["Coffea cruda","30C","குளிர்ந்த நீரை வாயில் வைத்தால் குறையும் பல்வலி","Toothache better holding ice-cold water"],
+  ["Magnesia phosphorica","6X","நரம்பு வலி போன்ற பல்வலி, சூட்டில் குறையும்","Neuralgic toothache, better warmth"],
+  ["Kreosotum","30C","விரைவாகச் சொத்தையாகும் பல், ஈறு ரத்தம்","Rapid tooth decay, bleeding gums"],
+  ["Staphysagria","30C","கருப்பாகிச் சொத்தையான பல், தொட்டால் வலி","Blackened decayed teeth, sensitive to touch"],
+  ["Plantago major","Q","பஞ்சில் 2–3 சொட்டு நனைத்து வலிக்கும் பல்லில் வைக்கவும்","On cotton locally",1],
+  ["Chamomilla","30C","தாங்க முடியாத வலி, சூடான பானத்தில் மோசம்","Unbearable, worse warm drinks"],
+  ["Hepar sulphuris","30C","சீழ்க் கட்டி, தொட்டால் வலி","Abscess, very sensitive"],
+  ["Mercurius solubilis","30C","இரவில் மோசம், உமிழ்நீர் அதிகம்","Worse night, salivation"]]},
+ {id:"mouth",ta:"வாய்ப்புண்",en:"Mouth ulcers",k:["mouth ulcer","வாய்ப்புண்","வாய் புண்","vaai pun","ulcer mouth","aphthae","நாக்கில் புண்","छाले","chhale"],note:"3 வாரத்துக்கு மேல் ஆறாத புண், குறிப்பாக புகையிலை / பான் பயன்படுத்துபவர் — பரிசோதனை அவசியம்.",r:[
+  ["Mercurius solubilis","30C","அதிக உமிழ்நீர், வாய் துர்நாற்றம், இரவில் மோசம்","Salivation, offensive breath, worse night"],
+  ["Borax","30C","வெள்ளைப் புண், குழந்தைகள், சாப்பிடும்போது ரத்தம்","White aphthae, children, bleed on eating"],
+  ["Acidum nitricum","30C","முள் குத்துவது போல வலி, வாயின் ஓரங்களில் புண்","Splinter-like pain, cracks at mouth corners"],
+  ["Kali muriaticum","6X","வெள்ளைப் படலத்துடன் புண் (biochemic)","Ulcers with white coating"],
+  ["Natrum muriaticum","200C","மன அழுத்தத்துக்குப் பின் திரும்பத் திரும்ப வரும் புண்","Recurrent ulcers after stress"],
+  ["Kali bichromicum","30C","ஆழமான, வட்டமான வாய்ப்புண்","Deep, punched-out ulcers"],
+  ["Acidum sulphuricum","30C","வாய்ப்புண், ஈறு ரத்தம், பலவீனம்","Mouth ulcers with bleeding gums and weakness"],
+  ["Calendula officinalis","Q","சில சொட்டு நீரில் கலந்து வாய் கொப்பளிக்கவும்","Diluted mouthwash",1]]},
+ {id:"teeth",ta:"குழந்தைகளுக்குப் பல் முளைத்தல்",en:"Teething",k:["teething","பல் முளை","baby","குழந்தை"],r:[
+  ["Chamomilla","30C","எரிச்சல், ஒரு கன்னம் சிவப்பு, தூக்கிக்கொண்டால் மட்டும் அமைதி","Irritable, one red cheek, wants carrying"],
+  ["Calcarea phosphorica","6X","தாமதமான பல் முளைப்பு","Slow teething"],
+  ["Belladonna","30C","பல் முளைக்கும்போது சிவந்த சூடான முகம், காய்ச்சல்","Red hot face and fever while teething"],
+  ["Calcarea carbonica","30C","தாமதமாகப் பல் முளைத்தல், தலையில் வியர்வை","Slow teething, sweaty head"],
+  ["Kreosotum","30C","வலியுடன் பல் முளைத்தல், அமைதியின்மை, விரைவில் சொத்தை","Painful teething, restless, early decay"],
+  ["Podophyllum","30C","பல் முளைக்கும்போது வயிற்றுப்போக்கு","Diarrhoea during teething"]]},
+ {id:"ear",ta:"காதுவலி",en:"Earache",k:["ear","காது","kaadhu","kathu"],r:[
+  ["Belladonna","30C","திடீர், துடிக்கும் வலி, காய்ச்சலுடன்","Sudden, throbbing, with fever"],
+  ["Chamomilla","30C","தாங்க முடியாத வலி, கோபம்","Unbearable, angry"],
+  ["Pulsatilla","30C","இரவில் மோசம், அழுகை, ஆறுதல் தேடும்","Worse night, weepy, wants comfort"],
+  ["Hepar sulphuris","30C","சீழ் ஆரம்பம், குளிர்க் காற்றுக்கு உணர்திறன்","Suppuration, sensitive to cold air"],
+  ["Mercurius solubilis","30C","சீழ் வடியும் காது, இரவில் வலி அதிகம்","Discharging ear, pain worse at night"],
+  ["Ferrum phosphoricum","6X","தொடக்க நிலைக் காது வலி, லேசான காய்ச்சல்","Early earache with mild fever"],
+  ["Silicea","30C","நீண்ட நாள் காது சீழ்","Chronic ear discharge"]]},
+ {id:"eye",ta:"கண் வலி / மெட்ராஸ் ஐ",en:"Eye & conjunctivitis",k:["eye","கண்","kan","conjunct","madras eye","மெட்ராஸ்"],r:[
+  ["Euphrasia","30C","எரியும் கண்ணீர், வெளிச்சம் கூசும்","Burning tears, photophobia"],
+  ["Belladonna","30C","திடீர், சிவந்த, வறண்ட கண்","Sudden, red, dry"],
+  ["Argentum nitricum","30C","அதிக சீழ், இமை வீக்கம்","Profuse pus, swollen lids"],
+  ["Pulsatilla","30C","கெட்டியான மஞ்சள் பீளை","Thick yellow discharge"],
+  ["Apis mellifica","30C","வீங்கிய இமைகள், குத்தும் எரிச்சல்","Swollen lids with stinging"],
+  ["Mercurius solubilis","30C","கெட்டியான பீளை, இரவில் அதிகம்","Thick discharge, worse at night"],
+  ["Ruta graveolens","30C","அதிகம் படித்தல் / திரை பார்த்ததால் கண் சோர்வு","Eye strain from reading or screens"],
+  ["Aconitum napellus","30C","தூசி விழுந்தது, குளிர் காற்றால் திடீர் கண் சிவப்பு","Sudden redness from dust or cold wind"]]},
+ {id:"travel",ta:"பயண வாந்தி",en:"Motion sickness",k:["travel","motion sick","பயண","bus","car sick"],r:[
+  ["Cocculus indicus","30C","தலைசுற்றல், குமட்டல், தூக்கமின்மைக்குப் பின்","Vertigo, nausea, after loss of sleep"],
+  ["Tabacum","30C","முகம் மிகவும் வெளுத்துப்போதல், குளிர் வியர்வை, திறந்த காற்றில் நல்லது","Deathly pale, cold sweat, better fresh air"],
+  ["Petroleum","30C","வாசனை, பயணத்தில் குமட்டல்","Nausea from riding, smells"],
+  ["Nux vomica","30C","பயணத்தில் குமட்டல், தலைவலி, வாசனை பிடிக்காது","Nausea and headache on travel, worse smells"],
+  ["Borax","30C","கீழ்நோக்கிய அசைவில் பயம், விமானம் இறங்கும்போது","Fear of downward motion, as in landing"]]},
+ {id:"shock",ta:"அதிர்ச்சி / பயம் / துக்கம்",en:"Shock, fright, grief",k:["shock","fright","பயம்","அதிர்ச்சி","grief","துக்கம்","panic","anxiety"],r:[
+  ["Aconitum napellus","30C / 200C","திடீர் பயம், பதற்றம், சாவேன் என்ற பயம்","Sudden fright, panic, fear of death"],
+  ["Ignatia amara","30C","துக்கம், பெருமூச்சு, தொண்டையில் உருண்டை உணர்வு","Grief, sighing, lump in throat"],
+  ["Arnica montana","30C","உடல் அடியுடன் கூடிய அதிர்ச்சி","Shock after physical injury"],
+  ["Opium","30C","பயத்தால் மயக்கம் போன்ற நிலை, பேச்சு இல்லாமை","Stupor after fright"],
+  ["Gelsemium","30C","எதிர்பார்ப்புப் பயம், நடுக்கம், கால் தளர்வு","Anticipatory anxiety, trembling, weak legs"],
+  ["Natrum muriaticum","200C","பழைய துக்கம், அமைதியாக உள்ளுக்குள் அழுதல்","Old silent grief"]]},
+ {id:"sleep",ta:"தூக்கமின்மை",en:"Sleeplessness",k:["sleep","insomnia","தூக்கம்","thookam"],r:[
+  ["Coffea cruda","30C","மனம் ஓடிக்கொண்டே இருக்கும், மகிழ்ச்சியான செய்திக்குப் பின்","Racing mind, after excitement"],
+  ["Nux vomica","30C","அதிகாலை 3 மணிக்கு விழிப்பு, வேலை சிந்தனை","Wakes 3am, thinking of work"],
+  ["Arsenicum album","30C","நள்ளிரவுக்குப் பின் பயத்துடன் விழிப்பு","Wakes after midnight with anxiety"],
+  ["Ignatia amara","30C","துக்கம், மன வருத்தத்தால் தூக்கமின்மை","Sleeplessness after grief or upset"],
+  ["Kali phosphoricum","6X","மனச் சோர்வு, அதிக உழைப்பால் தூக்கமின்மை","Sleeplessness from mental exhaustion"],
+  ["Cocculus indicus","30C","இரவு விழித்து நோயாளியைப் பார்த்ததால் தூக்கமின்மை","After night watching, nursing the sick"],
+  ["Passiflora incarnata","Q","தூக்கமின்மை, மன அமைதியின்மை (இரவு படுக்கும் முன்)","Sleeplessness, restless mind"],
+  ["Avena sativa","Q","நரம்புத் தளர்ச்சி, சோர்வுடன் தூக்கமின்மை","Nervous exhaustion"]]},
+ {id:"cramp",ta:"தசைப்பிடிப்பு",en:"Muscle cramps",k:["cramp","பிடிப்பு","leg cramp","கால் பிடிப்பு","spasm"],r:[
+  ["Magnesia phosphorica","6X","வெப்பம், அழுத்தத்தில் நல்லது","Better warmth and pressure"],
+  ["Cuprum metallicum","30C","கடும் பிடிப்பு, கால் விரல்கள் வரை","Violent cramps, calves and toes"],
+  ["Calcarea carbonica","30C","இரவில் கெண்டைக்கால் பிடிப்பு","Night cramps in calves"],
+  ["Colocynthis","30C","பிடிப்பு, அழுத்தினால் குறையும்","Cramps better firm pressure"],
+  ["Veratrum album","30C","குளிர் வியர்வையுடன் தசைப்பிடிப்பு","Cramps with cold sweat"]]},
+ {id:"rhin",g:"r",ta:"அலர்ஜிக் ரைனைட்டிஸ் (தும்மல் / மூக்கு ஒழுகல்)",en:"Allergic rhinitis",k:["asthma","ஆஸ்துமா","rhinitis","ரைனைட்டிஸ்","தும்மல்","sneez","dust allergy","தூசி","allergy","அலர்ஜி","ஒவ்வாமை"],r:[
+  ["Allium cepa","30C","எரியும் நீர் போன்ற மூக்கு ஒழுகல், தொடர் தும்மல்","Burning watery nasal discharge, sneezing"],
+  ["Sabadilla","30C","கடும் தொடர் தும்மல், மூக்கு அரிப்பு, பூ / தூசி ஒவ்வாமை","Violent sneezing, itchy nose, pollen"],
+  ["Arsenicum album","30C","மெல்லிய எரியும் ஒழுகல், குளிர் உணர்வு, அமைதியின்மை","Thin burning discharge, chilly"],
+  ["Arsenicum iodatum","30C","நீண்டகால எரியும் ஒழுகல், மூக்கின் கீழ் புண்","Persistent acrid discharge"],
+  ["Natrum muriaticum","200C","முட்டை வெள்ளை போன்ற சளி, தும்மல், வாசனை தெரியாமை","Egg-white discharge, loss of smell"],
+  ["Wyethia","30C","அண்ணம் (வாயின் மேல்பகுதி) அரிப்பு, தொண்டை வறட்சி","Itching of palate"],
+  ["Euphrasia","30C","கண்ணில் எரியும் நீர், மூக்கில் சாதாரண நீர்","Burning watery eyes, bland nasal discharge"],
+  ["Nux vomica","30C","காலையில் தும்மல், இரவில் மூக்கடைப்பு","Morning sneezing, blocked nose at night"],
+  ["Arundo mauritanica","30C","அண்ணம், காதில் அரிப்புடன் தும்மல்","Sneezing with itching palate and ears"],
+  ["Ocimum sanctum (துளசி)","Q","தும்மல், மூக்கடைப்பு, சளிக்குத் துணை","Supportive in sneezing and coryza"]]},
+ {id:"sinus",g:"r",ta:"அலர்ஜிக் சைனசைட்டிஸ்",en:"Allergic sinusitis",k:["asthma","ஆஸ்துமா","sinus","சைனஸ்","சைனசைட்டிஸ்","மூக்கடைப்பு","nose block","post nasal","allergy","அலர்ஜி"],note:"அதிக காய்ச்சல், கண்ணைச் சுற்றி வீக்கம், கடும் தலைவலி — டாக்டரிடம் உடனே.",r:[
+  ["Kali bichromicum","30C","கயிறு போன்ற கெட்டி மஞ்சள் சளி, மூக்கின் வேரில் அழுத்தம்","Thick stringy mucus, pressure at root of nose"],
+  ["Hydrastis canadensis","30C","கெட்டி மஞ்சள் சளி தொண்டைக்குள் இறங்கும் (post-nasal drip)","Thick yellow post-nasal drip"],
+  ["Pulsatilla","30C","கெட்டி மஞ்சள் பச்சை சளி, திறந்த காற்றில் நல்லது, தாகம் இல்லை","Thick yellow-green, better open air"],
+  ["Silicea","30C","நீண்டகால சைனஸ், குளிர் உணர்வு, தலையை மூடினால் நல்லது","Chronic, chilly, better wrapping head"],
+  ["Hepar sulphuris","30C","தொற்று, குளிர்க் காற்றுக்கு உணர்திறன், துர்நாற்றம்","Infected, very sensitive to cold"],
+  ["Sanguinaria","30C","வலது பக்க சைனஸ் தலைவலி","Right-sided sinus headache"],
+  ["Kali iodatum","30C","நெற்றி சைனஸ் வலி, பச்சை நிற நீர் / சளி","Frontal sinus pain, greenish discharge"],
+  ["Mercurius solubilis","30C","பச்சை மஞ்சள் சளி, இரவில் அதிகம்","Green-yellow discharge, worse at night"],
+  ["Lemna minor","30C","மூக்குச் சதை (polyp), துர்நாற்றம், வாசனை இழப்பு","Nasal polyp, foul smell, loss of smell"],
+  ["Hydrastis canadensis","Q","கெட்டி சளி, சைனஸுக்குத் துணை","Supportive for thick catarrh"]]},
+ {id:"laryn",g:"r",ta:"அலர்ஜிக் லாரிஞ்சைட்டிஸ் (குரல் கட்டு)",en:"Allergic laryngitis",k:["asthma","ஆஸ்துமா","laryng","லாரிஞ்","குரல்","hoarse","voice","குரல் கட்டு","throat allergy","allergy","அலர்ஜி"],note:"3 வாரத்துக்கு மேல் குரல் கட்டு (குறிப்பாக புகைப்பவர்) — ENT பரிசோதனை. மூச்சு இழுக்கும்போது சத்தம் / மூச்சுத் திணறல் — அவசரம்.",r:[
+  ["Causticum","30C","காலையில் குரல் கட்டு, தொண்டை புண்ணான உணர்வு","Morning hoarseness, raw larynx"],
+  ["Phosphorus","30C","மாலையில் குரல் கட்டு, பேசினால் தொண்டை வலி","Evening hoarseness, painful to talk"],
+  ["Argentum metallicum","30C","பாடகர், பேச்சாளர் குரல் இழப்பு","Loss of voice in singers, speakers"],
+  ["Arum triphyllum","30C","அதிகம் பேசியதால் குரல் உடைதல்","Cracked voice from overuse"],
+  ["Spongia tosta","30C","வறட்டு குரைப்பு இருமல், குரல்வளை வறட்சி","Dry barking cough, dry larynx"],
+  ["Carbo vegetabilis","30C","மாலையில் வலியில்லாத குரல் கரகரப்பு","Painless hoarseness, worse evening"],
+  ["Argentum nitricum","30C","நீண்ட நாள் குரல் கரகரப்பு, தொண்டையில் புண் உணர்வு","Chronic hoarseness with raw, sore larynx"],
+  ["Ferrum phosphoricum","6X","குரலை அதிகம் பயன்படுத்தியதால் தொடக்கக் கரகரப்பு","Early hoarseness from overusing voice"]]},
+ {id:"bronch",g:"r",ta:"பிராங்கைட்டிஸ் (மூச்சுக்குழாய் அழற்சி)",en:"Bronchitis",k:["asthma","ஆஸ்துமா","bronchitis","பிராங்கைட்டிஸ்","chest cold","நெஞ்சுச் சளி","சளி இருமல்","cough","இருமல்"],note:"அதிக காய்ச்சல், மூச்சுத் திணறல், சளியில் ரத்தம், நெஞ்சு வலி — நிமோனியா சாத்தியம், டாக்டரிடம் உடனே.",r:[
+  ["Bryonia alba","30C","வலியுடன் வறட்டு இருமல், நெஞ்சைப் பிடித்துக்கொள்வார், அதிக தாகம்","Dry painful cough, holds chest, thirsty"],
+  ["Antimonium tartaricum","30C","நெஞ்சு நிறைய கொர கொர சளி, வெளியே வராது","Loud rattling, can't expectorate"],
+  ["Ipecacuanha","30C","சளியுடன் இருமல், குமட்டல், வாந்தி","Rattling cough with nausea"],
+  ["Kali bichromicum","30C","கயிறு போன்ற கெட்டி மஞ்சள் சளி","Tough stringy yellow sputum"],
+  ["Phosphorus","30C","நெஞ்சு இறுக்கம், சளியில் ரத்தக் கோடு, குளிர் பானம் விருப்பம்","Tight chest, blood-streaked sputum, wants cold drinks"],
+  ["Hepar sulphuris","30C","தளர்ந்த இருமல், குளிர்க் காற்றில் மோசம்","Loose cough, worse cold air"],
+  ["Arsenicum album","30C","மூச்சிரைப்பு, நள்ளிரவில் அதிகம், அமைதியின்மை","Wheezing worse after midnight, restless"],
+  ["Kali carbonicum","30C","அதிகாலை 2-4 மணிக்கு இருமல், நெஞ்சில் குத்தல்","Cough at 2-4 am with stitching chest pain"],
+  ["Senega","30C","முதியோரில் நெஞ்சில் சளிக் கரகரப்பு, சளி வெளிவராமை","Rattling chest in the elderly, mucus hard to raise"],
+  ["Justicia adhatoda (ஆடாதொடை)","Q","சளி இருமல், நெஞ்சு அடைப்பு","Cough with chest congestion"],
+  ["Blatta orientalis","Q","சளியுடன் மூச்சிரைப்பு","Wheezy bronchitis with mucus"]]},
+ {id:"uret",g:"k",ta:"சிறுநீர்க் குழாய் / சிறுநீர்ப்பைக் கல்",en:"Ureteric & bladder stone",k:["ureter","bladder stone","சிறுநீர்ப்பை","calculus","கல்","stone","urine","சிறுநீர்"],note:"காய்ச்சலுடன் வலி, சிறுநீர் வராமை, நிற்காத வாந்தி — உடனே மருத்துவமனை. கல்லின் அளவுக்கு ஸ்கேன்; தினமும் 3 லிட்டர் தண்ணீர்.",r:[
+  ["Cantharis","30C","எரிச்சலுடன் சொட்டுச் சொட்டாக சிறுநீர், அடிக்கடி உந்துதல்","Burning, drop by drop, constant urging"],
+  ["Sarsaparilla","30C","சிறுநீர் கழிக்கும் கடைசியில் கடும் வலி, வெள்ளை மணல்","Pain at close of urination, white sand"],
+  ["Pareira brava","30C","முக்கினால்தான் சிறுநீர், தொடை வரை வலி","Straining, pain down thighs"],
+  ["Ocimum canum","30C","கல் வலியுடன் வாந்தி, சிவப்பு மணல்","Colic with vomiting, red sand"],
+  ["Lycopodium clavatum","200C","வலது பக்கக் கல், சிறுநீரில் சிவப்பு மணல்","Right-sided stone, red sand in urine"],
+  ["Equisetum","30C","சிறுநீர்ப்பை வலி, அடிக்கடி சிறுநீர் உணர்வு","Bladder pain with constant urging"],
+  ["Berberis vulgaris","Q","இடுப்பிலிருந்து தொடை, சிறுநீர்ப்பை வரை பரவும் வலி","Pain radiating to bladder and thighs"],
+  ["Hydrangea arborescens","Q","சிறுநீரில் மணல், சிறு கற்கள் வெளியேற உதவும்","Gravel, small stones"],
+  ["Uva ursi","Q","சிறுநீர்ப்பை எரிச்சல், வலி","Bladder irritation"]]},
+ {id:"gall",g:"k",ta:"பித்தப்பைக் கல் (Gall stone)",en:"Gall stones",k:["gall","பித்தப்பை","பித்தக் கல்","cholelith","calculus","கல்","stone","liver","கல்லீரல்"],note:"காய்ச்சலுடன் மஞ்சள் காமாலை, தொடர் கடும் வலி, வாந்தி — உடனே மருத்துவமனை. பெரிய கல்லுக்கு அறுவை சிகிச்சை தேவைப்படலாம்.",r:[
+  ["Chelidonium majus","30C","வலது மேல் வயிற்று வலி, வலது தோள்பட்டை வரை பரவும், மஞ்சள் நிறம்","Right upper pain to right shoulder blade, yellowish"],
+  ["Berberis vulgaris","30C","பித்தப்பை வலி, பல திசைகளில் பரவும்","Gall colic radiating in all directions"],
+  ["Cholesterinum","30C","பித்தப்பைக் கல் உருவாகும் போக்கு","Gallstone tendency"],
+  ["Lycopodium clavatum","200C","வயிறு உப்புசம், வலது பக்கம், மாலையில் மோசம்","Bloating, right side, worse evening"],
+  ["Calcarea carbonica","200C","பருமன், குளிர் உணர்வு, கொழுப்பு உணவு ஒவ்வாமை","Obese, chilly, fat intolerance"],
+  ["China officinalis","30C","பித்த வலி, வயிறு உப்புசம், சோர்வு","Colic with bloating, weakness"],
+  ["Chelidonium majus","Q","கல்லீரல், பித்தப்பைக்குத் துணை","Liver and gallbladder support"],
+  ["Carduus marianus","Q","கல்லீரல் வலி, வீக்கம்","Liver congestion"]]},
+ {id:"asthma",g:"r",ta:"பிராங்கியல் ஆஸ்துமா (இழுப்பு)",en:"Bronchial asthma",k:["asthma","bronchial","ஆஸ்துமா","இழுப்பு","izhuppu","wheez","வீசிங்"],note:"பேச முடியாத மூச்சுத் திணறல், உதடு நீலம் — உடனே மருத்துவமனை. இன்ஹேலர் பயன்படுத்துபவர் அதைத் திடீரென நிறுத்தக் கூடாது.",r:[
+  ["Arsenicum album","30C / 200C","நள்ளிரவு 12–2 மணிக்கு மோசம், படுக்க முடியாது, பயம், அமைதியின்மை","Worse after midnight, anxious, must sit up"],
+  ["Ipecacuanha","30C","குமட்டலுடன் இழுப்பு, நெஞ்சில் சளி கொர கொர","Wheezing with nausea, rattling"],
+  ["Antimonium tartaricum","30C","நெஞ்சு நிறைய சளி, வெளியே வராது, சோர்வு","Rattling, cannot expectorate"],
+  ["Natrum sulphuricum","200C","ஈரப்பதம் / மழைக்காலத்தில் மோசம், அதிகாலை 4–5 மணி","Worse damp weather, early morning"],
+  ["Spongia tosta","30C","வறண்ட விசில் சத்த இழுப்பு","Dry whistling wheeze"],
+  ["Blatta orientalis","Q / 30C","சளியுடன் ஆஸ்துமா; நெருக்கடியில் Q, பின்னர் உயர் potency","Asthma with mucus"],
+  ["Kali carbonicum","30C","அதிகாலை 2-4 மணிக்கு மூச்சுத்திணறல், முன்னால் குனிந்து உட்கார்ந்தால் குறையும்","Worse 2-4 am, better sitting bent forward"],
+  ["Sambucus nigra","30C","குழந்தைகள் இரவில் மூச்சுத்திணறலுடன் விழித்தல்","Children wake suffocating at night"],
+  ["Aspidosperma","Q","சிறு உழைப்பிலும் மூச்சிரைப்பு","Breathlessness on exertion"],
+  ["Justicia adhatoda (ஆடாதொடை)","Q","சளி, இருமலுடன் இழுப்பு","Wheeze with cough and coryza"],
+  ["Grindelia robusta","Q","தூங்கினால் மூச்சு நின்றுவிடுமோ என்ற உணர்வு, கெட்டி சளி","Breath stops on falling asleep, tough mucus"]]},
+ {id:"lumbar",g:"b",ta:"இடுப்பு முதுகெலும்பு தேய்மானம் (Lumbar spondylosis)",en:"Lumbar spondylosis",k:["lumbar","லம்பார்","spondyl","ஸ்பாண்டி","low back","இடுப்பு வலி","முதுகு வலி","back pain","முதுகெலும்பு","spine"],note:"சிறுநீர் / மலக் கட்டுப்பாடு இழப்பு, தொடைகளுக்கு இடையே மரத்துப்போதல், கால் தளர்ச்சி அதிகரிப்பு — உடனே மருத்துவமனை (MRI).",r:[
+  ["Rhus toxicodendron","30C / 200C","ஓய்வுக்குப் பின் ஆரம்ப அசைவில் விறைப்பு, தொடர்ந்து அசைந்தால் நல்லது, குளிர் ஈரத்தில் மோசம்","Stiff on first motion, better continued motion"],
+  ["Bryonia alba","30C","சிறு அசைவிலும் மோசம், அசையாமல் படுத்தால் நல்லது","Worse slightest motion, better lying still"],
+  ["Calcarea fluorica","6X","எலும்புத் தேய்மானம், எலும்பு முள் (spur), நீண்டகால முதுகு வலி","Bony spurs, chronic backache"],
+  ["Kali carbonicum","30C","பலவீனமான முதுகு, அதிகாலை 2–4 மணிக்கு மோசம், அழுத்தினால் நல்லது","Weak back, worse 2–4 am, better pressure"],
+  ["Aesculus hippocastanum","30C","இடுப்பு எலும்பு (sacro-iliac) மந்தமான வலி, நடக்கச் சிரமம்","Dull sacro-iliac ache, hard to walk"],
+  ["Ruta graveolens","30C","குனிந்து வேலை செய்தபின் வலி, தசைநார் வலி","Back pain after bending work"],
+  ["Calcarea phosphorica","6X","எலும்பு பலத்துக்கு (biochemic)","Bone nutrition"],
+  ["Nux vomica","30C","படுக்கையில் திரும்ப எழுந்து உட்கார வேண்டிய இடுப்பு வலி","Must sit up to turn over in bed"],
+  ["Rhus toxicodendron","Q","வலியுள்ள இடத்தில் எண்ணெயுடன் கலந்து தடவவும்","Local application with oil",1],
+  ["Rhus toxicodendron","Ointment","இடுப்பில் தடவி மென்மையாகத் தேய்க்கவும்","Rub gently on the lower back",1]]},
+ {id:"disc",g:"b",ta:"L4-L5 டிஸ்க் பல்ஜ் / சயாட்டிகா",en:"L4-L5 disc bulge / sciatica",k:["l4","l5","disc","டிஸ்க்","bulge","பல்ஜ்","prolapse","sciatica","சயாட்டிகா","கால் வலி","leg pain","நரம்பு இழுப்பு","spine"],note:"சிறுநீர் / மலக் கட்டுப்பாடு இழப்பு, தொடைகளுக்கு இடையே மரத்துப்போதல், கால் தளர்ந்து விழுதல் (foot drop) — உடனே மருத்துவமனை.",r:[
+  ["Colocynthis","30C","இடது சயாட்டிகா, அழுத்தினால் / காலை மடக்கினால் நல்லது","Left sciatica, better pressure and flexion"],
+  ["Magnesia phosphorica","6X","மின்சாரம் போல சுடும் வலி, சூட்டில் நல்லது","Shooting pains, better warmth"],
+  ["Gnaphalium","30C","மரத்துப்போதலுடன் மாறி மாறி வரும் சயாட்டிகா வலி","Sciatica alternating with numbness"],
+  ["Hypericum","30C","நரம்பு வழியே சுடும் வலி, முதுகெலும்பு அடிக்குப் பின்","Shooting nerve pain, after spinal injury"],
+  ["Rhus toxicodendron","30C","ஓய்வில் மோசம், அசைந்தால் நல்லது, குளிர் ஈரத்தில் மோசம்","Worse rest, better motion, worse damp"],
+  ["Kali iodatum","30C","இரவில், வலிக்கும் பக்கம் படுத்தால் மோசம்","Worse at night, lying on painful side"],
+  ["Ammonium muriaticum","30C","உட்கார்ந்தால் சயாட்டிகா மோசம், படுத்தால் நல்லது","Worse sitting, better lying"],
+  ["Arnica montana","30C","சுளுக்கு / அடிக்குப் பின் டிஸ்க் வலி","After strain or injury"],
+  ["Gnaphalium","Q","சயாட்டிகா வலிக்குத் துணை","Supportive in sciatica"]]},
+ {id:"ankyl",g:"b",ta:"ஆங்கிலோசிங் ஸ்பாண்டிலைட்டிஸ்",en:"Ankylosing spondylitis",k:["ankylos","ஆங்கிலோசிங்","spondyl","ஸ்பாண்டி","morning stiffness","காலை விறைப்பு","முதுகெலும்பு","spine","hla"],note:"Rheumatologist பரிசோதனை (HLA-B27, ESR). கண் சிவப்பு / வலி — கண் மருத்துவரிடம் உடனே. தினசரி உடற்பயிற்சி / physiotherapy அவசியம்.",r:[
+  ["Rhus toxicodendron","200C","காலையில் கடும் விறைப்பு, அசைந்தால் தளரும்","Marked morning stiffness, eases with motion"],
+  ["Calcarea fluorica","6X","முதுகெலும்பு இறுகுதல், எலும்பு வளர்ச்சி","Spinal stiffening, bony growths"],
+  ["Causticum","30C","விறைப்பு, தசை இறுக்கம், சூடான ஈரமான காலநிலையில் நல்லது","Stiffness, contractures, better damp warm weather"],
+  ["Kali carbonicum","30C","பலவீனமான முதுகு, அதிகாலையில் மோசம்","Weak back, worse early morning"],
+  ["Aesculus hippocastanum","30C","இடுப்பு எலும்பு (sacro-iliac) வலி","Sacro-iliac pain"],
+  ["Ledum palustre","30C","கீழிருந்து மேல் பரவும் வலி, குளிர்ச்சியில் நல்லது","Ascending pains, better cold"],
+  ["Calcarea phosphorica","6X","எலும்பு பலவீனம், முதுகு விறைப்பு","Bone weakness, stiff back"],
+  ["Cimicifuga racemosa","30C","கழுத்து, முதுகுத் தசை இறுக்கம்","Stiff, contracted neck and back muscles"]]},
+ {id:"cervical",g:"b",ta:"கழுத்து முதுகெலும்பு தேய்மானம் (Cervical spondylosis)",en:"Cervical spondylosis",k:["cervical","செர்விக்கல்","neck pain","கழுத்து வலி","கழுத்து","spondyl","ஸ்பாண்டி","கை மரத்து","vertigo","தலைசுற்றல்","spine"],note:"கை தளர்ச்சி, நடையில் தடுமாற்றம், கீழே விழுதல் — MRI பரிசோதனை அவசியம்.",r:[
+  ["Kalmia latifolia","30C","கழுத்திலிருந்து கை வரை சுடும் நரம்பு வலி, மரத்துப்போதல்","Neuralgic pain shooting down the arm, numbness"],
+  ["Cimicifuga racemosa","30C","கழுத்து, தோள் தசை இறுக்கம், விறைப்பு","Stiff neck and shoulder muscles"],
+  ["Gelsemium","30C","கழுத்து கனம், பின்தலை வலி, தலைசுற்றல்","Heavy neck, occipital headache, giddiness"],
+  ["Conium maculatum","30C","தலையைத் திருப்பினால் தலைசுற்றல்","Vertigo on turning the head"],
+  ["Lachnanthes","30C","கழுத்து விறைத்து தலை ஒரு பக்கம் இழுக்கும்","Stiff neck, head drawn to one side"],
+  ["Rhus toxicodendron","30C","காலை விறைப்பு, அசைந்தால் நல்லது","Morning stiffness, better motion"],
+  ["Bryonia alba","30C","சிறு அசைவிலும் வலி மோசம்","Worse slightest motion"],
+  ["Calcarea fluorica","6X","எலும்புத் தேய்மானம், spur","Degeneration, spurs"],
+  ["Paris quadrifolia","30C","கழுத்தில் பாரம் வைத்தது போன்ற உணர்வு","Neck feels as if carrying a weight"],
+  ["Hypericum","30C","கைகளுக்குப் பரவும் மரத்துப்போதல், கூச்சம்","Tingling and numbness down the arms"],
+  ["Rhus toxicodendron","Ointment","கழுத்து, தோளில் தடவி மென்மையாகத் தேய்க்கவும்","Rub gently on neck and shoulders",1]]},
+ {id:"tennis",g:"b",ta:"டென்னிஸ் எல்போ / முழங்கை வலி",en:"Tennis elbow / elbow pain",k:["tennis","டென்னிஸ்","elbow","எல்போ","முழங்கை","epicondyl"],r:[
+  ["Ruta graveolens","30C","தசைநார் (tendon) வலி, அதிக வேலையால், பிடித்தால் வலி","Tendon strain from overuse, painful grip"],
+  ["Rhus toxicodendron","30C","ஆரம்ப அசைவில் வலி, தொடர்ந்தால் நல்லது","Worse first motion, better continued use"],
+  ["Bryonia alba","30C","அசைத்தால் மோசம், வீக்கம், சூடு","Worse motion, swollen, hot"],
+  ["Arnica montana","30C","அடி, அதிக உழைப்புக்குப் பின் புண்ணான வலி","Bruised soreness after overuse"],
+  ["Calcarea fluorica","6X","நீண்ட நாள் முழங்கை வலி, தசைநார் பலவீனம்","Chronic elbow pain, weak tendons"],
+  ["Bellis perennis","30C","அதிக வேலையால் ஆழமான தசை வலி","Deep muscle soreness from overuse"],
+  ["Ruta graveolens","Q","முழங்கையில் எண்ணெயுடன் கலந்து தடவவும்","Local application with oil",1],
+  ["Arnica montana","Q","தோல் உடையாத இடத்தில் எண்ணெயுடன் கலந்து தடவவும்","Apply on unbroken skin with oil",1],
+  ["Ruta graveolens","Ointment","முழங்கையில் தடவி மென்மையாகத் தேய்க்கவும்","Rub gently on the elbow",1]]},
+ {id:"ra",g:"b",ta:"ருமாட்டாய்டு ஆர்த்ரைட்டிஸ் (முடக்கு வாதம்)",en:"Rheumatoid arthritis",k:["rheumatoid","ருமாட்டாய்டு","முடக்கு வாதம்","ra factor","arthritis","மூட்டு","joint","finger joint","விரல் மூட்டு"],note:"Rheumatologist பரிசோதனை (RA factor, anti-CCP, ESR). ஏற்கனவே எடுக்கும் DMARD / steroid மருந்துகளை டாக்டர் ஆலோசனையின்றி நிறுத்தக் கூடாது.",r:[
+  ["Rhus toxicodendron","30C / 200C","காலை விறைப்பு, ஆரம்ப அசைவில் வலி, தொடர்ந்தால் நல்லது, குளிர் ஈரத்தில் மோசம்","Morning stiffness, better continued motion, worse damp"],
+  ["Bryonia alba","30C","சூடான வீங்கிய மூட்டு, சிறு அசைவிலும் மோசம்","Hot swollen joints, worse any motion"],
+  ["Caulophyllum","30C","விரல் போன்ற சிறு மூட்டுகளில் வலி, பெண்களில்","Small joints of fingers, in women"],
+  ["Actaea spicata","30C","மணிக்கட்டு, விரல் மூட்டுகள் சிறு வேலைக்கும் வீங்கும்","Wrist and finger joints swell after slight use"],
+  ["Causticum","30C / 200C","மூட்டு கோணல், தசை இறுக்கம், விறைப்பு","Deformities, contractures, stiffness"],
+  ["Ledum palustre","30C","சிறு மூட்டுகள், கீழிருந்து மேல் பரவும், குளிர்ச்சியில் நல்லது","Small joints, ascending, better cold"],
+  ["Pulsatilla","30C","இடம் மாறும் மூட்டு வலி, குளிர்ந்த காற்றில் குறையும்","Wandering joint pains, better open air"],
+  ["Guaiacum","Q","வாத வலி, சூட்டில் மோசம்","Rheumatic pain, worse heat"],
+  ["Rhus toxicodendron","Q","மூட்டுகளில் எண்ணெயுடன் கலந்து தடவவும்","Local application with oil",1]]},
+ {id:"oa",g:"b",ta:"ஆஸ்டியோ ஆர்த்ரைட்டிஸ் (மூட்டுத் தேய்மானம்)",en:"Osteoarthritis",k:["osteoarthritis","ஆஸ்டியோ","மூட்டுத் தேய்மானம்","knee pain","முழங்கால் வலி","arthritis","மூட்டு","joint","oa knee"],note:"எடை குறைப்பு, தொடைத் தசை (quadriceps) பயிற்சி முக்கியம். மூட்டு திடீரென சிவந்து சூடாக வீங்கினால் / காய்ச்சல் இருந்தால் டாக்டரிடம் உடனே.",r:[
+  ["Calcarea carbonica","200C","முழங்கால் தேய்மானம், பருமன், குளிர் உணர்வு","Knee degeneration, obese, chilly"],
+  ["Calcarea fluorica","6X","எலும்பு முள் (spur), மூட்டுத் தேய்மானம்","Bony spurs, degeneration"],
+  ["Rhus toxicodendron","30C","ஆரம்ப அசைவில் வலி, நடக்க நடக்கக் குறையும்","Worse starting to move, eases with walking"],
+  ["Bryonia alba","30C","அசைந்தால் மோசம், ஓய்வில் நல்லது","Worse motion, better rest"],
+  ["Ruta graveolens","30C","முழங்கால் தளர்வு, படி ஏற இறங்க சிரமம்","Knees give way, worse stairs"],
+  ["Causticum","30C","விறைப்பு, மூட்டில் சத்தம், சூடான ஈரத்தில் நல்லது","Stiff, cracking joints"],
+  ["Calcarea phosphorica","6X","எலும்பு பலத்துக்கு (biochemic)","Bone nutrition"],
+  ["Ledum palustre","30C","பாதத்தில் தொடங்கி மேலே ஏறும் வலி, குளிர்ந்ததில் குறையும்","Pain starts in feet and travels up, better cold"],
+  ["Ruta graveolens","Q","மூட்டில் எண்ணெயுடன் கலந்து தடவவும்","Local application with oil",1],
+  ["Rhus toxicodendron","Ointment","முழங்கால் / மூட்டில் தடவி மென்மையாகத் தேய்க்கவும்","Rub gently on knees / joints",1]]},
+ {id:"hFront",g:"hd",ta:"நெற்றித் தலைவலி (Frontal)",en:"Frontal headache",k:["frontal","forehead","நெற்றி","fronal","தலைவலி","headache","thalaivali","सिरदर्द","माथा"],r:[
+  ["Belladonna","30C","நெற்றியில் துடிக்கும் வலி, முகம் சிவப்பு, வெளிச்சம் / சத்தத்தில் மோசம்","Throbbing forehead, red face, worse light and noise"],
+  ["Kali bichromicum","30C","கண்ணுக்கு மேல் ஒரு சிறு இடத்தில் வலி, சைனஸுடன்","Pain in a small spot over the eyes, with sinus"],
+  ["Nux vomica","30C","இரவு விழிப்பு, காபி, மது, மலச்சிக்கலுக்குப் பின் நெற்றி வலி","After late nights, coffee, alcohol, constipation"],
+  ["Bryonia alba","30C","கண்ணை அசைத்தாலும் மோசம், மலச்சிக்கல், தாகம்","Worse moving even the eyes, constipated, thirsty"],
+  ["Natrum muriaticum","200C","நெற்றி வெடிப்பது போல, வெயில், படிப்பு / அழுத்தத்துக்குப் பின்","Bursting forehead, after sun or study"],
+  ["Cinnabaris","30C","மூக்கின் வேரிலிருந்து கண்ணைச் சுற்றி வலி","Pain from root of nose around the eye"],
+  ["Pulsatilla","30C","கொழுப்பு உணவால் நெற்றித் தலைவலி","Frontal headache from rich fatty food"]]},
+ {id:"hSide",g:"hd",ta:"பக்கத் தலைவலி (Temporal / ஒரு பக்கம்)",en:"Side / temporal headache",k:["side","temporal","temple","பக்க","ஒரு பக்க","கன்னப்பொட்டு","தலைவலி","headache","thalaivali","सिरदर्द","कनपटी"],r:[
+  ["Spigelia","30C","இடது பக்கம், இடது கண்ணுக்கு மேல், அசைவு / சத்தத்தில் மோசம்","Left-sided over left eye, worse motion and noise"],
+  ["Sanguinaria","30C","வலது பக்கம், பின்தலையில் தொடங்கி வலது கண்ணுக்கு மேல் நிற்கும்","Right-sided, occiput to over right eye"],
+  ["Belladonna","30C","வலது கன்னப்பொட்டில் துடிக்கும் வலி","Throbbing right temple"],
+  ["Chelidonium majus","30C","வலது கண்ணுக்கு மேல், கல்லீரல் கோளாறுடன்","Over right eye, with liver upset"],
+  ["Lachesis","30C","இடது பக்கம், தூங்கி எழுந்ததும் மோசம்","Left-sided, worse on waking"],
+  ["Sepia","200C","இடது பக்கம், பெண்களில், மாதவிடாயுடன்","Left-sided, women, around periods"],
+  ["Lycopodium clavatum","30C","வலது பக்கத் தலைவலி, மாலையில் அதிகம்","Right-sided headache, worse evening"]]},
+ {id:"migr",g:"hd",ta:"ஒற்றைத் தலைவலி (Migraine)",en:"Migraine",k:["migraine","மைக்ரேன்","மைக்ரைன்","ஒற்றைத் தலைவலி","ottrai","தலைவலி","headache","thalaivali","सिरदर्द","माइग्रेन","आधासीसी"],note:"எந்த உணவு, தூக்கமின்மை, வெயில், மாதவிடாய் தூண்டுகிறது என்று குறித்து வைக்கவும். பட்டினி, தூக்கக் குறைவு தவிர்க்கவும்.",r:[
+  ["Iris versicolor","30C","வலிக்கு முன் பார்வை மங்கல், புளிப்பு வாந்தி, விடுமுறை நாளில் வரும்","Blurred vision before, sour vomiting, weekend migraine"],
+  ["Natrum muriaticum","200C","கண்ணில் மின்னல் / மங்கல், வெடிப்பது போல, வெயில் / மாதவிடாயுடன்","Zigzag vision, bursting, sun or menses"],
+  ["Sanguinaria","30C","வலது பக்கம், 7 நாளுக்கு ஒருமுறை, வாந்தி / தூக்கத்துக்குப் பின் நல்லது","Right-sided, periodic, better after vomiting or sleep"],
+  ["Spigelia","30C","இடது பக்கம், கண் வரை குத்தும் வலி","Left-sided stabbing to the eye"],
+  ["Gelsemium","30C","வலிக்கு முன் பார்வை மங்கல், கனமான இமை, சிறுநீர் கழித்த பின் நல்லது","Blurred vision first, heavy lids, better after urinating"],
+  ["Kali bichromicum","30C","முதலில் பார்வை மங்கும்; வலி தொடங்கியதும் பார்வை சரியாகும்","Blurred sight before pain, clears as pain starts"],
+  ["Cyclamen","30C","கண் முன் மினுமினுப்பு, பெண்களில்","Flickering before the eyes, women"],
+  ["Scutellaria lateriflora","Q","நரம்புத் தளர்ச்சியுடன் தலைவலி","Nervous headache"]]},
+ {id:"hOcc",g:"hd",ta:"பின்தலை வலி (Occipital)",en:"Occipital headache (back of head)",k:["occipital","back of head","பின்தலை","பின் தலை","பிடரி","தலைவலி","headache","thalaivali","सिरदर्द"],r:[
+  ["Gelsemium","30C","பின்தலையிலிருந்து நெற்றிக்குப் பரவும், கனமான இமை, தலைசுற்றல்","Occiput to forehead, heavy lids, dizzy"],
+  ["Silicea","30C","பின்தலையிலிருந்து வலது கண்ணுக்கு மேல், தலையை மூடினால் நல்லது","Occiput to over right eye, better wrapping head"],
+  ["Cimicifuga racemosa","30C","பின்தலை, கழுத்து இறுக்கம், மாதவிடாயுடன்","Occiput and stiff neck, around menses"],
+  ["Juglans cinerea","30C","பின்தலையில் கூர்மையான வலி, கல்லீரல் கோளாறு","Sharp occipital pain, liver upset"],
+  ["Nux vomica","30C","பின்தலை, அதிக வேலை, மலச்சிக்கல்","Occipital, from overwork, constipated"],
+  ["Natrum sulphuricum","200C","தலையில் அடிபட்ட பின் பின்தலை வலி","Occipital pain after head injury"]]},
+ {id:"hVert",g:"hd",ta:"உச்சந்தலை வலி (Vertex)",en:"Vertex headache (top of head)",k:["vertex","top of head","உச்சந்தலை","உச்சி","தலைவலி","headache","thalaivali","सिरदर्द"],r:[
+  ["Lachesis","30C","உச்சியில் அழுத்தம், மாதவிடாய் நிற்கும் வயது, சூடு","Pressure on vertex, menopause, hot flushes"],
+  ["Cimicifuga racemosa","30C","உச்சந்தலை பறந்துவிடுவது போன்ற உணர்வு","Feels as if top of head would fly off"],
+  ["Acidum phosphoricum","30C","உச்சியில் நசுக்கும் வலி, மாணவர்கள், சோர்வு","Crushing vertex pain, students, exhausted"],
+  ["Menyanthes","30C","உச்சியில் அழுத்தம், கையால் அழுத்தினால் நல்லது","Pressing vertex pain, better hard pressure"],
+  ["Glonoinum","30C","உச்சியில் துடிப்பு, வெயிலில் மோசம்","Throbbing vertex, worse sun"],
+  ["Sulphur","30C","உச்சந்தலையில் எரிச்சல், சூடு","Burning heat on the vertex"]]},
+ {id:"hTens",g:"hd",ta:"மன அழுத்தத் தலைவலி (Tension)",en:"Tension / stress headache",k:["tension","stress","மன அழுத்த","exam","தேர்வு","worry","கவலை","தலைவலி","headache","thalaivali","सिरदर्द","तनाव"],r:[
+  ["Ignatia amara","30C","துக்கம், கவலைக்குப் பின், ஆணி அடிப்பது போல வலி","After grief or worry, nail-like pain"],
+  ["Kali phosphoricum","6X","படிப்பு / மன உழைப்பால் சோர்வுடன் தலைவலி","Mental fatigue from study or work"],
+  ["Gelsemium","30C","தேர்வு / மேடைப் பயத்துக்கு முன், தலைக்கனம்","Anticipation before exams or events"],
+  ["Anacardium orientale","30C","தேர்வுத் தலைவலி, மறதி, சாப்பிட்டால் நல்லது","Exam headache, poor memory, better eating"],
+  ["Coffea cruda","30C","அதிக உற்சாகம், தூக்கமின்மையுடன்","From excitement, with sleeplessness"],
+  ["Nux vomica","30C","அதிக வேலை, கோபம், எரிச்சல்","Overwork, irritable"],
+  ["Scutellaria lateriflora","Q","நரம்புத் தளர்ச்சியுடன் தலைவலி, தூக்கமின்மை","Nervous headache with sleeplessness"]]},
+ {id:"joint",g:"b",ta:"மூட்டு வலி",en:"Joint pain & arthritis",k:["joint","மூட்டு","moottu","knee","முழங்கால்","arthritis","gout","uric","வாதம்","rheumat"],r:[
+  ["Rhus toxicodendron","30C / 200C","ஆரம்ப அசைவில் வலி, தொடர்ந்து அசைந்தால் நல்லது; குளிர், ஈரத்தில் மோசம்","Worse first motion and damp, better continued motion"],
+  ["Bryonia alba","30C","அசைந்தால் மோசம், மூட்டு சூடாக வீங்கியிருக்கும்","Hot swollen joint, worse any motion"],
+  ["Ledum palustre","30C","சிறு மூட்டுகள், கீழிருந்து மேல் பரவும், குளிர்ச்சியில் நல்லது","Small joints, ascending, better cold"],
+  ["Colchicum autumnale","30C","கவுட், கால் பெருவிரல், தொட முடியாத வலி","Gout, big toe, cannot bear touch"],
+  ["Causticum","30C / 200C","விறைப்பு, மூட்டு கோணல், ஈரமான சூடான காலநிலையில் நல்லது","Stiffness, contractures"],
+  ["Calcarea carbonica","200C","முழங்கால் தேய்மானம், பருமன், குளிர் உணர்வு உடையவர்","Knee degeneration, chilly, flabby"],
+  ["Calcarea phosphorica","6X","எலும்பு, மூட்டு பலத்துக்கு (biochemic)","Bone and joint nutrition"],
+  ["Urtica urens","Q","யூரிக் அமிலம் அதிகம், கவுட்","High uric acid, gout"],
+  ["Guaiacum","Q","வாத வலி, சூட்டில் மோசம், குளிர்ச்சியில் நல்லது","Rheumatic pain, worse heat"],
+  ["Rhus toxicodendron","Q","வலியுள்ள மூட்டில் எண்ணெயுடன் கலந்து தடவவும்","Local application with oil",1],
+  ["Rhus toxicodendron","Ointment","வலியுள்ள மூட்டில் தடவி மென்மையாகத் தேய்க்கவும்","Rub gently on painful joints",1]]},
+ {id:"stone",g:"k",ta:"சிறுநீரகக் கல் (Renal calculus)",en:"Kidney stone",k:["kidney","stone","calculus","கல்","சிறுநீரக","renal","urine","சிறுநீர்"],note:"காய்ச்சலுடன் வலி, சிறுநீர் வராமை, நிற்காத வாந்தி — உடனே மருத்துவமனை. கல்லின் அளவுக்கு ஸ்கேன் அவசியம்; தினமும் 3 லிட்டர் தண்ணீர்.",r:[
+  ["Berberis vulgaris","Q","இடுப்பிலிருந்து கீழே பரவும் வலி, குமிழி போன்ற வலி, இடது பக்கம்","Radiating renal pain, bubbling, left side"],
+  ["Lycopodium clavatum","30C / 200C","வலது பக்க வலி, சிறுநீரில் சிவப்பு மணல்","Right side, red sand in urine"],
+  ["Ocimum canum","30C","வலது சிறுநீரக வலி, வாந்தியுடன், சிவப்பு மணல்","Right renal colic with vomiting"],
+  ["Sarsaparilla","30C","சிறுநீர் கழிக்கும் கடைசியில் கடும் வலி, வெள்ளை மணல்","Pain at close of urination, white sand"],
+  ["Cantharis","30C","எரிச்சலுடன் சொட்டுச் சொட்டாக சிறுநீர்","Burning, drop by drop"],
+  ["Pareira brava","30C","சிறுநீர் கழிக்க முக்க வேண்டும், தொடை வரை வலி","Straining, pain down thighs"],
+  ["Hydrangea arborescens","Q","சிறுநீரில் மணல் படிவு","Gravel, sandy deposits"],
+  ["Uva ursi","Q","சிறுநீர்ப்பை எரிச்சல்","Bladder irritation"]]},
+ {id:"ed",g:"c",ta:"ஆண்மைக் குறைவு",en:"Sexual weakness (men)",k:["erect","impoten","ஆண்மை","aanmai","sex","premature","early discharge","விந்து","libido"],note:"சர்க்கரை, BP, இதய நோய், மருந்துப் பக்கவிளைவுகளைச் சோதிக்கவும் — விறைப்புக் குறைபாடு இதய நோயின் ஆரம்ப அறிகுறியாகவும் இருக்கலாம்.",r:[
+  ["Agnus castus","30C","விருப்பம் குறைவு, விறைப்பு இல்லை, மனச்சோர்வு","Low desire, no erection, depressed"],
+  ["Lycopodium clavatum","200C","பதற்றத்தால் விறைப்பு ஏற்படாமை, வயிறு உப்புசம்","Performance anxiety"],
+  ["Caladium seguinum","30C","ஆசை இருந்தும் விறைப்பு இல்லை, புகைப்பவர்","Desire without erection, smokers"],
+  ["Selenium","30C","சோர்வு, விரைவில் விந்து வெளியேறுதல்","Weakness, premature emission"],
+  ["Acidum phosphoricum","30C","துக்கம், அதிக நீர் இழப்புக்குப் பின் பலவீனம்","Weakness after grief or loss of fluids"],
+  ["Turnera aphrodisiaca (Damiana)","Q","பாலியல் பலவீனம், நரம்புத் தளர்ச்சி","Sexual debility"],
+  ["Withania somnifera (அஸ்வகந்தா)","Q","உடல் பலம், மன அழுத்தம், சோர்வு","Strength, stress, fatigue"],
+  ["Avena sativa","Q","நரம்புத் தளர்ச்சியுடன் பாலியல் பலவீனம்","Nervous exhaustion with sexual weakness"],
+  ["Kali phosphoricum","6X","நரம்புத் தளர்ச்சி, மனச்சோர்வு, மறதி","Nervous weakness, mental fatigue"],
+  ["Five Phos (biocombination)","6X","பொது நரம்பு டானிக், உடல் பலவீனம்","General nerve tonic"]]},
+ {id:"infF",g:"w",ta:"குழந்தையின்மை (பெண்)",en:"Infertility (female)",k:["infertil","குழந்தையின்மை","kuzhandhai","pcod","pcos","period","மாதவிடாய்","conceive","கருத்தரி"],note:"கணவன், மனைவி இருவருக்கும் பரிசோதனை (semen analysis, hormone, ultrasound) அவசியம்.",r:[
+  ["Sepia","200C","மாதவிடாய் சீரின்மை, கருப்பை கீழிறங்கும் உணர்வு, எரிச்சல்","Irregular menses, bearing-down"],
+  ["Pulsatilla","30C / 200C","தாமதமான குறைந்த மாதவிடாய், மென்மையான, அழும் சுபாவம்","Late scanty menses, mild weepy"],
+  ["Natrum muriaticum","200C","அடக்கிய துக்கம், தலைவலி, மாதவிடாய் சீரின்மை","Suppressed grief, irregular cycles"],
+  ["Calcarea carbonica","200C","அதிக, முன்கூட்டிய மாதவிடாய், பருமன், குளிர் உணர்வு","Heavy early menses, chilly"],
+  ["Thuja occidentalis","200C","PCOD / நீர்க்கட்டி உருவாகும் போக்கு","Cystic tendency"],
+  ["Aletris farinosa","Q","கருப்பைப் பலவீனம், சோர்வு, ரத்தசோகை","Uterine weakness, anaemia"],
+  ["Janosia asoca (அசோகா)","Q","மாதவிடாய் சீரமைப்பு, அதிக ரத்தப்போக்கு","Regulates cycle, menorrhagia"]]},
+ {id:"infM",g:"c",ta:"குழந்தையின்மை (ஆண்)",en:"Infertility (male)",k:["sperm","விந்தணு","low count","குழந்தையின்மை","infertil"],note:"Semen analysis அடிப்படையில் முன்னேற்றத்தைக் கண்காணிக்கவும்.",r:[
+  ["Agnus castus","30C","விருப்பக் குறைவு, பலவீனமான விறைப்பு","Low desire, weak erections"],
+  ["Selenium","30C","பலவீனம், விந்து தானாக வெளியேறுதல்","Weakness, involuntary emission"],
+  ["Lycopodium clavatum","200C","பதற்றம், செரிமானக் கோளாறு உடையவர்","Anxious, digestive type"],
+  ["Acidum phosphoricum","30C","அதிக இழப்பால் பலவீனம், மனச் சோர்வு","Debility from loss of fluids, mental fatigue"],
+  ["Conium maculatum","30C","பலவீனமான ஆண்மை, தாமதம்","Weak sexual power"],
+  ["Withania somnifera (அஸ்வகந்தா)","Q","உடல் பலம், விந்தணு தரம்","Vitality"],
+  ["Turnera aphrodisiaca (Damiana)","Q","பாலியல் பலவீனம்","Sexual debility"]]},
+ {id:"nerve",g:"c",ta:"நரம்புத் தளர்ச்சி",en:"Nervous weakness",k:["nerve","நரம்பு","narambu","weakness","தளர்ச்சி","fatigue","சோர்வு","tired","debility"],r:[
+  ["Kali phosphoricum","6X / 30C","மனச்சோர்வு, படிப்பு / வேலை அழுத்தத்தால் சோர்வு","Brain fag, mental exhaustion"],
+  ["Acidum phosphoricum","30C","துக்கத்துக்குப் பின் அலட்சியம், பலவீனம்","Apathy after grief"],
+  ["Gelsemium","30C","நடுக்கம், கால் தளர்வு, பயத்தால் பலவீனம்","Trembling, weakness from anticipation"],
+  ["Five Phos (biocombination)","6X","பொதுப் பலவீனம், நரம்பு டானிக்","General nerve tonic"],
+  ["Avena sativa","Q","நரம்புத் தளர்ச்சி, தூக்கமின்மை","Nervous exhaustion"],
+  ["Withania somnifera (அஸ்வகந்தா)","Q","மன அழுத்தம், சோர்வு","Stress, fatigue"],
+  ["Ginseng","Q","உடல், மனச் சோர்வு","Debility"],
+  ["Alfalfa","Q","பசியின்மை, எடை குறைவு, சோர்வு","Poor appetite, weakness"]]},
+ {id:"ulcer",g:"c",ta:"அல்சர் / அசிடிட்டி",en:"Ulcer & acidity",k:["ulcer","அல்சர்","acid","அசிடிட்டி","gastric","gastritis","நெஞ்செரிச்சல்","heartburn","ஏப்பம்"],note:"கருப்பு மலம், ரத்த வாந்தி, எடை குறைவு, 45 வயதுக்கு மேல் புதிய அறிகுறி — எண்டோஸ்கோபி அவசியம்.",r:[
+  ["Nux vomica","30C","காரம், காபி, மது, இரவு விழிப்பு; சாப்பிட்டதும் கனம்","Spicy food, coffee, stress"],
+  ["Robinia","30C","இரவில் புளிப்பு ஏப்பம், நெஞ்செரிச்சல்","Intense sour acidity at night"],
+  ["Argentum nitricum","30C","அதிக ஏப்பம், இனிப்பு ஆசை, பதற்றம்","Loud belching, craves sweets"],
+  ["Arsenicum album","30C","எரியும் வலி, சூடான பானத்தில் நல்லது","Burning, better warm drinks"],
+  ["Kali bichromicum","30C","சிறு வட்ட அல்சர், ஒரு புள்ளியில் வலி","Round ulcer, pain in a spot"],
+  ["Iris versicolor","30C","எரியும் புளிப்பு வாந்தி, தலைவலியுடன்","Sour burning vomit with headache"],
+  ["Natrum phosphoricum","6X","புளிப்பு, அமிலத்தன்மை (biochemic)","Acidity"],
+  ["Hydrastis canadensis","Q","வயிற்றுப் புண், பசியின்மை","Gastric catarrh and ulcer"],
+  ["Carica papaya","Q","அஜீரணம்","Indigestion"]]},
+ {id:"hair",g:"h",ta:"முடி உதிர்தல் (பொது)",en:"Hair fall (general)",k:["hair","முடி","mudi","bald","dandruff","பொடுகு","alopecia","வழுக்கை","நரை"],note:"தைராய்டு, இரும்புச்சத்து, வைட்டமின் D பரிசோதனை பரிந்துரை.",r:[
+  ["Phosphorus","30C","கொத்தாக / திட்டுத் திட்டாக முடி உதிர்தல்","Falls in bunches, patches"],
+  ["Natrum muriaticum","200C","துக்கம், மன அழுத்தத்துக்குப் பின்; பொடுகு","After grief or stress, dandruff"],
+  ["Lycopodium clavatum","200C","இளநரை, நோய் / பிரசவத்துக்குப் பின்","Premature grey, after illness or delivery"],
+  ["Silicea","6X / 30C","முடி மெலிவு, நகம் உடைதல்","Thin hair, brittle nails"],
+  ["Acidum fluoricum","30C","திட்டு வழுக்கை (alopecia areata)","Alopecia areata"],
+  ["Selenium","30C","தலை, புருவம், உடல் முடி உதிர்தல்","Falls from scalp, brows, body"],
+  ["Kali sulphuricum","6X","மஞ்சள் பொடுகு","Yellow scaly dandruff"],
+  ["Jaborandi","Q","தேங்காய் எண்ணெயுடன் கலந்து தலையில் தடவவும்","Scalp application with oil",1],
+  ["Arnica montana","Q","முடி வளர்ச்சிக்கு எண்ணெயுடன் கலந்து தடவவும்","Scalp application with oil",1]]},
+ {id:"hypo",g:"c",ta:"ஹைப்போ தைராய்டு (குறைந்த தைராய்டு)",en:"Hypothyroidism",k:["hypothyroid","hypo","ஹைப்போ","குறைந்த தைராய்டு","thyroid","தைராய்டு","tsh"],note:"தைராக்சின் மாத்திரையை டாக்டர் ஆலோசனையின்றி நிறுத்தக் கூடாது. 6–8 வாரத்துக்கு ஒருமுறை TSH பரிசோதனை.",r:[
+  ["Calcarea carbonica","200C","எடை அதிகரிப்பு, குளிர் உணர்வு, தலையில் வியர்வை, சோர்வு, மலச்சிக்கல்","Weight gain, chilly, head sweats, sluggish"],
+  ["Thyroidinum","30C","குறைந்த தைராய்டுக்குத் துணை, பருமன், சோர்வு","Hypothyroid support, obesity, fatigue"],
+  ["Graphites","30C","பருமன், வறண்ட தோல், மலச்சிக்கல், குளிர் உணர்வு","Obese, dry skin, constipated, chilly"],
+  ["Sepia","200C","பெண்கள், அலட்சியம், சோர்வு, மாதவிடாய் சீரின்மை","Women, indifferent, tired, irregular menses"],
+  ["Natrum muriaticum","200C","துக்கத்துக்குப் பின், வறண்ட தோல், முடி உதிர்தல்","After grief, dry skin, hair fall"],
+  ["Lycopodium clavatum","200C","மலச்சிக்கல், வாயு, மாலையில் சோர்வு","Constipation, gas, tired in the evening"],
+  ["Fucus vesiculosus","Q","பருமன், மலச்சிக்கல், goitre","Obesity, constipation, goitre"]]},
+ {id:"hyper",g:"c",ta:"ஹைப்பர் தைராய்டு (அதிக தைராய்டு)",en:"Hyperthyroidism",k:["hyperthyroid","hyper","ஹைப்பர்","அதிக தைராய்டு","thyroid","தைராய்டு","palpitation","படபடப்பு"],note:"இதயத் துடிப்பு மிக அதிகம், நெஞ்சு வலி, கண் புடைப்பு — டாக்டரிடம் உடனே. தைராய்டு மாத்திரையை நிறுத்தக் கூடாது.",r:[
+  ["Iodum","30C","நன்றாகச் சாப்பிட்டும் எடை குறைவு, சூடு, அமைதியின்மை, படபடப்பு","Hungry yet losing weight, hot, restless"],
+  ["Lycopus virginicus","Q","இதயப் படபடப்பு, கண் புடைப்பு","Palpitation, exophthalmos"],
+  ["Natrum muriaticum","200C","மெலிவு, படபடப்பு, உணர்ச்சிவசப்படுதல்","Thin, palpitation, emotional"],
+  ["Lachesis","30C","சூடு, படபடப்பு, கழுத்தில் இறுக்கம் தாங்க முடியாது","Heat, palpitation, can't bear tight collar"],
+  ["Spongia tosta","30C","படபடப்புடன் கழுத்து வீக்கம்","Palpitation with goitre"]]},
+ {id:"goitre",g:"c",ta:"கழுத்துக் கழலை (Goitre)",en:"Goitre",k:["goitre","goiter","கழலை","கழுத்து வீக்கம்","thyroid","தைராய்டு"],note:"வேகமாக வளரும், கடினமான கட்டி, குரல் மாற்றம், விழுங்க சிரமம் — ஸ்கேன் / FNAC பரிசோதனை அவசியம்.",r:[
+  ["Spongia tosta","30C","கழுத்து வீக்கம், மூச்சு இறுக்கம், வறட்டு இருமல்","Goitre with suffocative feeling"],
+  ["Iodum","30C","கழலையுடன் மெலிவு, சூடு","Goitre with emaciation, heat"],
+  ["Calcarea iodata","30C","மென்மையான கழலை, குழந்தைகள் / இளம் பெண்கள்","Soft goitre, young girls"],
+  ["Bromium","30C","கடினமான கழலை, வெளிர் நிறத்தவர்களில்","Hard goitre, in fair-skinned people"],
+  ["Lapis albus","30C","உறுதியான, இழுபடும் தன்மையுள்ள கழலை, சுரப்பி வீக்கம்","Firm, elastic goitre with swollen glands"],
+  ["Fucus vesiculosus","Q","கழலை, பருமன்","Goitre with obesity"]]},
+ {id:"dysmen",g:"w",ta:"மாதவிடாய் வலி",en:"Painful periods (dysmenorrhoea)",k:["period pain","மாதவிடாய் வலி","dysmenor","menstrual cramp","மாதவிடாய்","period","menses"],r:[
+  ["Magnesia phosphorica","6X","பிடிப்பு வலி, வெந்நீர் ஒத்தடத்தில் நல்லது","Cramping, better warmth"],
+  ["Colocynthis","30C","குனிந்து அழுத்தினால் வலி குறையும்","Better bending double"],
+  ["Cimicifuga racemosa","30C","ரத்தப்போக்கு அதிகமாக வலியும் அதிகம், மனச்சோர்வு","Worse as flow increases, low spirits"],
+  ["Chamomilla","30C","தாங்க முடியாத வலி, கோபம், கருமையான ரத்தம்","Unbearable pain, angry, dark flow"],
+  ["Pulsatilla","30C","வலியுடன் அழுகை, குளிர், மாறும் அறிகுறிகள்","Weepy, chilly, changeable"],
+  ["Belladonna","30C","திடீரென வரும், கீழே தள்ளும் வலி","Sudden, bearing-down pain"],
+  ["Caulophyllum","30C","இடம் மாறும் பிடிப்பு வலி","Spasmodic, shifting cramps"],
+  ["Viburnum opulus","Q","தொடை வரை பரவும் பிடிப்பு வலி","Cramps radiating to thighs"],
+  ["Abroma radix","Q","வலியுடன் கூடிய மாதவிடாய்","Painful menses"]]},
+ {id:"menorr",g:"w",ta:"அதிக ரத்தப்போக்கு (Menorrhagia)",en:"Menorrhagia — heavy periods",k:["menorrhagia","மெனோரேஜியா","அதிக ரத்தப்போக்கு","heavy period","மாதவிடாய்","period","menses"],note:"ஒரு மணி நேரத்தில் ஒரு pad நனையும் அளவு ரத்தம், தலைசுற்றல், மயக்கம் — உடனே மருத்துவமனை. Hb பரிசோதனை, fibroid-க்கு ultrasound.",r:[
+  ["Sabina","30C","கட்டிகளுடன் சிவந்த அதிக ரத்தம், முதுகிலிருந்து முன்பக்கம் வலி","Bright red with clots, sacrum to pubis pain"],
+  ["Belladonna","30C","திடீர் அதிக, சூடான, சிவந்த ரத்தம்","Sudden hot bright-red flow"],
+  ["Ipecacuanha","30C","பீய்ச்சியடிக்கும் சிவந்த ரத்தம், குமட்டல்","Gushing bright red with nausea"],
+  ["Trillium pendulum","30C","பீய்ச்சும் ரத்தம், மயக்க உணர்வு, இடுப்பு உடைவது போல","Gushing, faint, hips falling apart"],
+  ["Millefolium","30C","வலியில்லாத சிவந்த ரத்தப்போக்கு","Painless bright-red bleeding"],
+  ["Calcarea carbonica","200C","முன்கூட்டியே, அதிகமாக, நீண்ட நாள்; குளிர் உணர்வு, பருமன்","Early, profuse, long; chilly, obese"],
+  ["Thlaspi bursa pastoris","Q","அடிக்கடி அதிக ரத்தம், கட்டிகள்","Frequent profuse flow with clots"],
+  ["Janosia asoca (அசோகா)","Q","அதிக ரத்தப்போக்கு, கருப்பைப் பலவீனம்","Menorrhagia, uterine weakness"]]},
+ {id:"metror",g:"w",ta:"இடைப்பட்ட ரத்தப்போக்கு (Metrorrhagia)",en:"Metrorrhagia — bleeding between periods",k:["metrorrhagia","மெட்ரோரேஜியா","இடைப்பட்ட","between period","spotting","மாதவிடாய்","period"],note:"மாதவிடாய்களுக்கு இடையே, உடலுறவுக்குப் பின், அல்லது மாதவிடாய் நின்ற பின் ரத்தம் வந்தால் மகளிர் மருத்துவரிடம் பரிசோதனை அவசியம்.",r:[
+  ["Sabina","30C","கட்டிகளுடன் சிவந்த ரத்தம், சிறு அசைவிலும் வரும்","Bright red with clots, slightest motion"],
+  ["Phosphorus","30C","சிறிது சிறிதாக சிவந்த ரத்தம், அடிக்கடி","Frequent small bright-red bleeding"],
+  ["Trillium pendulum","30C","மாதவிடாய் நிற்கும் வயதில் இடைப்பட்ட ரத்தம், மயக்கம்","Around menopause, faintness"],
+  ["Ustilago maydis","30C","கருமையான, கட்டியுடன் மெதுவாக கசியும் ரத்தம்","Dark clotted passive oozing"],
+  ["Hamamelis","30C","கருமையான நரம்பு ரத்தம், புண்ணான உணர்வு","Dark venous blood, soreness"],
+  ["Secale cornutum","30C","மெல்லிய கருமையான ரத்தம், அசைவில் மோசம்","Thin dark flow, worse motion"],
+  ["Thlaspi bursa pastoris","Q","அடிக்கடி வரும் ரத்தப்போக்கு","Frequent bleeding"]]},
+ {id:"irreg",g:"w",ta:"சீரற்ற மாதவிடாய்",en:"Irregular periods",k:["irregular","சீரற்ற","late period","தள்ளிப்போ","pcod","pcos","மாதவிடாய்","period","menses"],note:"மாதவிடாய் தள்ளிப்போனால் முதலில் கர்ப்பப் பரிசோதனை. தைராய்டு, PCOD-க்கு ஸ்கேன் / பரிசோதனை.",r:[
+  ["Pulsatilla","30C / 200C","தாமதமான, குறைந்த, மாறும் மாதவிடாய்; மென்மையான சுபாவம்","Late, scanty, changeable; mild"],
+  ["Sepia","200C","சீரற்ற, தாமதம், கருப்பை கீழிறங்கும் உணர்வு, எரிச்சல்","Irregular, late, bearing-down"],
+  ["Natrum muriaticum","200C","துக்கத்துக்குப் பின், தலைவலி, சீரின்மை","After grief, headaches"],
+  ["Calcarea carbonica","200C","முன்கூட்டியே அதிகமாக, பருமன், குளிர்","Early and profuse, obese, chilly"],
+  ["Thuja occidentalis","200C","PCOD / நீர்க்கட்டி உருவாகும் போக்கு","PCOD, cystic tendency"],
+  ["Senecio aureus","30C","இளம் பெண்களில் தாமதமான மாதவிடாய்","Delayed menses in young girls"],
+  ["Janosia asoca (அசோகா)","Q","மாதவிடாய் சீரமைப்பு","Regulates the cycle"],
+  ["Aletris farinosa","Q","கருப்பைப் பலவீனம், சோர்வு, ரத்தசோகை","Uterine weakness, anaemia"]]},
+ {id:"lice",g:"h",ta:"தலைப்பேன் / ஈறு (Head lice)",en:"Head lice",k:["lice","பேன்","pen","paen","ஈறு","nits","தலைப்பேன்","தலை அரிப்பு","scalp itch","जूँ","joon"],note:"மருந்துடன் நுண்பல் சீப்பால் (lice comb) தினமும் சீவி பேனையும் ஈறையும் எடுக்கவும். குடும்பத்தில் எல்லோரையும் சோதிக்கவும். தலையணை உறை, துண்டு, சீப்பை வெந்நீரில் கழுவவும்.",r:[
+  ["Staphysagria","30C","தலைப்பேன், கடும் அரிப்பு; சொறிந்தால் அரிப்பு வேறு இடத்துக்கு மாறும்; ஈரமான பொருக்கு","Head lice, itching shifts place on scratching, moist crusts"],
+  ["Sabadilla","30C","பேனுடன் கடும் அரிப்பு, தலைத்தோல் உணர்திறன்","Lice with intense itching, sensitive scalp"],
+  ["Psorinum","200C","திரும்பத் திரும்ப வரும் பேன், அழுக்கான தோற்றமுள்ள தலை, துர்நாற்றம்","Recurrent lice, dirty-looking scalp, offensive odour"],
+  ["Mezereum","30C","தலையில் கெட்டியான பொருக்கு, அடியில் சீழ், பேன்","Thick scalp crusts with pus beneath, lice"],
+  ["Vinca minor","30C","முடி சிக்கி ஒட்டிக்கொள்ளும், தலையில் ஈரப் புண், பேன்","Matted hair, moist scalp eruption, lice"],
+  ["Oleander","30C","பின்தலையில் அரிப்பு, பொருக்கு, பேன்","Itching and crusts at back of head, lice"],
+  ["Sulphur","200C","அரிப்பு, சூட்டில் / இரவில் மோசம், சொறிந்தால் எரிச்சல்","Itching worse warmth and night, burns after scratching"]]},
+ {id:"hairAA",g:"h",ta:"திட்டு வழுக்கை (Alopecia areata)",en:"Alopecia areata",k:["alopecia","areata","திட்டு வழுக்கை","patch","புழுவெட்டு","hair","முடி","mudi"],r:[
+  ["Acidum fluoricum","30C","வட்டமான திட்டு வழுக்கை","Circular bald patches"],
+  ["Phosphorus","30C","கொத்தாக உதிர்ந்து திட்டு வழுக்கை","Falls in bunches leaving patches"],
+  ["Vinca minor","30C","திட்டு வழுக்கை, தலையில் கொப்புளம் / அரிப்பு","Patches with scalp eruption"],
+  ["Arsenicum album","30C","திட்டு வழுக்கை, தலையில் எரிச்சல், அரிப்பு","Patches with burning, itchy scalp"],
+  ["Natrum muriaticum","200C","துக்கம், அதிர்ச்சிக்குப் பின்","After grief or shock"],
+  ["Jaborandi","Q","எண்ணெயுடன் கலந்து திட்டில் தடவவும்","Apply with oil on patches",1],
+  ["Arnica montana","Q","எண்ணெயுடன் கலந்து திட்டில் தடவவும்","Apply with oil on patches",1]]},
+ {id:"hairMP",g:"h",ta:"ஆண் வழுக்கை (Male pattern)",en:"Male pattern baldness",k:["male pattern","baldness","வழுக்கை","receding","bald","hair","முடி","mudi"],r:[
+  ["Lycopodium clavatum","200C","முன் நெற்றி, உச்சி வழுக்கை; இளநரை","Frontal and crown thinning, early grey"],
+  ["Selenium","30C","தலை, புருவம், உடல் முடி உதிர்தல், பலவீனம்","Falls from scalp, brows, body"],
+  ["Silicea","30C","மெல்லிய முடி, நகம் உடைதல்","Thin hair, brittle nails"],
+  ["Baryta carbonica","30C","இளம் வயதில் வழுக்கை","Baldness in young people"],
+  ["Phosphorus","30C","உச்சியில் முடி மெலிவு","Thinning at crown"],
+  ["Jaborandi","Q","தேங்காய் எண்ணெயுடன் கலந்து தலையில் தடவவும்","Scalp application with oil",1]]},
+ {id:"hairTE",g:"h",ta:"பிரசவம் / நோய்க்குப் பின் முடி உதிர்தல்",en:"Hair fall after illness, delivery or stress",k:["after delivery","பிரசவம்","typhoid","after fever","stress","மன அழுத்தம்","telogen","hair","முடி","mudi"],r:[
+  ["Natrum muriaticum","200C","துக்கம், மன அழுத்தத்துக்குப் பின்","After grief or stress"],
+  ["Sepia","200C","பிரசவத்துக்குப் பின் முடி உதிர்தல், சோர்வு","After delivery, tired"],
+  ["China officinalis","30C","காய்ச்சல், ரத்த இழப்பு, நீர் இழப்புக்குப் பின் பலவீனம்","After illness or loss of fluids"],
+  ["Acidum phosphoricum","30C","துக்கம், சோர்வு, இளநரை","Grief, exhaustion, early grey"],
+  ["Lycopodium clavatum","200C","பிரசவத்துக்குப் பின், செரிமானக் கோளாறுடன்","After delivery, digestive upset"],
+  ["Kali phosphoricum","6X","மனச் சோர்வு, நரம்புப் பலவீனம்","Nervous exhaustion"],
+  ["Arnica montana","Q","எண்ணெயுடன் கலந்து தலையில் தடவவும்","Scalp application with oil",1]]},
+ {id:"hairDan",g:"h",ta:"பொடுகு (Dandruff)",en:"Dandruff",k:["dandruff","பொடுகு","podugu","seborr","scalp itch","hair","முடி"],r:[
+  ["Kali sulphuricum","6X","மஞ்சள், ஈரமான செதில் பொடுகு","Yellow moist scaly dandruff"],
+  ["Natrum muriaticum","200C","வெள்ளைப் பொடுகு, எண்ணெய்ப் பசை முகம்","White dandruff, oily face"],
+  ["Thuja occidentalis","30C","வெள்ளை செதில் பொடுகு, முடி வறட்சி","White scaly dandruff, dry hair"],
+  ["Graphites","30C","ஈரமான பிசுபிசுப்பான பொருக்கு, காதுக்குப் பின்","Moist sticky crusts behind ears"],
+  ["Mezereum","30C","கெட்டியான பொருக்கு, கடும் அரிப்பு","Thick crusts, intense itch"],
+  ["Jaborandi","Q","எண்ணெயுடன் கலந்து தலையில் தடவவும்","Scalp application with oil",1]]},
+ {id:"hairGrey",g:"h",ta:"இளநரை",en:"Premature greying",k:["grey","gray","நரை","இளநரை","white hair","hair","முடி"],r:[
+  ["Lycopodium clavatum","200C","இளம் வயதில் நரை, செரிமானக் கோளாறு","Early grey, digestive type"],
+  ["Acidum phosphoricum","30C","துக்கம், மன அழுத்தத்துக்குப் பின் நரை","Grey after grief or stress"],
+  ["Natrum muriaticum","200C","மன அழுத்தம், உணர்ச்சிவசப்படுபவர்","Stress, emotional"],
+  ["Jaborandi","Q","எண்ணெயுடன் கலந்து தலையில் தடவவும்","Scalp application with oil",1]]},
+ {id:"dm",g:"c",ta:"சர்க்கரை வியாதி",en:"Diabetes",k:["diabet","சர்க்கரை","sakkarai","சுகர்","sugar","madhumeh","மதுமேகம்"],note:"இன்சுலின் / சர்க்கரை மாத்திரையை நிறுத்தக் கூடாது; இவை துணை மருந்துகள் மட்டும். சேர்த்துச் சாப்பிடும்போது சர்க்கரை மிகக் குறையலாம் — தொடர்ந்து சர்க்கரை அளவு பார்க்கவும். காலில் புண், மயக்கம், மிக அதிக சர்க்கரை — உடனே மருத்துவமனை.",r:[
+  ["Syzygium jambolanum (நாவல்)","Q","ரத்தச் சர்க்கரை கட்டுப்பாட்டுக்குத் துணை, அதிக தாகம், அதிக சிறுநீர்","Supportive for blood sugar, thirst, polyuria"],
+  ["Gymnema sylvestre (சிறுகுறிஞ்சான்)","Q","இனிப்பு ஆசை, சர்க்கரை கட்டுப்பாட்டுக்குத் துணை","Sweet craving, supportive"],
+  ["Cephalandra indica (கோவை)","Q","அதிக சிறுநீர், வாய் வறட்சி, எரிச்சல்","Polyuria, dry mouth, burning"],
+  ["Abroma augusta","Q","அதிக தாகம், சிறுநீர், உடல் பலவீனம், தூக்கமின்மை","Thirst, polyuria, weakness, sleeplessness"],
+  ["Uranium nitricum","30C","அதிக தாகம், அதிக சிறுநீர், உடல் மெலிவு","Great thirst, polyuria, emaciation"],
+  ["Acidum phosphoricum","30C","சோர்வு, இரவில் அடிக்கடி சிறுநீர், நரம்புத் தளர்ச்சி","Debility, frequent night urination"],
+  ["Calendula officinalis","Q","சிறு காயங்களுக்கு வெளிப்பூச்சு — காலில் புண் இருந்தால் டாக்டரிடம் காட்டவும்","Dressing small wounds; refer foot ulcers",1]]},
+ {id:"acne",g:"s",ta:"முகப்பரு (Acne)",en:"Acne / pimples",k:["acne","pimple","முகப்பரு","பரு","paru","mugaparu","whitehead","blackhead","மூக்குப்பரு","मुँहासे","muhase"],note:"பருவைக் கிள்ளவோ பிதுக்கவோ கூடாது — தழும்பு வரும். பெண்களுக்குத் தொடர்ந்து வந்தால் PCOD / ஹார்மோன் பரிசோதனை.",r:[
+  ["Kali bromatum","30C","முகம், நெஞ்சு, தோளில் சீழ்ப் பருக்கள், அரிப்பு; இளம் வயதினர்","Pustular acne of face, chest, shoulders; adolescents"],
+  ["Hepar sulphuris","30C","வலியுள்ள சீழ்ப் பரு, தொட்டால் வலி","Painful pustules, very sensitive"],
+  ["Silicea","30C","மெதுவாகப் பழுக்கும் பரு, தழும்பு விடும்","Slow-healing pimples that leave scars"],
+  ["Sulphur","200C","அரிப்புடன் பரு, சூடு / குளியலில் மோசம்","Itchy acne, worse heat and washing"],
+  ["Pulsatilla","30C","பெண்களில், மாதவிடாயுடன் அதிகமாகும், எண்ணெய் உணவுக்குப் பின்","In girls, worse around periods and after fatty food"],
+  ["Calcarea sulphurica","6X","சீழ் வடியும் பரு, ஆறுவதற்கு உதவும் (biochemic)","Discharging pimples, aids healing"],
+  ["Berberis aquifolium","Q","பருக்கள், கரும்புள்ளி, முகத் தோல் தெளிவுக்கு","Pimples, blackheads, clearer complexion"],
+  ["Berberis aquifolium","Ointment","பருக்களில் இரவில் மெல்லியதாகத் தடவவும்","Thin layer on pimples at night",1]]},
+ {id:"boil",g:"s",ta:"கட்டி / சீழ்க்கட்டி (Boil)",en:"Boils / abscess",k:["boil","abscess","கட்டி","சீழ்க்கட்டி","katti","furuncle","carbuncle","வேனல் கட்டி","फोड़ा","foda"],note:"காய்ச்சல், சுற்றிலும் பரவும் சிவப்பு, மூக்கு / உதட்டுக்கு அருகில் கட்டி — டாக்டரிடம் உடனே. அடிக்கடி வந்தால் சர்க்கரைப் பரிசோதனை.",r:[
+  ["Belladonna","30C","ஆரம்ப நிலை: சிவந்த, சூடான, துடிக்கும் கட்டி","Early stage: red, hot, throbbing"],
+  ["Hepar sulphuris","30C","சீழ் பிடிக்கும் நிலை, தொட்டாலே கடும் வலி; பழுக்க உதவும்","Suppurating, extremely sensitive; hastens ripening"],
+  ["Silicea","30C","மெதுவாகப் பழுக்கும், கடினமான, திரும்பத் திரும்ப வரும் கட்டி","Slow, hard, recurrent boils"],
+  ["Arnica montana","30C","சிறு சிறு கட்டிகள் கூட்டமாக","Crops of small boils"],
+  ["Tarentula cubensis","30C","நீலநிறக் கட்டி, எரியும் வலி (carbuncle)","Bluish boil with burning pain, carbuncle"],
+  ["Gunpowder","3X","அடிக்கடி வரும் கட்டிகள், ரத்தச் சுத்திக்கு","Recurrent boils, blood cleanser"],
+  ["Echinacea angustifolia","Q","தொற்று, திரும்பத் திரும்ப வரும் கட்டிகள் (உள்ளுக்கு)","Septic, recurrent boils (internal)"],
+  ["Calendula officinalis","Q","உடைந்த கட்டியை நீரில் கலந்து கழுவவும்","Wash an opened boil, diluted",1],
+  ["Calendula officinalis","Ointment","உடைந்த கட்டியைச் சுத்தம் செய்தபின் தடவவும்","After an opened boil is cleaned",1]]},
+ {id:"tan",g:"s",ta:"சன் டேன் / வெயில் கருமை (Sun tan)",en:"Sun tan / sunburn",k:["tan","sun tan","suntan","டேன்","டான்","வெயில் கருமை","sunburn","sun burn","வெயில் எரிச்சல்","வெயிலால் கருப்பு","धूप","tanning"],note:"வெளியே போகும்போது sunscreen / குடை / முழுக்கை உடை. நிறைய தண்ணீர் குடிக்கவும். கொப்புளமுள்ள கடும் வெயில் எரிச்சல், காய்ச்சல் — டாக்டரிடம்.",r:[
+  ["Natrum muriaticum","200C","வெயிலுக்குப் பின் தோல் கருமை, எண்ணெய்ப் பசை முகம்","Darkening after sun exposure, oily face"],
+  ["Cadmium sulphuratum","30C","வெயிலில் மோசமாகும் மஞ்சள்-பழுப்புக் கருமை","Yellow-brown darkening, worse sun"],
+  ["Belladonna","30C","சிவந்த, சூடான, துடிக்கும் வெயில் எரிச்சல்","Red, hot, throbbing sunburn"],
+  ["Cantharis","30C","கொப்புளத்துடன் எரியும் வெயில் எரிச்சல்","Burning sunburn with blisters"],
+  ["Sepia","200C","முகத்தில் பழுப்புத் திட்டுகள், பெண்களில்","Brown patches on face, in women"],
+  ["Berberis aquifolium","Q","தோல் நிறம் தெளிவுக்கு (உள்ளுக்கு)","For clearer complexion (internal)"],
+  ["Berberis aquifolium","Ointment","டேன், கருமை உள்ள இடத்தில் இரவில் மெல்லியதாகத் தடவவும்","Thin layer on tanned / dark areas at night",1],
+  ["Calendula officinalis","Ointment","வெயில் எரிச்சல் உள்ள தோலைக் குளிர்விக்க","Soothes sunburnt skin",1]]},
+ {id:"pigm",g:"s",ta:"தோல் கருமை / மங்கு (Pigmentation)",en:"Dark patches / melasma",k:["pigment","melasma","dark patch","darkening","கருமை","மங்கு","கரும்படை","கரும்புள்ளி","black patch","discolor","நிறமாற்றம்","தோல் கறுப்பு","neck dark","கழுத்து கருமை","झाइयाँ","jhaiyan"],note:"வெயில் பாதுகாப்பு (குடை / sunscreen) அவசியம். கழுத்து, அக்குள் கருமை — சர்க்கரை / எடைப் பரிசோதனை. தைராய்டு, ஹார்மோன் பரிசோதனையும் பரிந்துரை.",r:[
+  ["Sepia","200C","மூக்கு, கன்னங்களில் வண்ணத்துப்பூச்சி வடிவக் கருமை; கர்ப்பம் / மாதவிடாய் நிற்கும் வயது","Saddle-shaped patches across nose and cheeks; pregnancy, menopause"],
+  ["Lycopodium clavatum","200C","கல்லீரல் புள்ளிகள் (liver spots), செரிமானக் கோளாறுடன்","Liver spots, with digestive upset"],
+  ["Cadmium sulphuratum","30C","வெயிலில் மோசமாகும் மஞ்சள்-பழுப்பு மங்கு","Yellow-brown patches, worse sun"],
+  ["Thuja occidentalis","30C","பழுப்புப் புள்ளிகள், மருக்கள் போக்குடன்","Brown spots, with tendency to warts"],
+  ["Natrum muriaticum","200C","வெயிலுக்குப் பின் கருமை, எண்ணெய்ப் பசை முகம்","Darkening after sun, oily face"],
+  ["Sulphur","200C","வறண்ட, அழுக்கான தோற்றமுள்ள கருமை, அரிப்புடன்","Dry, dirty-looking discoloration with itching"],
+  ["Berberis aquifolium","Q","முகத் தோல் தெளிவுக்கு, கரும்புள்ளிகள்","Clearer complexion, dark spots"],
+  ["Berberis aquifolium","Ointment","கருமை உள்ள இடத்தில் இரவில் மெல்லியதாகத் தடவவும்","Thin layer on dark patches at night",1]]},
+ {id:"vitil",g:"s",ta:"வெண்புள்ளி (Vitiligo)",en:"Vitiligo / white patches",k:["vitiligo","white patch","வெண்புள்ளி","வெண்குஷ்டம்","வெள்ளைத் தேமல்","leucoderma","venpulli","सफ़ेद दाग","safed daag"],note:"இது தொற்று நோய் அல்ல. தோல் மருத்துவர் பரிசோதனை, தைராய்டு பரிசோதனை பரிந்துரை. நீண்ட நாள் சிகிச்சை தேவைப்படும்.",r:[
+  ["Arsenicum sulphuratum flavum","30C","வெண்புள்ளிக்குப் பரவலாகப் பயன்படும் மருந்து","Commonly used remedy for vitiligo"],
+  ["Arsenicum album","30C","வறண்ட, செதில் தோலுடன் வெள்ளைத் திட்டுகள், பதற்றம்","White patches with dry scaly skin, anxious"],
+  ["Hydrocotyle asiatica","30C","தோல் தடிப்புடன் வெள்ளைத் திட்டுகள்","White patches with thickened skin"],
+  ["Natrum muriaticum","200C","மன அழுத்தம், துக்கத்துக்குப் பின் தொடங்கியது","Began after stress or grief"],
+  ["Calcarea carbonica","200C","பருமன், குளிர் உணர்வு உடையவர்களில்","In chilly, flabby constitutions"],
+  ["Sulphur","200C","அரிப்புடன், நீண்டகாலம்","Chronic, with itching"],
+  ["Psoralea corylifolia (கார்போகரிசி)","Q","வெண்புள்ளிக்குத் துணை மருந்து","Supportive in vitiligo"]]},
+ {id:"tinea",g:"s",ta:"தேமல் / படர்தாமரை (Fungal)",en:"Tinea / ringworm / fungal patches",k:["tinea","ringworm","fungal","fungus","தேமல்","படர்தாமரை","padarthamarai","themal","சொறி","வட்டமான","दाद","daad"],note:"ஈரத்தைத் தவிர்க்கவும்; உடைகளைத் தனியாகத் துவைத்து வெயிலில் காய வைக்கவும். குடும்பத்தில் மற்றவர்களுக்கும் பரவலாம்.",r:[
+  ["Sepia","200C","வட்டமான தேமல் திட்டுகள், ஒவ்வொரு வசந்த காலத்திலும் வரும்","Circular ringworm patches, recurring each spring"],
+  ["Tellurium","30C","வளையம் போன்ற திட்டுகள், துர்நாற்றம், அரிப்பு","Ring-shaped patches, offensive odour, itching"],
+  ["Bacillinum","200C","திரும்பத் திரும்ப வரும் படர்தாமரை (மாதம் ஒருமுறை டோஸ்)","Recurrent ringworm (dose once a month)"],
+  ["Chrysarobinum","30C","கடும் அரிப்பு, செதில், ஈரமான பகுதிகளில்","Intense itching, scaling, in moist folds"],
+  ["Sulphur","200C","அரிப்பு, சூட்டில் / இரவில் மோசம்","Itching worse heat and night"],
+  ["Graphites","30C","மடிப்புகளில் ஈரமான, வெடிப்புள்ள தேமல்","Moist, cracked patches in skin folds"],
+  ["Arsenicum album","30C","வறண்ட, செதில் தேமல், எரிச்சல்","Dry, scaly patches with burning"],
+  ["Sulphur","Ointment","அரிப்புள்ள தேமல் திட்டுகளில் தடவவும்","On itchy fungal patches",1]]},
+ {id:"eczema",g:"s",ta:"எக்சிமா (கரப்பான்)",en:"Eczema",k:["eczema","எக்சிமா","கரப்பான்","karappan","தோல்","skin","thol","itch","அரிப்பு"],r:[
+  ["Sulphur","30C / 200C","அரிப்பு, எரிச்சல்; சூடு, குளியலுக்குப் பின் மோசம்; சொறிந்தால் இதம்","Itching burning, worse warmth and bathing"],
+  ["Graphites","30C","தேன் போன்ற பிசுபிசுப்பான நீர் வடிதல், வெடிப்பு, காதுக்குப் பின்","Honey-like sticky discharge, cracks"],
+  ["Rhus toxicodendron","30C","சிறு கொப்புளங்கள், அரிப்பு, வெந்நீரில் இதம்","Vesicles, itching better hot water"],
+  ["Mezereum","30C","கெட்டியான பொருக்கு, அடியில் சீழ், தாங்க முடியாத அரிப்பு","Thick crusts with pus beneath"],
+  ["Arsenicum album","30C","வறண்ட செதில், எரிச்சல், சூட்டில் நல்லது","Dry scaly, burning, better heat"],
+  ["Berberis aquifolium","Q","தோல் வியாதிகளுக்குத் துணை மருந்து, முகம் வறட்சி, செதில்","Supportive for skin, dry scaly"],
+  ["Calendula officinalis","Q","நீரில் கலந்து கழுவவும் — தொற்று வராமல் தடுக்க","Diluted wash to prevent infection",1],
+  ["Calendula officinalis","Ointment","எரிச்சலுள்ள தோலில் மெல்லியதாகத் தடவவும்","Thin layer on irritated skin",1]]},
+ {id:"dryecz",g:"s",ta:"உலர் எக்சிமா",en:"Dry eczema",k:["dry eczema","உலர்","வறண்ட தோல்","dry skin","தோல்","skin","crack","வெடிப்பு"],r:[
+  ["Arsenicum album","30C","வறண்ட செதில், எரிச்சல், சூட்டில் நல்லது, அமைதியின்மை","Dry scaly, burning, better heat"],
+  ["Petroleum","30C","ஆழமான வெடிப்பு, ரத்தம் கசியும், குளிர்காலத்தில் மோசம்","Deep bleeding cracks, worse winter"],
+  ["Alumina","30C","மிக வறண்ட தோல், ரத்தம் வரும் வரை சொறிதல்","Very dry, scratches till it bleeds"],
+  ["Psorinum","200C","அழுக்கு போன்ற வறண்ட தோல், குளிர்காலத்தில் மோசம், மிகவும் குளிர் உணர்வு","Dirty-looking dry skin, worse winter, very chilly"],
+  ["Sulphur","200C","வறட்சி, அரிப்பு, சூடு / இரவில் மோசம்","Dry, itching, worse warmth and night"],
+  ["Berberis aquifolium","Q","வறண்ட, செதில் தோல்","Dry rough scaly skin"],
+  ["Graphites","Ointment","வறண்ட, வெடிப்புள்ள தோலில் தடவவும்","On dry, cracked skin",1]]},
+ {id:"wetecz",g:"s",ta:"நீர் வடியும் எக்சிமா",en:"Wet eczema",k:["wet eczema","நீர் வடி","oozing","weeping","தோல்","skin","சீழ்"],r:[
+  ["Graphites","30C","பிசுபிசுப்பான தேன் போன்ற நீர், மடிப்புகளில், காதுக்குப் பின்","Sticky honey-like ooze in folds"],
+  ["Mezereum","30C","கெட்டி பொருக்கு, அடியில் சீழ், இரவில் அரிப்பு மோசம்","Thick crusts, pus beneath, worse night"],
+  ["Rhus toxicodendron","30C","நீர்க்கொப்புளங்கள், எரியும் அரிப்பு","Vesicles, burning itching"],
+  ["Croton tiglium","30C","கொப்புளங்கள், சொறிந்தால் வலி","Vesicles, painful to scratch"],
+  ["Viola tricolor","30C","குழந்தைகள் முகம், தலையில் பொருக்கு","Children's face and scalp crusts"],
+  ["Hepar sulphuris","30C","தொற்று, சீழ், தொட்டால் வலி","Infected, suppurating, sensitive"],
+  ["Calendula officinalis","Q","நீரில் கலந்து கழுவவும் / ஒற்றடம் கொடுக்கவும்","Diluted wash or compress",1]]},
+ {id:"lichen",g:"s",ta:"லைக்கன் பிளானஸ்",en:"Lichen planus",k:["lichen","லைக்கன்","planus","பிளானஸ்","தோல்","skin"],note:"வாயில் வெள்ளைக் கோடுகள் / புண் நீண்ட நாள் இருந்தால் பரிசோதனை அவசியம்.",r:[
+  ["Arsenicum album","30C","ஊதா நிறத் தட்டையான அரிப்புக் கொப்புளங்கள், எரிச்சல்","Purplish flat itchy papules, burning"],
+  ["Antimonium crudum","30C","கெட்டியான, கொம்பு போன்ற தோல்; வெள்ளை நாக்கு","Thick horny skin, white-coated tongue"],
+  ["Anacardium orientale","30C","கடும் அரிப்பு, பதற்றம்","Intense itching with anxiety"],
+  ["Kali iodatum","30C","பரவும் தோல் பாதிப்பு, சூட்டில் மோசம்","Spreading lesions, worse warmth"],
+  ["Sulphur","200C","நீண்டகால அரிப்பு, சூட்டில் மோசம்","Chronic itch, worse heat"]]},
+ {id:"psor",g:"s",ta:"சொரியாசிஸ் (காளாஞ்சகப்படை)",en:"Psoriasis",k:["psoria","சொரியாசிஸ்","காளாஞ்சகப்படை","scales","செதில்","தோல்","skin"],note:"மூட்டு வலியும் இருந்தால் psoriatic arthritis பரிசோதனை. மன அழுத்தம், மது, புகை தவிர்க்கவும்.",r:[
+  ["Arsenicum album","30C","வறண்ட வெள்ளிச் செதில், எரிச்சல், பதற்றம்","Dry silvery scales, burning, anxious"],
+  ["Arsenicum iodatum","30C","பெரிய செதில்கள் உதிர்தல், அடியில் சிவப்பு","Large scales peeling, raw beneath"],
+  ["Hydrocotyle asiatica","30C","கெட்டியான செதில், கடும் அரிப்பு","Thick scaling, intense itch"],
+  ["Petroleum","30C","கை, கால் வெடிப்பு, குளிர்காலத்தில் மோசம்","Cracks on hands and feet, worse winter"],
+  ["Kali arsenicosum","30C","சூட்டில் அரிப்பு மோசம், நீண்டகாலம்","Chronic, itching worse warmth"],
+  ["Graphites","30C","தலை, காதுக்குப் பின், மடிப்புகளில், வெடிப்பு","Scalp, behind ears, folds, cracks"],
+  ["Sulphur","200C","அரிப்பு, எரிச்சல், சூட்டில் மோசம்","Itching, burning, worse heat"],
+  ["Berberis aquifolium","Q","செதில் படைகளுக்கு உள்ளுக்கு; வெளிப்பூச்சாக ointment","Internally for scaly patches; ointment externally"],
+  ["Berberis aquifolium","Ointment","செதில் படைகளில் தடவவும்","On scaly patches",1]]},
+ {id:"urti",g:"s",ta:"அரிப்புத் தடிப்பு (Urticaria)",en:"Urticaria / hives",k:["urticaria","hives","அர்டிகேரியா","தடிப்பு","ஊறல்","allergy","அலர்ஜி","தோல்","skin","அரிப்பு"],note:"உதடு, நாக்கு, தொண்டை வீக்கம் அல்லது மூச்சுத் திணறல் — உடனே மருத்துவமனை (anaphylaxis).",r:[
+  ["Apis mellifica","30C","இளஞ்சிவப்பு நிற வீக்கம், குத்தும் எரிச்சல், குளிர்ச்சியில் நல்லது","Rosy puffy wheals, stinging, better cold"],
+  ["Urtica urens","30C","எரியும் அரிப்புத் தடிப்பு, மீன் / இறால் சாப்பிட்ட பின்","Burning itching blotches, after shellfish"],
+  ["Rhus toxicodendron","30C","குளிர், ஈரத்தில் / மழையில் நனைந்த பின்","After getting wet or cold"],
+  ["Dulcamara","30C","ஈரமான குளிர் காலநிலையில் வரும்","Damp cold weather"],
+  ["Astacus fluviatilis","30C","நீண்டகால urticaria, கல்லீரல் கோளாறுடன்","Chronic urticaria with liver upset"],
+  ["Natrum muriaticum","200C","உழைப்பு, வெயிலுக்குப் பின்; நீண்டகாலம்","After exertion or sun, chronic"],
+  ["Sulphur","200C","நீண்ட நாள் அரிப்புத் தடிப்பு, சூட்டில் அதிகம்","Chronic hives, worse heat"],
+  ["Urtica urens","Q","நீரில் கலந்து தடவவும் — அரிப்பு குறையும்","Diluted lotion for itching",1]]}
+
+];
+const HI={fever:"बुखार",cold:"सर्दी-जुकाम",cough:"खाँसी",throat:"गले में दर्द",injury:"चोट",cut:"कटना / घाव",sprain:"मोच",burn:"जलना",bite:"कीड़े का काटना",vomit:"उल्टी / फूड पॉइज़निंग",diarr:"दस्त",colic:"पेट दर्द",head:"सिरदर्द",sun:"लू / धूप",tooth:"दाँत दर्द",teeth:"दाँत निकलना",ear:"कान दर्द",eye:"आँख आना",travel:"यात्रा में उल्टी",shock:"सदमा / डर / शोक",sleep:"अनिद्रा",cramp:"मांसपेशी ऐंठन",asthma:"ब्रोंकियल अस्थमा (दमा)",joint:"जोड़ों का दर्द",stone:"गुर्दे की पथरी",ed:"मर्दाना कमज़ोरी",infF:"बांझपन (महिला)",infM:"बांझपन (पुरुष)",nerve:"नसों की कमज़ोरी",ulcer:"अल्सर / एसिडिटी",hair:"बाल झड़ना",hypo:"हाइपोथायरॉइड",hyper:"हाइपरथायरॉइड",goitre:"घेंघा",dysmen:"माहवारी दर्द",menorr:"अधिक रक्तस्राव (मेनोरेजिया)",metror:"बीच में रक्तस्राव (मेट्रोरेजिया)",irreg:"अनियमित माहवारी",hairAA:"चकत्तों में गंजापन",hairMP:"पुरुष गंजापन",hairTE:"बीमारी / प्रसव के बाद बाल झड़ना",hairDan:"रूसी",hairGrey:"समय से पहले सफ़ेद बाल",lice:"सिर की जूँ",acne:"मुँहासे",boil:"फोड़ा",mouth:"मुँह के छाले",pigm:"झाइयाँ / त्वचा का कालापन",tan:"टैनिंग / धूप से कालापन",vitil:"सफ़ेद दाग (विटिलिगो)",tinea:"दाद / फंगल",dm:"मधुमेह",hFront:"माथे का दर्द",hSide:"आधे सिर / कनपटी का दर्द",migr:"माइग्रेन",hOcc:"सिर के पीछे दर्द",hVert:"सिर के ऊपर दर्द",hTens:"तनाव से सिरदर्द",ra:"रूमेटॉइड आर्थराइटिस (गठिया)",oa:"ऑस्टियोआर्थराइटिस (घुटना घिसना)",lumbar:"कमर की रीढ़ घिसना (लम्बर स्पॉन्डिलोसिस)",disc:"L4-L5 डिस्क बल्ज / साइटिका",ankyl:"एंकिलोज़िंग स्पॉन्डिलाइटिस",cervical:"गर्दन की रीढ़ घिसना (सर्वाइकल)",tennis:"टेनिस एल्बो / कोहनी दर्द",rhin:"एलर्जिक राइनाइटिस",sinus:"एलर्जिक साइनसाइटिस",laryn:"एलर्जिक लैरिंजाइटिस (गला बैठना)",bronch:"ब्रोंकाइटिस",uret:"मूत्रनली / मूत्राशय की पथरी",gall:"पित्ताशय की पथरी",eczema:"एक्ज़िमा",dryecz:"सूखा एक्ज़िमा",wetecz:"गीला एक्ज़िमा",lichen:"लाइकेन प्लेनस",psor:"सोरायसिस",urti:"पित्ती (अर्टिकेरिया)",q:"मदर टिंचर"};
+const HK={fever:"bukhar ताप",cold:"jukam सर्दी नज़ला",cough:"khansi खांसी",throat:"gala",injury:"chot",vomit:"ulti",diarr:"dast",colic:"pet",head:"sar sir",tooth:"dant",ear:"kaan",eye:"aankh",sleep:"neend नींद",asthma:"dama",joint:"jod ghutna घुटना गठिया",stone:"pathri",ed:"kamzori",infF:"banjh",infM:"शुक्राणु",nerve:"kamzori थकान",ulcer:"acidity जलन",hair:"baal",hypo:"थायरॉइड",hyper:"थायरॉइड",goitre:"ghegha थायरॉइड",dysmen:"mahavari माहवारी",menorr:"माहवारी",metror:"माहवारी",irreg:"mahavari माहवारी",hairAA:"baal बाल",hairMP:"ganja गंजा बाल",hairTE:"baal बाल",hairDan:"rusi बाल",hairGrey:"safed baal बाल",lice:"joon जूँ बाल",acne:"muhase मुँहासे",boil:"foda फोड़ा",mouth:"chhale छाले मुँह",pigm:"jhaiyan झाइयाँ त्वचा",tan:"tan टैनिंग धूप",vitil:"safed daag सफ़ेद दाग त्वचा",tinea:"daad दाद खुजली त्वचा",dm:"madhumeh शुगर",ra:"gathiya गठिया जोड़",oa:"ghutna घुटना जोड़",lumbar:"kamar कमर दर्द पीठ",disc:"kamar साइटिका नस",ankyl:"रीढ़ अकड़न",cervical:"gardan गर्दन",tennis:"kohni कोहनी",rhin:"छींक जुकाम एलर्जी",sinus:"sinus साइनस",laryn:"gala आवाज़",bronch:"khansi खांसी",uret:"pathri पथरी",gall:"pathri पथरी पित्त",eczema:"खुजली त्वचा",dryecz:"सूखी त्वचा",wetecz:"त्वचा",lichen:"त्वचा",psor:"त्वचा",urti:"पित्ती एलर्जी त्वचा"};
+const NE={asthma:["Can't speak from breathlessness or blue lips — hospital now. Don't stop inhalers suddenly.","बोल न पाने जितनी साँस फूलना या नीले होंठ — तुरंत अस्पताल। इनहेलर अचानक बंद न करें।"],stone:["Pain with fever, no urine or nonstop vomiting — hospital now. Scan for stone size; drink 3 L water daily.","बुखार के साथ दर्द, पेशाब न आना या लगातार उल्टी — तुरंत अस्पताल। पथरी के आकार के लिए स्कैन; रोज़ 3 लीटर पानी।"],ed:["Check sugar, BP, heart disease and drug side-effects — erection problems can be an early sign of heart disease.","शुगर, BP, हृदय रोग और दवाओं के दुष्प्रभाव जाँचें — यह हृदय रोग का शुरुआती संकेत हो सकता है।"],infF:["Both partners need tests (semen analysis, hormones, ultrasound).","पति-पत्नी दोनों की जाँच (वीर्य जाँच, हार्मोन, अल्ट्रासाउंड) ज़रूरी।"],infM:["Track progress with semen analysis.","वीर्य जाँच से प्रगति देखें।"],ulcer:["Black stool, blood vomit, weight loss or new symptoms after 45 — endoscopy needed.","काला मल, खून की उल्टी, वज़न घटना या 45 के बाद नए लक्षण — एंडोस्कोपी ज़रूरी।"],hair:["Check thyroid, iron and vitamin D.","थायरॉइड, आयरन और विटामिन D की जाँच।"],lichen:["Long-standing white lines or sores in the mouth need investigation.","मुँह में लंबे समय तक सफ़ेद धारियाँ या छाले हों तो जाँच ज़रूरी।"],psor:["If joints also hurt, check for psoriatic arthritis. Avoid stress, alcohol and smoking.","जोड़ों में भी दर्द हो तो सोरायटिक आर्थराइटिस की जाँच। तनाव, शराब, धूम्रपान से बचें।"],urti:["Swelling of lips, tongue or throat, or breathlessness — hospital now (anaphylaxis).","होंठ, जीभ या गले में सूजन या साँस फूलना — तुरंत अस्पताल (एनाफिलेक्सिस)।"],rhin:["",""],sinus:["High fever, swelling around the eyes or severe headache — see a doctor now.","तेज़ बुखार, आँखों के आसपास सूजन या तेज़ सिरदर्द — तुरंत डॉक्टर।"],laryn:["Hoarseness over 3 weeks (especially smokers) — ENT check. Noisy breathing or breathlessness — emergency.","3 हफ्ते से ज़्यादा गला बैठना (खासकर धूम्रपान करने वाले) — ENT जाँच। साँस में आवाज़ या साँस फूलना — आपातकाल।"],bronch:["High fever, breathlessness, blood in sputum or chest pain — possible pneumonia, see a doctor now.","तेज़ बुखार, साँस फूलना, बलगम में खून या सीने में दर्द — निमोनिया संभव, तुरंत डॉक्टर।"],uret:["Pain with fever, no urine or nonstop vomiting — hospital now. Scan for stone size; drink 3 L water daily.","बुखार के साथ दर्द, पेशाब न आना या लगातार उल्टी — तुरंत अस्पताल। स्कैन; रोज़ 3 लीटर पानी।"],gall:["Fever with jaundice, severe constant pain or vomiting — hospital now. Large stones may need surgery.","बुखार के साथ पीलिया, लगातार तेज़ दर्द या उल्टी — तुरंत अस्पताल। बड़ी पथरी में ऑपरेशन की ज़रूरत हो सकती है।"],lumbar:["Loss of bladder or bowel control, numbness between the thighs or increasing leg weakness — hospital now (MRI).","पेशाब / मल पर नियंत्रण खोना, जाँघों के बीच सुन्नपन या पैर की बढ़ती कमज़ोरी — तुरंत अस्पताल (MRI)।"],disc:["Loss of bladder or bowel control, numbness between the thighs or foot drop — hospital now.","पेशाब / मल पर नियंत्रण खोना, जाँघों के बीच सुन्नपन या पैर लटकना — तुरंत अस्पताल।"],ankyl:["See a rheumatologist (HLA-B27, ESR). Red painful eye — eye doctor now. Daily exercise / physiotherapy needed.","रूमेटोलॉजिस्ट से जाँच (HLA-B27, ESR)। आँख लाल / दर्द — तुरंत आँख के डॉक्टर। रोज़ व्यायाम / फिज़ियोथेरेपी ज़रूरी।"],cervical:["Arm weakness, unsteady walking or falls — MRI needed.","हाथ में कमज़ोरी, चलने में लड़खड़ाना या गिरना — MRI ज़रूरी।"],ra:["See a rheumatologist (RA factor, anti-CCP, ESR). Don't stop DMARDs or steroids without the doctor.","रूमेटोलॉजिस्ट से जाँच (RA factor, anti-CCP, ESR)। DMARD / स्टेरॉयड डॉक्टर की सलाह बिना बंद न करें।"],oa:["Weight loss and thigh-muscle (quadriceps) exercise matter. A suddenly red, hot, swollen joint or fever — see a doctor now.","वज़न घटाना और जाँघ की मांसपेशी का व्यायाम ज़रूरी। जोड़ अचानक लाल, गर्म, सूजा हो या बुखार — तुरंत डॉक्टर।"],migr:["Note which food, lack of sleep, sun or periods trigger it. Avoid fasting and short sleep.","कौन-सा भोजन, नींद की कमी, धूप या माहवारी ट्रिगर करती है, नोट करें। भूखे रहने और कम नींद से बचें।"],tan:["Use sunscreen, an umbrella or full sleeves outdoors; drink plenty of water. Severe blistering sunburn or fever — see a doctor.","बाहर सनस्क्रीन / छाता / पूरी बाँह के कपड़े; खूब पानी पिएँ। छालों वाली तेज़ जलन या बुखार — डॉक्टर को दिखाएँ।"],pigm:["Sun protection (umbrella / sunscreen) is essential. Dark neck / armpits: check blood sugar and weight. Thyroid and hormone tests advised.","धूप से बचाव (छाता / सनस्क्रीन) ज़रूरी। गर्दन / बगल का कालापन — शुगर और वज़न जाँच। थायरॉइड, हार्मोन जाँच की सलाह।"],vitil:["Not contagious. See a dermatologist; thyroid test advised. Treatment takes a long time.","यह छूत की बीमारी नहीं है। त्वचा विशेषज्ञ और थायरॉइड जाँच की सलाह। इलाज लंबा चलता है।"],tinea:["Keep skin dry; wash clothes separately and dry them in the sun. It can spread to family members.","त्वचा सूखी रखें; कपड़े अलग धोकर धूप में सुखाएँ। परिवार में फैल सकता है।"],acne:["Don't squeeze or pick pimples — it leaves scars. Persistent acne in women: check for PCOD / hormones.","मुँहासे न दबाएँ न नोचें — निशान रह जाते हैं। महिलाओं में लगातार हों तो PCOD / हार्मोन जाँच।"],boil:["Fever, spreading redness, or a boil near the nose / lips — see a doctor now. Recurrent boils: check blood sugar.","बुखार, फैलती लालिमा या नाक / होंठ के पास फोड़ा — तुरंत डॉक्टर। बार-बार हो तो शुगर जाँच।"],mouth:["An ulcer not healing in 3 weeks, especially in tobacco / paan users, needs checking.","3 हफ्ते में न भरने वाला छाला, खासकर तंबाकू / पान लेने वालों में — जाँच ज़रूरी।"],lice:["Along with medicine, comb daily with a fine lice comb to remove lice and nits. Check the whole family. Wash pillow covers, towels and combs in hot water.","दवा के साथ रोज़ बारीक कंघी से जूँ और लीखें निकालें। पूरे परिवार की जाँच करें। तकिये के कवर, तौलिया और कंघी गर्म पानी में धोएँ।"],hypo:["Don't stop thyroxine without the doctor. Check TSH every 6–8 weeks.","डॉक्टर की सलाह बिना थायरॉक्सिन बंद न करें। हर 6–8 हफ्ते TSH जाँच।"],hyper:["Very fast heartbeat, chest pain or bulging eyes — see a doctor now. Don't stop thyroid tablets.","बहुत तेज़ धड़कन, सीने में दर्द या आँखें उभरना — तुरंत डॉक्टर। थायरॉइड की गोली बंद न करें।"],goitre:["Fast-growing or hard lump, voice change or difficulty swallowing — scan / FNAC needed.","तेज़ी से बढ़ती या कड़ी गाँठ, आवाज़ बदलना या निगलने में दिक्कत — स्कैन / FNAC ज़रूरी।"],menorr:["Soaking a pad every hour, dizziness or fainting — hospital now. Check Hb; ultrasound for fibroids.","हर घंटे पैड भीगना, चक्कर या बेहोशी — तुरंत अस्पताल। Hb जाँच; फाइब्रॉइड के लिए अल्ट्रासाउंड।"],metror:["Bleeding between periods, after sex or after menopause needs a gynaecologist's check.","माहवारी के बीच, संबंध के बाद या रजोनिवृत्ति के बाद रक्तस्राव हो तो स्त्री रोग विशेषज्ञ से जाँच ज़रूरी।"],irreg:["If a period is late, do a pregnancy test first. Check thyroid and scan for PCOD.","माहवारी देर हो तो पहले प्रेगनेंसी टेस्ट। थायरॉइड और PCOD की जाँच।"],mens:["Bleeding that soaks a pad every hour, dizziness or fainting — hospital now. If a period is late, do a pregnancy test first.","हर घंटे पैड भीगने जितना खून, चक्कर या बेहोशी — तुरंत अस्पताल। माहवारी देर हो तो पहले प्रेगनेंसी टेस्ट।"],thyroid:["Don't stop thyroxine / thyroid tablets without the doctor. Check TSH every 6–8 weeks.","डॉक्टर की सलाह बिना थायरॉइड की गोली बंद न करें। हर 6–8 हफ्ते TSH जाँच।"],dm:["Don't stop insulin or diabetes tablets — these are supportive only. Combined use can drop sugar too low, so check sugar regularly. Foot wound, drowsiness or very high sugar — hospital now.","इंसुलिन या शुगर की गोली बंद न करें — ये केवल सहायक हैं। साथ लेने पर शुगर बहुत कम हो सकती है, नियमित जाँच करें। पैर में घाव, बेहोशी या बहुत ज़्यादा शुगर — तुरंत अस्पताल।"]};
+
+const QR=[];D.forEach(c=>c.r.forEach(r=>{if(r[1].startsWith("Q")&&!QR.some(x=>x[0]===r[0]&&!!x[4]===!!r[4]))QR.push(r)}));
+D.push({id:"q",g:"q",ta:"மதர் டிஞ்சர் (Q)",en:"Mother tinctures",k:["mother","tincture","மதர்","டிஞ்சர்"],r:QR});
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const POTS=["Q","1X","3X","6X","12X","30C","200C","1M","10M","CM","Ointment"];
+const QTY=[1,2,3,4,5,6,8,10,15,20];
+let lang="ta";try{lang=localStorage.getItem("hlang")||"ta"}catch(e){}
+const T=k=>L[lang][k];
+const cname=c=>lang==="ta"?c.ta:lang==="hi"?HI[c.id]:c.en;
+const csub=c=>lang==="en"?c.ta:c.en;
+const cnote=c=>!c.note?"":lang==="ta"?c.note:NE[c.id]?NE[c.id][lang==="en"?0:1]:"";
+function def(p,ext){
+ if(p==="Ointment")return{fm:"oint",q:1,t:[1,0,0,1],ac:0,days:7,food:4};
+ if(ext)return{fm:"ext",q:10,t:[1,0,0,1],ac:0,days:5,food:4};
+ if(p==="Q")return{fm:"water",q:10,t:[1,1,0,1],ac:0,days:7,food:0};
+ if(/X$/.test(p))return{fm:"tab",q:4,t:[1,1,1,1],ac:0,days:7,food:0};
+ if(p==="30C")return{fm:"pills",q:4,t:[1,1,0,1],ac:0,days:5,food:0};
+ if(p==="200C")return{fm:"pills",q:4,t:[1,0,0,0],ac:0,days:3,food:2};
+ return{fm:"pills",q:4,t:[1,0,0,0],ac:0,days:1,food:2};
+}
+function when(x){const tl=T("times").filter((_,i)=>x.t[i]);return x.ac?T("acute"):tl.length?T("nT")(tl.length,tl.join(", ")):T("pickT")}
+function doseText(x){const f=T("food")[x.food];return `${x.fm==="oint"?"":x.q+" "}${T("unit")[x.fm]} • ${when(x)}${f!=="—"?" • "+f:""} • ${x.days} ${T("days")}`}
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const FIELDS=["pn","pa","pd","wn","pl","nt","cn","dr","cc"];
+
+let sel=new Set(), slip=[];
+try{const s=JSON.parse(localStorage.getItem("hslip")||"null");if(s){slip=(s.items||[]).map(x=>({...def(x.p,x.ext),...x}));FIELDS.forEach(k=>{if(s[k]!=null)$("#"+k).value=s[k]})}}catch(e){}
+if(!$("#pd").value)$("#pd").value=today();
+
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll("[data-k]").forEach(e=>e.textContent=T(e.dataset.k));
+ document.querySelectorAll("[data-kp]").forEach(e=>e.placeholder=T(e.dataset.kp));
+ $("#lang").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
+ chips();fuTagDraw();if(!$("#fuBox").hidden)fuDraw();
+ drawSlip();render();
+}
+function words(q){return q.toLowerCase().split(/[\s,./]+/).filter(w=>w.length>1)}
+function keys(c){return c.k.concat([c.en.toLowerCase(),HI[c.id]||""],(HK[c.id]||"").split(" ")).filter(Boolean)}
+function render(){
+ const q=$("#q").value.trim().toLowerCase(), ws=words(q);
+ const hits=q?FLAGS.filter(f=>f.k.some(k=>q.includes(k))):[];
+ const li=lang==="ta"?0:lang==="en"?1:2;
+ $("#alert").classList.toggle("on",hits.length>0);
+ $("#alertIn").innerHTML=hits.length?`<b>${T("alertH")}</b>${T("alertS")}<ul>${hits.map(h=>`<li>${h.t[li]}</li>`).join('')}</ul>`:"";
+ const kw=c=>{const K=keys(c);return K.some(k=>q.includes(k)||ws.some(w=>w.length>2&&k.startsWith(w)))};
+ const byKw=q?D.filter(kw):[];
+ const list=D.filter(c=>sel.has(c.id)||byKw.includes(c)||(q&&!byKw.length&&q.length>3&&c.id!=="q"&&c.r.some(r=>r[0].toLowerCase().includes(q))));
+ const msc=c=>keys(c).filter(k=>q&&q.includes(k)).reduce((a,k)=>a+k.length,0);
+ list.sort((a,b)=>(sel.has(b.id)-sel.has(a.id))||msc(b)-msc(a));
+ if(!list.length){$("#res").innerHTML=`<p class="empty">${q?T("emptyQ"):T("emptyN")}</p>`;return}
+ const tops=[];
+ const html=list.map(c=>{
+  const K=keys(c);
+  const rs=c.r.map((r,i)=>{const txt=(r[0]+" "+r[2]+" "+r[3]).toLowerCase();return{r,i,s:ws.filter(w=>w.length>2&&!K.some(k=>k.includes(w))&&txt.includes(w)).length}}).sort((a,b)=>b.s-a.s||a.i-b.i);
+  if(c.id!=="q")tops.push({c,...rs[0]});
+  const qr=c.id==="q"?null:(c.r.find(r=>r[1].startsWith("Q")&&!r[4])||c.r.find(r=>r[1].startsWith("Q")));
+  if(qr){const qi=rs.findIndex(x=>x.r===qr);if(qi>1)rs.splice(1,0,rs.splice(qi,1)[0])}
+  const pick=c.id==="q"?"":`<div class="pick"><span>${T("sumFirst")}: <b>${rs[0].r[0]} ${rs[0].r[1]}</b></span>${qr&&qr!==rs[0].r?`<span class="pq">${T("sumQ")}: <b>${qr[0]} Q</b>${qr[4]?` (${T("extOnly")})`:""}</span>`:""}</div>`;
+  return `<section class="cond"><h2>${cname(c)}<small>${csub(c)}</small></h2>${cnote(c)?`<p class="cnote">${cnote(c)}</p>`:""}${pick}${rs.map(({r,s},n)=>card(r,n===0&&c.id!=="q"?(s?T("best"):T("first")):"",s>0&&n===0,r===qr,c.id==="q"?"":c.id)).join('')}</section>`}).join('');
+ tops.sort((a,b)=>b.s-a.s);
+ const best=q&&tops.length?`<section class="best"><h2>${T("bestH")}</h2><p class="h">${T("bestHint")}</p>${tops.slice(0,5).map(({c,r,s})=>{const p0=r[1].split(/[ /]/)[0],inS=has(r[0],!!r[4],c.id);return `<div class="bi"><div><b>${s?"★ ":""}${r[0]}</b> <span class="pot${p0==="Q"?" q":p0==="Ointment"?" oi":""}">${r[1]}</span><small>${cname(c)} — ${lang==="ta"?r[2]:r[3]}</small></div><button class="add${inS?" in":""}" data-n="${esc(r[0])}" data-p="${esc(p0)}" data-e="${r[4]?1:""}" data-c="${c.id}">${inS?"✓":T("add")}</button></div>`}).join('')}</section>`:"";
+ $("#res").innerHTML=best+html;
+}
+const has=(n,ext,c)=>slip.some(x=>x.n===n&&!!x.ext===ext&&(x.c||"")===(c||""));
+const dname=id=>{const c=id&&D.find(x=>x.id===id);return c?cname(c):""};
+function card(r,star,top,kq,cid){
+ const ext=!!r[4],p0=r[1].split(/[ /]/)[0],inS=has(r[0],ext,cid);
+ return `<div class="rem${top?" top":""}${kq?" keyq":""}"><div class="rh"><div>${star?`<span class="star">${star}</span>`:""}${kq?`<span class="star qs">${T("keyQ")}</span>`:""}<h3>${r[0]}</h3><div class="meta"><span class="pot${p0==="Q"?" q":p0==="Ointment"?" oi":""}">${r[1]}</span>${ext?`<span class="ext">${T("extOnly")}</span>`:""}</div></div><button class="add${inS?" in":""}" data-n="${esc(r[0])}" data-p="${esc(p0)}" data-e="${ext?1:""}" data-c="${cid}">${inS?"✓":T("add")}</button></div><p>${lang==="ta"?r[2]:r[3]}</p>${lang==="ta"?`<p class="use">${r[3]}</p>`:""}<p class="dose">${T("usual")}: ${doseText(def(p0,ext))}</p></div>`;
+}
+let fuPrev="";
+const PK="hpat";
+function pats(){try{return JSON.parse(localStorage.getItem(PK)||"[]")}catch(e){return[]}}
+function savePat(){const n=$("#pn").value.trim(),m=$("#wn").value.replace(/\D/g,"");if(!n&&!m)return;const k=m||n.toLowerCase();
+ let L=pats();const old=L.find(x=>x.k===k);L=L.filter(x=>x.k!==k);
+ const v=(old?old.v:[]).filter(x=>x.d!==$("#pd").value).concat([{d:$("#pd").value,items:JSON.parse(JSON.stringify(slip)),nt:$("#nt").value}]).slice(-20);
+ L.unshift({k,n,a:$("#pa").value,m:$("#wn").value,p:$("#pl").value,v});try{localStorage.setItem(PK,JSON.stringify(L.slice(0,500)))}catch(e){}}
+function fuDraw(){const q=$("#fuQ").value.trim().toLowerCase(),L=pats().filter(x=>!q||x.n.toLowerCase().includes(q)||x.m.includes(q));
+ $("#fuList").innerHTML=L.length?L.slice(0,50).map(x=>{const lv=x.v[x.v.length-1];return `<button type="button" class="fr" data-k="${esc(x.k)}"><b>${esc(x.n||"-")}${x.a?`, ${esc(x.a)}`:""}</b><small>${esc(x.m||"")} ${x.p?"• "+esc(x.p):""}</small><small>${T("last")}: ${esc(lv.d.split("-").reverse().join("/"))} • ${x.v.length} ${T("visits")} • ${lv.items.map(i=>esc(i.n.split(" ")[0])).join(", ")}</small></button>`}).join(''):`<p class="note">${T("fuNone")}</p>`}
+function fuTagDraw(){const t=$("#fuTag");t.hidden=!fuPrev;t.textContent=fuPrev?`${T("fuLine")}: ${fuPrev.split("-").reverse().join("/")}`:""}
+function msg(){
+ const R=RX[lang],v=k=>$("#"+k).value.trim(),HR="──────────────";
+ const pd=v("pd").split("-").reverse().join("/");
+ const top=`*${T("rx")}*${v("cn")?`\n${v("cn")}`:""}${v("dr")?`\n${R.r}: ${v("dr")}`:""}`;
+ const pat=[`${R.d}: ${pd||"-"}`,fuPrev?`${T("fuLine")}: ${fuPrev.split("-").reverse().join("/")}`:"",`${R.n}: ${v("pn")||"-"}`,`${R.a}: ${v("pa")||"-"}`,`${R.m}: ${v("wn")||"-"}`,`${R.p}: ${v("pl")||"-"}`].filter(Boolean).join("\n");
+ const groups=[];slip.forEach(x=>{const k=x.c||"";let g=groups.find(g=>g.k===k);if(!g)groups.push(g={k,items:[]});g.items.push(x)});
+ groups.sort((a,b)=>(a.k?0:1)-(b.k?0:1));let no=0;
+ const body=groups.map(g=>{const h=g.k?`▪ *${T("forD")}: ${dname(g.k)}*`:(groups.length>1?`▪ *${T("other")}*`:"");
+  const meds=g.items.map(x=>`${++no}. *${x.n} ${x.p}*\n     ${doseText(x)}`).join("\n\n");return h?`${h}\n\n${meds}`:meds}).join(`\n\n\n`);
+ const parts=[top,pat,HR,body];
+ if(v("nt"))parts.push(`*${T("note")}:*\n\n${v("nt")}`);
+ if(slip.some(x=>x.fm!=="ext"&&x.fm!=="oint"))parts.push(HR,`*${T("advT")}:*\n\n${T("advice").split("\n").join("\n\n")}`);
+ if(v("dr")||v("cn"))parts.push(HR,`${[v("dr"),v("cn")].filter(Boolean).join("\n")}`);
+ return parts.join("\n\n");
+}
+function num(){const cc=$("#cc").value.replace(/\D/g,""),n=$("#wn").value.replace(/\D/g,"").replace(/^0/,"");return n.length>=6&&n.length<=13?cc+n:""}
+const plain=()=>{const R=RX[lang],v=k=>$("#"+k).value.trim();
+ const groups=[];slip.forEach(x=>{const k=x.c||"";let g=groups.find(g=>g.k===k);if(!g)groups.push(g={k,items:[]});g.items.push(x)});
+ groups.sort((a,b)=>(a.k?0:1)-(b.k?0:1));let no=0;
+ const head=[T("rx")+(v("cn")?" - "+v("cn"):""),v("dr")?`${R.r}: ${v("dr")}`:"",`${R.d}: ${v("pd").split("-").reverse().join("/")}`,`${R.n}: ${v("pn")||"-"}${v("pa")?", "+v("pa"):""}`].filter(Boolean).join("\n");
+ const body=groups.map(g=>(g.k?`${dname(g.k)}:\n`:"")+g.items.map(x=>`${++no}) ${x.n} ${x.p}\n   ${doseText(x).replace(/ • /g,", ")}`).join("\n")).join("\n\n");
+ return [head,body,v("nt")?`${T("note")}: ${v("nt")}`:"",slip.some(x=>x.fm!=="ext"&&x.fm!=="oint")?T("advS"):"",v("dr")?"- "+v("dr"):""].filter(Boolean).join("\n\n")};
+function updWA(){const n=num(),a=$("#wa"),sm=$("#sms"),ok=n&&slip.length;
+ if(ok){a.href=`https://wa.me/${n}?text=${encodeURIComponent(msg())}`;sm.href=`sms:+${n}${/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?"&":"?"}body=${encodeURIComponent(plain())}`}
+ else{a.href="#";sm.href="#"}
+ a.setAttribute("aria-disabled",ok?"false":"true");sm.setAttribute("aria-disabled",ok?"false":"true")}
+function save(){try{const o={items:slip};FIELDS.forEach(k=>o[k]=$("#"+k).value);localStorage.setItem("hslip",JSON.stringify(o))}catch(e){}updWA()}
+function opts(o,v){return Object.entries(o).map(([k,l])=>`<option value="${k}"${k===v?" selected":""}>${l}</option>`).join('')}
+function drawSlip(){
+ $("#items").innerHTML=slip.length?slip.map((x,i)=>`<div class="li" data-i="${i}">
+  <div class="lh"><b>${i+1}.</b><span class="nm">${esc(x.n)}${x.c?`<span class="dtag">${T("forD")}: ${esc(dname(x.c))}</span>`:""}</span><select class="pt" aria-label="Potency">${POTS.map(p=>`<option${p===x.p?" selected":""}>${p}</option>`).join('')}</select><button data-x="${i}" aria-label="Remove">×</button></div>
+  <label class="fl"><span>${T("formL")}</span><select class="fm">${opts(T("forms"),x.fm)}</select></label>
+  <div class="r2"><label class="fl"><span>${T("qtyL")}</span><select class="qt">${QTY.map(n=>`<option${n==x.q?" selected":""}>${n}</option>`).join('')}</select></label><label class="fl"><span>${T("dayL")}</span><input class="dy" type="number" min="1" max="180" value="${x.days}"></label></div>
+  <div class="fl"><span>${T("timeL")}</span><div class="tm">${T("times").map((t,j)=>`<button type="button" data-t="${j}" aria-pressed="${!!x.t[j]&&!x.ac}">${t}</button>`).join('')}</div></div>
+  <div class="r3"><label class="fl"><span>${T("foodL")}</span><select class="fd">${T("food").map((f,j)=>`<option value="${j}"${j==x.food?" selected":""}>${f==="—"?T("noFood"):f}</option>`).join('')}</select></label><button type="button" class="ac" data-ac="1" aria-pressed="${!!x.ac}">${T("often")}</button></div>
+  <p class="ds">${esc(doseText(x))}</p></div>`).join(''):`<p class="note" style="margin-top:12px">${T("tapAdd")}</p>`;
+ save();
+}
+$("#lang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lang=b.dataset.l;try{localStorage.setItem("hlang",lang)}catch(err){}applyLang()});
+$("#f").addEventListener("submit",e=>{e.preventDefault();render()});
+$("#q").addEventListener("input",render);
+const PARTS=[
+ {id:"hair",s:"l",d:[197,32],n:["முடி","Hair & scalp","बाल / सिर की त्वचा"],ids:["hair","lice","hairAA","hairMP","hairTE","hairDan","hairGrey"]},
+ {id:"eye",s:"l",d:[181,59],n:["கண் / காது","Eyes & ears","आँख / कान"],ids:["eye","ear"]},
+ {id:"throat",s:"l",d:[200,90],n:["தொண்டை / தைராய்டு","Throat, neck & thyroid","गला / गर्दन / थायरॉइड"],ids:["throat","laryn","goitre","hypo","hyper","cervical"]},
+ {id:"chest",s:"l",d:[183,131],n:["நெஞ்சு / சுவாசம்","Chest & breathing","छाती / साँस"],ids:["cough","bronch","asthma","rhin","sinus"]},
+ {id:"arm",s:"l",d:[140,202],n:["கை / முழங்கை","Arm & elbow","हाथ / कोहनी"],ids:["tennis","ra","joint","sprain","injury"]},
+ {id:"skin",s:"l",d:[131,281],n:["தோல்","Skin","त्वचा"],ids:["acne","boil","tan","pigm","vitil","tinea","eczema","dryecz","wetecz","lichen","psor","urti","burn","cut","bite"]},
+ {id:"leg",s:"l",d:[169,371],n:["கால் / மூட்டு","Legs & joints","पैर / जोड़"],ids:["oa","ra","joint","disc","sprain","cramp","injury"]},
+ {id:"head",s:"r",d:[209,43],n:["தலை / மனம்","Head, mind & sleep","सिर / मन / नींद"],ids:["head","hFront","hSide","migr","hOcc","hVert","hTens","sun","shock","sleep","nerve","travel"]},
+ {id:"nose",s:"r",d:[203,67],n:["மூக்கு / பல்","Nose, mouth & teeth","नाक / मुँह / दाँत"],ids:["cold","rhin","sinus","mouth","tooth","teeth"]},
+ {id:"whole",s:"r",d:[219,120],n:["முழு உடல் / காய்ச்சல்","Whole body & fever","पूरा शरीर / बुखार"],ids:["fever","dm","hypo","hyper","nerve","cramp"]},
+ {id:"back",s:"r",d:[200,164],n:["முதுகெலும்பு","Back & spine","पीठ / रीढ़"],ids:["lumbar","disc","ankyl","cervical","sprain"]},
+ {id:"stomach",s:"r",d:[203,199],n:["வயிறு / செரிமானம்","Stomach & digestion","पेट / पाचन"],ids:["vomit","diarr","colic","ulcer","gall"]},
+ {id:"kidney",s:"r",d:[222,216],n:["சிறுநீரகம்","Kidney & urine","गुर्दा / पेशाब"],ids:["stone","uret"]},
+ {id:"women",s:"r",d:[197,255],n:["பெண்கள் நலம்","Women's health","महिला स्वास्थ्य"],ids:["dysmen","menorr","metror","irreg","infF"]},
+ {id:"men",s:"r",d:[205,266],n:["ஆண்கள் நலம்","Men's health","पुरुष स्वास्थ्य"],ids:["ed","nerve","infM"]}];
+let mode="body",openP="";
+const pn=p=>p.n[lang==="ta"?0:lang==="en"?1:2];
+const GR=[["a","gA"],["hd","gHd"],["c","gC"],["b","gB"],["r","gR"],["k","gK"],["w","gW"],["h","gH"],["s","gS"],["q","gQ"]];
+let openG="",shut=new Set();try{mode=localStorage.getItem("hmode")||"body"}catch(e){}
+function chips(){
+ const db=c=>`<button type="button" class="db" data-id="${c.id}" aria-pressed="${sel.has(c.id)}">${sel.has(c.id)?"✓ ":""}${cname(c)}</button>`;
+ $("#cats").innerHTML=GR.map(([g,l])=>{const cs=D.filter(c=>(c.g||"a")===g),op=!shut.has(g);
+  return `<section class="cg"><button type="button" class="ch" data-g="${g}" aria-expanded="${op}"><span>${T(l)}</span><span class="n">${g==="q"?QR.length:cs.length}</span><span class="cv">${op?"−":"+"}</span></button>${op?`<div class="dl">${cs.map(db).join('')}</div>`:""}</section>`}).join('');
+ $("#mode").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===mode));
+ $("#bodyv").hidden=mode!=="body";$("#cats").hidden=mode!=="cat";
+ const lay=side=>{const ps=PARTS.filter(p=>p.s===side);let prev=-1e3;const ys=ps.map(p=>prev=Math.max(p.d[1],prev+58));const over=ys[ys.length-1]-482;if(over>0)for(let k=ys.length-1;k>=0;k--){ys[k]-=over;if(k&&ys[k]-ys[k-1]>=58)break}return ps.map((p,k)=>({p,y:ys[k]}))};
+ const all=lay("l").concat(lay("r"));
+ $("#bbtn").innerHTML=all.map(({p,y})=>`<button type="button" class="pb ${p.s}" data-p="${p.id}" style="top:${(y/510*100).toFixed(2)}%" aria-pressed="${openP===p.id}">${pn(p)}</button>`).join('');
+ $("#lines").innerHTML=all.map(({p,y})=>{const x=p.s==="l"?116:284,x2=p.s==="l"?128:272;return `<path class="${openP===p.id?"on":""}" d="M${x} ${y}H${x2}L${p.d[0]} ${p.d[1]}"/>`}).join('');
+ $("#dots").innerHTML=PARTS.map(p=>`${openP===p.id?`<circle class="ring" cx="${p.d[0]}" cy="${p.d[1]}" r="7"/>`:""}<circle class="d${openP===p.id?" on":""}" cx="${p.d[0]}" cy="${p.d[1]}" r="${openP===p.id?7:4.5}"/><circle class="hit" data-p="${p.id}" cx="${p.d[0]}" cy="${p.d[1]}" r="13"><title>${pn(p)}</title></circle>`).join('');
+ const P=PARTS.find(p=>p.id===openP);
+ if(mode==="body"){$("#panel").innerHTML=P?P.ids.map(id=>D.find(c=>c.id===id)).filter(Boolean).map(c=>`<button type="button" data-id="${c.id}" aria-pressed="${sel.has(c.id)}">${sel.has(c.id)?"✓ ":""}${cname(c)}</button>`).join(''):"";}
+ else $("#panel").innerHTML="";
+ $("#picked").innerHTML=[...sel].map(id=>{const c=D.find(x=>x.id===id);return `<button type="button" data-id="${id}" aria-label="Remove">${cname(c)} ×</button>`}).join('');
+}
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("button,circle");if(!b)return;
+ if(b.dataset.m){mode=b.dataset.m;openP="";try{localStorage.setItem("hmode",mode)}catch(err){}chips();return}
+ if(b.dataset.p){openP=openP===b.dataset.p?"":b.dataset.p;chips();return}
+ if(b.dataset.g){const g=b.dataset.g;shut.has(g)?shut.delete(g):shut.add(g);chips();return}
+ const id=b.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);if(b.closest("#panel")){openG="";openP=""}chips();render();
+ if(sel.has(id))$("#res").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})});
+$("#res").addEventListener("click",e=>{const b=e.target.closest(".add");if(!b)return;const n=b.dataset.n,ext=!!b.dataset.e,cd=b.dataset.c||"";const i=slip.findIndex(x=>x.n===n&&!!x.ext===ext&&(x.c||"")===cd);
+ if(i>=0)slip.splice(i,1);else{const p=POTS.includes(b.dataset.p)?b.dataset.p:"30C";{const it={n,p,ext,c:cd,...def(p,ext)};let li=-1;slip.forEach((x,j)=>{if((x.c||"")===cd)li=j});li>=0?slip.splice(li+1,0,it):slip.push(it)}}drawSlip();render()});
+$("#items").addEventListener("change",e=>{const row=e.target.closest(".li");if(!row)return;const x=slip[row.dataset.i],t=e.target;
+ if(t.classList.contains("pt"))Object.assign(x,{p:t.value},def(t.value,x.ext));
+ else if(t.classList.contains("fm"))x.fm=t.value;else if(t.classList.contains("qt"))x.q=+t.value;
+ else if(t.classList.contains("dy"))x.days=Math.max(1,+t.value||1);else if(t.classList.contains("fd"))x.food=+t.value;
+ drawSlip()});
+$("#items").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.x!==undefined){slip.splice(+b.dataset.x,1);drawSlip();render();return}
+ const x=slip[b.closest(".li").dataset.i];
+ if(b.dataset.t!==undefined){x.ac=0;x.t=x.t.slice();x.t[b.dataset.t]=x.t[b.dataset.t]?0:1;drawSlip()}
+ else if(b.dataset.ac){x.ac=x.ac?0:1;drawSlip()}});
+FIELDS.forEach(k=>$("#"+k).addEventListener("input",save));
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const cp=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
+$("#sms").addEventListener("click",async e=>{if($("#sms").getAttribute("aria-disabled")==="true"){e.preventDefault();$("#msg").textContent=slip.length?T("mNum"):T("mAdd");return}
+ savePat();
+ if(framed){e.preventDefault();const ok=await cp(plain());const b=$("#smsBox");b.hidden=false;
+  $("#smsH").textContent=ok?T("smsH1"):T("smsH0");$("#sms1").textContent=T("smsS1");$("#sms2").textContent=T("smsS2")+" +"+num();$("#sms3").textContent=T("smsS3");
+  $("#smsCpT").textContent=T("smsCpT");$("#smsCpN").textContent=T("smsCpN");$("#smsPrev").textContent=plain();$("#msg").textContent="";b.scrollIntoView({block:"nearest"});return}
+ await cp(plain());$("#msg").textContent=T("mSms")});
+$("#smsCpT").addEventListener("click",async()=>{$("#msg").textContent=(await cp(plain()))?T("mCopied"):T("mNoCopy")});
+$("#smsCpN").addEventListener("click",async()=>{$("#msg").textContent=(await cp("+"+num()))?T("mCopied"):T("mNoCopy")});
+$("#wa").addEventListener("click",e=>{if($("#wa").getAttribute("aria-disabled")==="true"){e.preventDefault();$("#msg").textContent=slip.length?T("mNum"):T("mAdd")}else{savePat();$("#msg").textContent=T("mOpen")}});
+$("#cp").addEventListener("click",async()=>{if(!slip.length){$("#msg").textContent=T("mAdd");return}
+ try{await navigator.clipboard.writeText(msg());savePat();$("#msg").textContent=T("mCopied")}catch(err){$("#msg").textContent=T("mNoCopy")}});
+$("#clm").addEventListener("click",()=>{slip=[];drawSlip();render();$("#msg").textContent=T("mCleared")});
+$("#fu").addEventListener("click",()=>{const o=$("#fuBox").hidden;$("#fuBox").hidden=!o;$("#fu").setAttribute("aria-expanded",o);if(o){$("#fuQ").value="";fuDraw()}});
+$("#fuQ").addEventListener("input",fuDraw);
+$("#fuList").addEventListener("click",e=>{const b=e.target.closest(".fr");if(!b)return;const x=pats().find(p=>p.k===b.dataset.k);if(!x)return;const lv=x.v[x.v.length-1];
+ $("#pn").value=x.n;$("#pa").value=x.a||"";$("#wn").value=x.m||"";$("#pl").value=x.p||"";$("#pd").value=today();$("#nt").value="";
+ fuPrev=lv.d;slip=JSON.parse(JSON.stringify(lv.items));$("#fuBox").hidden=true;$("#fu").setAttribute("aria-expanded","false");fuTagDraw();drawSlip();render();$("#msg").textContent=T("fuLoaded")});
+$("#clr").addEventListener("click",()=>{$("#smsBox").hidden=true;fuPrev="";fuTagDraw();$("#fuBox").hidden=true;$("#fu").setAttribute("aria-expanded","false");slip=[];["pn","pa","wn","pl","nt"].forEach(k=>$("#"+k).value="");$("#pd").value=today();$("#msg").textContent="";drawSlip();render()});
+applyLang();
+}
+</script>
+</body>
+</html>

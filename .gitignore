@@ -1,0 +1,23 @@
+# Homeo Guru — keep the repo to code only
+
+# Marketing material and manual (large PDFs / videos, not needed for the website)
+3 Marketing/
+4 User Manual/
+*.mp4
+*.pdf
+
+# Zip is just a copy of "2 Licensing System"
+*.zip
+
+# Never commit secrets (only the public anon key belongs in config.js)
+.env
+.env.*
+*service_role*
+
+# System / editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+node_modules/
+.vercel/
