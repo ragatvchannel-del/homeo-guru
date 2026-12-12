@@ -25,6 +25,9 @@ body.locked>*:not(#gate){display:none!important}
 body.locked #gate{display:grid}
 #gate form{background:#fff;color:#16261e;border-radius:16px;padding:24px;width:min(400px,100%);display:grid;gap:12px;box-shadow:0 10px 40px #0005}
 #gate h2{margin:0;color:var(--green);font-size:22px}
+#gate .glg{display:flex;justify-content:flex-end;gap:2px}
+#gate .glg button{min-height:34px;padding:0 12px;border-radius:99px;background:#eee6cf;color:#16261e;font-weight:600;font-size:14px}
+#gate .glg button[aria-pressed=true]{background:#b8892f;color:#fff}
 #gate p{margin:0;color:#5a6b61;font-size:14px}
 #gate label{display:grid;gap:4px;font-size:13px;color:#5a6b61}
 #gate input{min-height:44px;border:1px solid #e4dcc6;border-radius:8px;padding:0 10px;font-size:16px;background:#fff;color:#16261e}
@@ -37,11 +40,12 @@ body.locked #gate{display:grid}
 </head>
 <body class="locked">
 <section id="gate"><form id="gf">
- <h2>Homeo Guru</h2><p style="margin-top:-6px;font-weight:600;color:#b8892f">Prescription Software</p><p>உள்நுழைய username, password, serial key போடுங்கள்.<br>Enter your username, password and serial key.</p>
- <label>Username<input id="gU" autocomplete="username" required></label>
- <label>Password<input id="gP" type="password" autocomplete="current-password" required></label>
- <label>Serial key<input id="gK" placeholder="HGURU-XXXX-XXXX-XXXX" autocomplete="off" required style="text-transform:uppercase"></label>
- <button>உள்ளே செல் / Sign in</button><div id="gErr" role="alert"></div>
+ <div class="glg" role="group" aria-label="Language"><button type="button" data-gl="ta">தமிழ்</button><button type="button" data-gl="en">English</button></div>
+ <h2>Homeo Guru</h2><p style="margin-top:-6px;font-weight:600;color:#b8892f">Prescription Software</p><p data-gt="உள்நுழைய username, password, serial key போடுங்கள்.|Enter your username, password and serial key."></p>
+ <label><span>Username</span><input id="gU" autocomplete="username" required></label>
+ <label><span>Password</span><input id="gP" type="password" autocomplete="current-password" required></label>
+ <label><span>Serial key</span><input id="gK" placeholder="HGURU-XXXX-XXXX-XXXX" autocomplete="off" required style="text-transform:uppercase"></label>
+ <button id="gGo" data-gt="உள்ளே செல்|Sign in"></button><div id="gErr" role="alert"></div>
 </form></section>
 
 <style>
@@ -1203,9 +1207,20 @@ applyLang();
 {
 const C=window.HOMOEO_CONFIG, sb=supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{db:{schema:"homeo"}});
 const $=s=>document.querySelector(s);
-const MSG={INVALID_KEY:"தவறான serial key / Invalid serial key",EXPIRED:"லைசென்ஸ் முடிந்துவிட்டது — உங்கள் விற்பனையாளரிடம் புதிய கீ பெறுங்கள் / Licence expired",BLOCKED:"இந்தக் கணக்கு தடுக்கப்பட்டுள்ளது / Account blocked",REVOKED:"இந்த கீ ரத்து செய்யப்பட்டது / Key revoked",NOT_CUSTOMER:"இது கஸ்டமர் கணக்கு அல்ல / Not a customer account"};
-const errMsg=e=>{const m=String(e?.message||e);const k=Object.keys(MSG).find(k=>m.includes(k));return k?MSG[k]:"இணைப்பில் பிழை — மீண்டும் முயலுங்கள் / Connection error"};
-function lock(m){document.body.classList.add("locked");$("#gErr").textContent=m||""}
+const gl=()=>{try{return localStorage.getItem("hlang")==="ta"||!localStorage.getItem("hlang")?"ta":"en"}catch(e){return "ta"}};
+const t=(ta,en)=>gl()==="en"?en:ta;
+const MSG={INVALID_KEY:["தவறான serial key","Invalid serial key"],EXPIRED:["லைசென்ஸ் முடிந்துவிட்டது — உங்கள் விற்பனையாளரிடம் புதிய கீ பெறுங்கள்","Licence expired — get a new key from your seller"],BLOCKED:["இந்தக் கணக்கு தடுக்கப்பட்டுள்ளது","This account is blocked"],REVOKED:["இந்த கீ ரத்து செய்யப்பட்டது","This key has been cancelled"],NOT_CUSTOMER:["இது கஸ்டமர் கணக்கு அல்ல","This is not a customer account"]};
+let lastErr=null,lastInfo=null;
+const errMsg=e=>{const m=String(e?.message||e);const k=Object.keys(MSG).find(k=>m.includes(k));return k?t(...MSG[k]):t("இணைப்பில் பிழை — மீண்டும் முயலுங்கள்","Connection error — please try again")};
+function gateLang(){
+ const l=gl();for(const el of document.querySelectorAll("#gate [data-gt]")){const [ta,en]=el.dataset.gt.split("|");el.textContent=l==="en"?en:ta}
+ for(const b of document.querySelectorAll("#gate [data-gl]"))b.setAttribute("aria-pressed",b.dataset.gl===l);
+ if(lastErr)$("#gErr").textContent=lastErr();
+ if(lastInfo&&!document.body.classList.contains("locked"))unlock(lastInfo);
+}
+$("#gate").addEventListener("click",e=>{const b=e.target.closest("[data-gl]");if(!b)return;const ab=document.querySelector(`#lang button[data-l="${b.dataset.gl}"]`);if(ab)ab.click();else{try{localStorage.setItem("hlang",b.dataset.gl)}catch(err){}}gateLang()});
+document.querySelector("#lang")?.addEventListener("click",()=>setTimeout(gateLang,0));
+function lock(f){document.body.classList.add("locked");lastErr=typeof f==="function"?f:null;$("#gErr").textContent=lastErr?lastErr():""}
 function unlock(info){
  try{localStorage.setItem("hlic",JSON.stringify(info))}catch(e){}
  document.body.classList.remove("locked");
@@ -1213,29 +1228,30 @@ function unlock(info){
  if(!$("#cn").value&&info.brand){$("#cn").value=info.brand;$("#cn").dispatchEvent(new Event("input"))}
  if(!$("#dr").value&&info.doctor){$("#dr").value=info.doctor;$("#dr").dispatchEvent(new Event("input"))}
  const d=Math.ceil((new Date(info.expires_at)-Date.now())/864e5);
- $("#lic").innerHTML="";const t=document.createElement("span");t.className=d<=7?"warn":"";t.textContent=`லைசென்ஸ்: ${d} நாள் மீதம் (${new Date(info.expires_at).toLocaleDateString("en-GB")})`;
- const u=document.createElement("b");u.textContent=info.username;const o=document.createElement("button");o.textContent="வெளியேறு";o.onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem("hlic")}catch(e){}lock("")};
- $("#lic").append(u,t,o);
+ lastInfo=info;$("#lic").innerHTML="";const sp=document.createElement("span");sp.className=d<=7?"warn":"";const dt=new Date(info.expires_at).toLocaleDateString("en-GB");sp.textContent=t(`லைசென்ஸ்: ${d} நாள் மீதம் (${dt})`,`Licence: ${d} days left (${dt})`);
+ const u=document.createElement("b");u.textContent=info.username;const o=document.createElement("button");o.textContent=t("வெளியேறு","Log out");o.onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem("hlic")}catch(e){}lastInfo=null;lock(null)};
+ $("#lic").append(u,sp,o);
 }
 async function check(){
  const {data:{session}}=await sb.auth.getSession();
- if(!session)return lock("");
+ if(!session)return lock(null);
  const {data,error}=await sb.rpc("customer_status");
  if(!error)return unlock(data);
- if(/EXPIRED|BLOCKED|REVOKED|NOT_CUSTOMER/.test(error.message))return lock(errMsg(error));
+ if(/EXPIRED|BLOCKED|REVOKED|NOT_CUSTOMER/.test(error.message))return lock(()=>errMsg(error));
  // offline: allow the last known licence until it ends
  try{const c=JSON.parse(localStorage.getItem("hlic")||"null");if(c&&new Date(c.expires_at)>new Date())return unlock(c)}catch(e){}
- lock(errMsg(error));
+ lock(()=>errMsg(error));
 }
 $("#gf").addEventListener("submit",async e=>{
  e.preventDefault();$("#gErr").textContent="...";
  const email=$("#gU").value.trim().toLowerCase()+"@"+C.loginDomain;
  const {error:le}=await sb.auth.signInWithPassword({email,password:$("#gP").value});
- if(le)return lock("Username / password தவறு / Wrong username or password");
+ if(le)return lock(()=>t("Username / password தவறு","Wrong username or password"));
  const {data,error}=await sb.rpc("customer_activate",{p_code:$("#gK").value});
- if(error){await sb.auth.signOut();return lock(errMsg(error))}
+ if(error){await sb.auth.signOut();return lock(()=>errMsg(error))}
  $("#gK").value="";unlock(data);
 });
+gateLang();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!document.body.classList.contains("locked"))check()});
 check();
 }

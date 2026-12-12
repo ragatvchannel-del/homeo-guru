@@ -54,6 +54,9 @@ dialog form{display:grid;gap:12px}
 .tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;min-height:40px}
 .tabs button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
 .hide{display:none!important}
+.lg{display:flex;gap:2px;background:#ffffff1f;border-radius:99px;padding:3px}
+.lg button{border:0;background:transparent;color:var(--iv);border-radius:99px;padding:4px 12px;min-height:34px;font-size:14px}
+.lg button[aria-pressed=true]{background:var(--gold);color:#fff;font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:700px){
  header h1{font-size:16px;flex-basis:100%;padding-top:10px}
@@ -74,30 +77,30 @@ dialog form{display:grid;gap:12px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>Homeo Guru — கட்டுப்பாட்டுப் பலகை</h1><span id="who" class="hide"></span><span id="roleB" class="badge hide"></span><button id="out" class="btn sm hide">வெளியேறு</button></div></header>
+<header><div class="wrap"><h1>Homeo Guru — <span data-en="Control panel">கட்டுப்பாட்டுப் பலகை</span></h1><div class="lg" id="lg" role="group" aria-label="Language"><button data-l="ta">தமிழ்</button><button data-l="en">English</button></div><span id="who" class="hide"></span><span id="roleB" class="badge hide"></span><button id="out" class="btn sm hide" data-en="Log out">வெளியேறு</button></div></header>
 
 <section id="login">
- <h2>உள்நுழைவு (Login)</h2>
+ <h2 data-en="Login">உள்நுழைவு</h2>
  <p style="margin:0;color:var(--mute);font-size:14px">Super Admin / Reseller / Admin</p>
  <form id="lf">
-  <label>Username / Email<input id="lu" autocomplete="username" required></label>
-  <label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
-  <button class="btn">உள்ளே செல்</button>
+  <label><span data-en="Username / Email">Username / Email</span><input id="lu" autocomplete="username" required></label>
+  <label><span data-en="Password">Password</span><input id="lp" type="password" autocomplete="current-password" required></label>
+  <button class="btn" data-en="Sign in">உள்ளே செல்</button>
   <div class="err" id="le"></div>
  </form>
 </section>
 
 <main id="app" class="wrap hide">
- <section class="card"><h2>என் கீ இருப்பு (My key stock)</h2><div class="stock" id="stock"></div></section>
+ <section class="card"><h2 data-en="My key stock">என் கீ இருப்பு</h2><div class="stock" id="stock"></div></section>
 
- <section class="card hide" id="genCard"><h2>மாஸ்டர் கீ உருவாக்கு (Generate master keys)</h2>
+ <section class="card hide" id="genCard"><h2 data-en="Generate master keys">மாஸ்டர் கீ உருவாக்கு</h2>
   <form id="gf" class="grid">
-   <label>வகை<select id="gk"><option value="year">1 வருடம் (365 நாள்)</option><option value="month">1 மாதம் (30 நாள்)</option><option value="demo">டெமோ (1–7 நாள்)</option></select></label>
-   <label id="gdL" class="hide">டெமோ நாட்கள்<select id="gd"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option selected>7</option></select></label>
-   <label>எண்ணிக்கை<input id="gq" type="number" min="1" max="500" value="10"></label>
-   <button class="btn gold">உருவாக்கு</button>
+   <label><span data-en="Type">வகை</span><select id="gk"><option value="year" data-en="1 year (365 days)">1 வருடம் (365 நாள்)</option><option value="month" data-en="1 month (30 days)">1 மாதம் (30 நாள்)</option><option value="demo" data-en="Demo (1–7 days)">டெமோ (1–7 நாள்)</option></select></label>
+   <label id="gdL" class="hide"><span data-en="Demo days">டெமோ நாட்கள்</span><select id="gd"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option selected>7</option></select></label>
+   <label><span data-en="Quantity">எண்ணிக்கை</span><input id="gq" type="number" min="1" max="500" value="10"></label>
+   <button class="btn gold" data-en="Generate">உருவாக்கு</button>
   </form>
-  <div id="gOut" class="hide"><div class="codes" id="gCodes"></div><div class="row2" style="margin-top:8px"><button class="btn sm ghost" id="gCopy">எல்லாம் காப்பி</button></div></div>
+  <div id="gOut" class="hide"><div class="codes" id="gCodes"></div><div class="row2" style="margin-top:8px"><button class="btn sm ghost" id="gCopy" data-en="Copy all">எல்லாம் காப்பி</button></div></div>
  </section>
 
  <section class="card"><h2 id="kidsH"></h2>
@@ -105,14 +108,14 @@ dialog form{display:grid;gap:12px}
   <div class="scroll" style="margin-top:14px"><table id="kids" class="stack"></table></div>
  </section>
 
- <section class="card hide" id="allKeys"><h2>எல்லா கீ-களும் (All keys)</h2>
-  <div class="grid"><label>தேடு<input id="ks" placeholder="HGURU-… / username"></label>
-   <label>நிலை<select id="kf"><option value="">எல்லாம்</option><option value="available">கையிருப்பு</option><option value="assigned">ஒதுக்கப்பட்டது</option><option value="active">பயன்பாட்டில்</option><option value="expired">முடிந்தது</option><option value="revoked">ரத்து</option></select></label></div>
+ <section class="card hide" id="allKeys"><h2 data-en="All keys">எல்லா கீ-களும்</h2>
+  <div class="grid"><label><span data-en="Search">தேடு</span><input id="ks" placeholder="HGURU-… / username"></label>
+   <label><span data-en="Status">நிலை</span><select id="kf"><option value="" data-en="All">எல்லாம்</option><option value="available" data-en="In stock">கையிருப்பு</option><option value="assigned" data-en="Assigned">ஒதுக்கப்பட்டது</option><option value="active" data-en="In use">பயன்பாட்டில்</option><option value="expired" data-en="Expired">முடிந்தது</option><option value="revoked" data-en="Cancelled">ரத்து</option></select></label></div>
   <div class="scroll" style="margin-top:12px"><table id="kt" class="stack"></table></div>
  </section>
 </main>
 
-<dialog id="dlg"><form method="dialog" id="df"><h3 id="dh" style="margin:0;color:var(--g)"></h3><div id="db" style="display:grid;gap:12px"></div><div class="row2"><button value="cancel" class="btn ghost" formnovalidate>ரத்து</button><button value="ok" class="btn" id="dok">சரி</button></div></form></dialog>
+<dialog id="dlg"><form method="dialog" id="df"><h3 id="dh" style="margin:0;color:var(--g)"></h3><div id="db" style="display:grid;gap:12px"></div><div class="row2"><button value="cancel" class="btn ghost" formnovalidate data-en="Cancel">ரத்து</button><button value="ok" class="btn" id="dok"></button></div></form></dialog>
 <div class="msg" id="msg" role="status"></div>
 
 <script src="../config.js"></script>
@@ -123,12 +126,32 @@ const C = window.HOMOEO_CONFIG;
 const sb = supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { db: { schema: "homeo" } });
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const KIND = {year:"1 வருடம்", month:"1 மாதம்", demo:"டெமோ"};
+
+// ---------- language ----------
+let lang = (() => { try { return localStorage.getItem("hlang") === "ta" || !localStorage.getItem("hlang") ? "ta" : "en"; } catch (e) { return "ta"; } })();
+const t = (ta, en) => lang === "en" ? en : ta;
+const L = p => t(p[0], p[1]);
+function applyStatic() {
+  document.documentElement.lang = lang;
+  for (const el of document.querySelectorAll("[data-en]")) {
+    if (el.dataset.ta === undefined) el.dataset.ta = el.textContent;
+    el.textContent = lang === "en" ? el.dataset.en : el.dataset.ta;
+  }
+  for (const b of document.querySelectorAll("#lg button")) b.setAttribute("aria-pressed", b.dataset.l === lang);
+}
+$("#lg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-l]"); if (!b || b.dataset.l === lang) return;
+  lang = b.dataset.l; try { localStorage.setItem("hlang", lang); } catch (err) {}
+  applyStatic();
+  if (me) { $("#roleB").textContent = ROLE[me.role]; buildCreateForm(); drawStock(); drawKids(); drawKeys(); }
+});
+
+const KIND = {year:["1 வருடம்","1 year"], month:["1 மாதம்","1 month"], demo:["டெமோ","Demo"]};
 const ROLE = {super_admin:"Super Admin", reseller:"Reseller", admin:"Admin", customer:"Customer"};
 const CHILD = {super_admin:"reseller", reseller:"admin", admin:"customer"};
-const ERR = {NOT_ALLOWED:"அனுமதி இல்லை", NOT_ENOUGH_KEYS:"போதுமான கீ இல்லை", USERNAME_TAKEN:"இந்த username ஏற்கனவே உள்ளது", BAD_USERNAME:"Username: 3–30 எழுத்து (a-z, 0-9, . _ -)", SHORT_PASSWORD:"Password குறைந்தது 6 எழுத்து", DEMO_DAYS_1_TO_7:"டெமோ 1–7 நாள் மட்டும்", INVALID_KEY:"தவறான கீ"};
+const ERR = {NOT_ALLOWED:["அனுமதி இல்லை","Not allowed"], NOT_ENOUGH_KEYS:["போதுமான கீ இல்லை","Not enough keys"], USERNAME_TAKEN:["இந்த username ஏற்கனவே உள்ளது","This username is already taken"], BAD_USERNAME:["Username: 3–30 எழுத்து (a-z, 0-9, . _ -)","Username: 3–30 characters (a-z, 0-9, . _ -)"], SHORT_PASSWORD:["Password குறைந்தது 6 எழுத்து","Password must be at least 6 characters"], DEMO_DAYS_1_TO_7:["டெமோ 1–7 நாள் மட்டும்","Demo must be 1–7 days"], INVALID_KEY:["தவறான கீ","Invalid key"]};
 const tell = m => { const e = $("#msg"); e.textContent = m; e.style.display = "block"; clearTimeout(tell.t); tell.t = setTimeout(() => e.style.display = "none", 3500); };
-const errText = e => { const m = String(e?.message || e?.error || e); const k = Object.keys(ERR).find(k => m.includes(k)); return k ? ERR[k] + (m.match(/:(\d+)/) ? ` (இருப்பு: ${m.match(/:(\d+)/)[1]})` : "") : m; };
+const errText = e => { const m = String(e?.message || e?.error || e); const k = Object.keys(ERR).find(k => m.includes(k)); return k ? L(ERR[k]) + (m.match(/:(\d+)/) ? ` (${t("இருப்பு","in stock")}: ${m.match(/:(\d+)/)[1]})` : "") : m; };
 const fmt = d => d ? new Date(d).toLocaleDateString("en-GB") : "—";
 let me = null, profiles = [], keys = [];
 
@@ -138,7 +161,7 @@ $("#lf").addEventListener("submit", async e => {
   const u = $("#lu").value.trim().toLowerCase();
   const email = u.includes("@") ? u : u + "@" + C.loginDomain;
   const { error } = await sb.auth.signInWithPassword({ email, password: $("#lp").value });
-  if (error) { $("#le").textContent = "Username / password தவறு"; return; }
+  if (error) { $("#le").textContent = t("Username / password தவறு", "Wrong username / password"); return; }
   start();
 });
 $("#out").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
@@ -147,7 +170,7 @@ async function start() {
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return;
   const { data } = await sb.from("profiles").select("*").eq("id", user.id).single();
-  if (!data || !data.active || data.role === "customer") { $("#le").textContent = "இந்தக் கணக்குக்கு இங்கே அனுமதி இல்லை"; await sb.auth.signOut(); return; }
+  if (!data || !data.active || data.role === "customer") { $("#le").textContent = t("இந்தக் கணக்குக்கு இங்கே அனுமதி இல்லை", "This account cannot use the control panel"); await sb.auth.signOut(); return; }
   me = data;
   $("#login").classList.add("hide"); $("#app").classList.remove("hide");
   ["#who","#roleB","#out"].forEach(s => $(s).classList.remove("hide"));
@@ -173,22 +196,23 @@ const stockOf = id => {
   return { year: a.filter(k => k.kind === "year").length, month: a.filter(k => k.kind === "month").length, demo: a.filter(k => k.kind === "demo").length, demoDays: [...new Set(a.filter(k => k.kind === "demo").map(k => k.days))].sort() };
 };
 function drawStock() {
+  if (!me) return;
   const s = stockOf(me.id);
-  $("#stock").innerHTML = `<div><b>${s.year}</b>1 வருடம்</div><div><b>${s.month}</b>1 மாதம்</div><div><b>${s.demo}</b>டெமோ${s.demoDays.length ? ` (${s.demoDays.join(", ")} நாள்)` : ""}</div>`;
+  $("#stock").innerHTML = `<div><b>${s.year}</b>${L(KIND.year)}</div><div><b>${s.month}</b>${L(KIND.month)}</div><div><b>${s.demo}</b>${L(KIND.demo)}${s.demoDays.length ? ` (${s.demoDays.join(", ")} ${t("நாள்","days")})` : ""}</div>`;
 }
 
 // ---------- create child ----------
 function buildCreateForm() {
   const child = CHILD[me.role];
-  $("#kidsH").textContent = { reseller: "Reseller-கள்", admin: "Admin-கள்", customer: "கஸ்டமர்கள் (மருத்துவமனைகள்)" }[child];
+  $("#kidsH").textContent = { reseller: t("Reseller-கள்","Resellers"), admin: t("Admin-கள்","Admins"), customer: t("கஸ்டமர்கள் (மருத்துவமனைகள்)","Customers (hospitals)") }[child];
   const cust = child === "customer";
   $("#cf").innerHTML = `
-   ${cust ? `<label>மருத்துவமனை / பிராண்ட் பெயர்<input name="brand_name" required></label><label>டாக்டர் பெயர்<input name="doctor_name"></label>` : `<label>பெயர்<input name="full_name" required></label>`}
+   ${cust ? `<label>${t("மருத்துவமனை / பிராண்ட் பெயர்","Hospital / brand name")}<input name="brand_name" required></label><label>${t("டாக்டர் பெயர்","Doctor name")}<input name="doctor_name"></label>` : `<label>${t("பெயர்","Name")}<input name="full_name" required></label>`}
    <label>Username<input name="username" required pattern="[a-zA-Z0-9._\\-]{3,30}" autocomplete="off"></label>
    <label>Password<input name="password" required minlength="6" autocomplete="new-password"></label>
-   <label>மொபைல்<input name="phone" inputmode="tel"></label>
-   <label>ஊர்<input name="place"></label>
-   <button class="btn gold">+ புதிய ${ROLE[child]}</button>`;
+   <label>${t("மொபைல்","Mobile")}<input name="phone" inputmode="tel"></label>
+   <label>${t("ஊர்","Place")}<input name="place"></label>
+   <button class="btn gold">${t(`+ புதிய ${ROLE[child]}`, `+ New ${ROLE[child]}`)}</button>`;
 }
 $("#cf").addEventListener("submit", async e => {
   e.preventDefault();
@@ -196,7 +220,7 @@ $("#cf").addEventListener("submit", async e => {
   const { data, error } = await sb.functions.invoke("homeo-manage-user", { body: { action: "create", ...f } });
   const err = error ? (await error.context?.json?.().catch(() => null))?.error || error.message : null;
   if (err) { tell(errText(err)); return; }
-  tell(`உருவாக்கப்பட்டது: ${data.username}`); e.target.reset(); load();
+  tell(`${t("உருவாக்கப்பட்டது","Created")}: ${data.username}`); e.target.reset(); load();
 });
 
 // ---------- children table ----------
@@ -205,83 +229,86 @@ function licenceOf(id) {
   const act = ks.filter(k => k.status === "active").sort((a, b) => new Date(b.expires_at) - new Date(a.expires_at))[0];
   const queued = ks.filter(k => k.status === "assigned").length;
   const exp = act && new Date(act.expires_at);
-  let pill = `<span class="pill bad">கீ இல்லை</span>`;
-  if (exp && exp > new Date()) { const d = Math.ceil((exp - Date.now()) / 864e5); pill = `<span class="pill ${d <= 7 ? "warn" : "ok"}">${d} நாள் மீதம் • ${fmt(exp)}</span>`; }
-  else if (queued) pill = `<span class="pill warn">கீ கொடுக்கப்பட்டது — இன்னும் தொடங்கவில்லை</span>`;
-  else if (ks.length) pill = `<span class="pill bad">முடிந்தது</span>`;
+  let pill = `<span class="pill bad">${t("கீ இல்லை","No key")}</span>`;
+  if (exp && exp > new Date()) { const d = Math.ceil((exp - Date.now()) / 864e5); pill = `<span class="pill ${d <= 7 ? "warn" : "ok"}">${t(`${d} நாள் மீதம்`, `${d} days left`)} • ${fmt(exp)}</span>`; }
+  else if (queued) pill = `<span class="pill warn">${t("கீ கொடுக்கப்பட்டது — இன்னும் தொடங்கவில்லை","Key given — not started yet")}</span>`;
+  else if (ks.length) pill = `<span class="pill bad">${t("முடிந்தது","Expired")}</span>`;
   return { pill, queued, codes: ks.map(k => k.code) };
 }
 function drawKids() {
+  if (!me) return;
   const child = CHILD[me.role], cust = child === "customer";
   const kids = profiles.filter(p => p.parent_id === me.id);
   const head = cust
-    ? `<tr><th>மருத்துவமனை</th><th>டாக்டர்</th><th>Username</th><th>மொபைல் / ஊர்</th><th>லைசென்ஸ்</th><th>செயல்</th></tr>`
-    : `<tr><th>பெயர்</th><th>Username</th><th>மொபைல் / ஊர்</th><th>கீ இருப்பு (வருடம் / மாதம் / டெமோ)</th><th>${child === "reseller" ? "Admin-கள்" : "கஸ்டமர்கள்"}</th><th>செயல்</th></tr>`;
+    ? `<tr><th>${t("மருத்துவமனை","Hospital")}</th><th>${t("டாக்டர்","Doctor")}</th><th>Username</th><th>${t("மொபைல் / ஊர்","Mobile / place")}</th><th>${t("லைசென்ஸ்","Licence")}</th><th>${t("செயல்","Actions")}</th></tr>`
+    : `<tr><th>${t("பெயர்","Name")}</th><th>Username</th><th>${t("மொபைல் / ஊர்","Mobile / place")}</th><th>${t("கீ இருப்பு (வருடம் / மாதம் / டெமோ)","Key stock (year / month / demo)")}</th><th>${child === "reseller" ? t("Admin-கள்","Admins") : t("கஸ்டமர்கள்","Customers")}</th><th>${t("செயல்","Actions")}</th></tr>`;
   const rows = kids.map(p => {
     const off = p.active ? "" : "off";
-    const block = `<button class="btn sm red" data-a="block" data-id="${p.id}">${p.active ? "தடு" : "அனுமதி"}</button><button class="btn sm ghost" data-a="pw" data-id="${p.id}">Password</button>`;
+    const block = `<button class="btn sm red" data-a="block" data-id="${p.id}">${p.active ? t("தடு","Block") : t("அனுமதி","Allow")}</button><button class="btn sm ghost" data-a="pw" data-id="${p.id}">Password</button>`;
     if (cust) {
       const l = licenceOf(p.id);
       return `<tr class="${off}"><td><b>${esc(p.brand_name)}</b></td><td>${esc(p.doctor_name)}</td><td>${esc(p.username)}</td><td>${esc(p.phone)}<br>${esc(p.place)}</td><td>${l.pill}</td>
-       <td class="acts"><button class="btn sm gold" data-a="assign" data-id="${p.id}">கீ ஒதுக்கு</button><button class="btn sm ghost" data-a="edit" data-id="${p.id}">திருத்து</button>${block}</td></tr>`;
+       <td class="acts"><button class="btn sm gold" data-a="assign" data-id="${p.id}">${t("கீ ஒதுக்கு","Assign key")}</button><button class="btn sm ghost" data-a="edit" data-id="${p.id}">${t("திருத்து","Edit")}</button>${block}</td></tr>`;
     }
     const s = stockOf(p.id), n = profiles.filter(x => x.parent_id === p.id).length;
     return `<tr class="${off}"><td><b>${esc(p.full_name)}</b></td><td>${esc(p.username)}</td><td>${esc(p.phone)}<br>${esc(p.place)}</td><td>${s.year} / ${s.month} / ${s.demo}</td><td>${n}</td>
-     <td class="acts"><button class="btn sm gold" data-a="give" data-id="${p.id}">கீ கொடு</button><button class="btn sm ghost" data-a="take" data-id="${p.id}">திரும்பப் பெறு</button>${block}</td></tr>`;
+     <td class="acts"><button class="btn sm gold" data-a="give" data-id="${p.id}">${t("கீ கொடு","Give keys")}</button><button class="btn sm ghost" data-a="take" data-id="${p.id}">${t("திரும்பப் பெறு","Take back")}</button>${block}</td></tr>`;
   }).join("");
-  $("#kids").innerHTML = head + (rows || `<tr><td colspan="6" style="color:var(--mute)">இன்னும் யாரும் இல்லை — மேலே உள்ள படிவத்தில் உருவாக்குங்கள்.</td></tr>`);
+  $("#kids").innerHTML = head + (rows || `<tr><td colspan="6" style="color:var(--mute)">${t("இன்னும் யாரும் இல்லை — மேலே உள்ள படிவத்தில் உருவாக்குங்கள்.","No one yet — create one with the form above.")}</td></tr>`);
 }
 
 // ---------- dialog helper ----------
-function ask(title, html, okText = "சரி") {
+function ask(title, html, okText) {
   return new Promise(res => {
-    $("#dh").textContent = title; $("#db").innerHTML = html; $("#dok").textContent = okText;
+    $("#dh").textContent = title; $("#db").innerHTML = html; $("#dok").textContent = okText || t("சரி","OK");
     const d = $("#dlg");
     d.onclose = () => res(d.returnValue === "ok" ? Object.fromEntries(new FormData($("#df"))) : null);
     d.returnValue = ""; d.showModal();
   });
 }
-const kindFields = `<label>வகை<select name="kind"><option value="year">1 வருடம்</option><option value="month">1 மாதம்</option><option value="demo">டெமோ</option></select></label>
- <label>டெமோ நாட்கள் (டெமோ மட்டும்)<select name="days"><option value="">ஏதாவது</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>`;
+const kindFields = () => `<label>${t("வகை","Type")}<select name="kind"><option value="year">${L(KIND.year)}</option><option value="month">${L(KIND.month)}</option><option value="demo">${L(KIND.demo)}</option></select></label>
+ <label>${t("டெமோ நாட்கள் (டெமோ மட்டும்)","Demo days (demo only)")}<select name="days"><option value="">${t("ஏதாவது","Any")}</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>`;
 const daysArg = f => f.kind === "demo" && f.days ? +f.days : null;
 
 $("#kids").addEventListener("click", async e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   const p = profiles.find(x => x.id === b.dataset.id); const a = b.dataset.a;
   if (a === "give" || a === "take") {
-    const f = await ask(`${a === "give" ? "கீ கொடு" : "கீ திரும்பப் பெறு"} — ${p.full_name || p.username}`, kindFields + `<label>எண்ணிக்கை<input name="qty" type="number" min="1" value="1" required></label>`);
+    const f = await ask(`${a === "give" ? t("கீ கொடு","Give keys") : t("கீ திரும்பப் பெறு","Take back keys")} — ${p.full_name || p.username}`, kindFields() + `<label>${t("எண்ணிக்கை","Quantity")}<input name="qty" type="number" min="1" value="1" required></label>`);
     if (!f) return;
     const { data, error } = await sb.rpc(a === "give" ? "transfer_keys" : "reclaim_keys", a === "give" ? { p_to: p.id, p_kind: f.kind, p_qty: +f.qty, p_days: daysArg(f) } : { p_from: p.id, p_kind: f.kind, p_qty: +f.qty, p_days: daysArg(f) });
     if (error) return tell(errText(error));
-    tell(`${data} கீ ${a === "give" ? "கொடுக்கப்பட்டது" : "திரும்பப் பெறப்பட்டது"}`); load();
+    tell(a === "give" ? t(`${data} கீ கொடுக்கப்பட்டது`, `${data} key(s) given`) : t(`${data} கீ திரும்பப் பெறப்பட்டது`, `${data} key(s) taken back`)); load();
   }
   if (a === "assign") {
-    const f = await ask(`கீ ஒதுக்கு — ${p.brand_name}`, kindFields);
+    const f = await ask(`${t("கீ ஒதுக்கு","Assign key")} — ${p.brand_name}`, kindFields());
     if (!f) return;
     const { data: code, error } = await sb.rpc("assign_key", { p_customer: p.id, p_kind: f.kind, p_days: daysArg(f) });
     if (error) return tell(errText(error));
     await load();
-    const text = `வணக்கம் ${p.doctor_name || ""},\n${p.brand_name} — Homeo Guru லைசென்ஸ்:\n\nலிங்க்: ${C.appUrl}\nUsername: ${p.username}\nSerial key: ${code}\n(Password முன்பே கொடுக்கப்பட்டது)`;
+    const text = lang === "en"
+      ? `Hello ${p.doctor_name || ""},\n${p.brand_name} — Homeo Guru licence:\n\nLink: ${C.appUrl}\nUsername: ${p.username}\nSerial key: ${code}\n(Password shared earlier)`
+      : `வணக்கம் ${p.doctor_name || ""},\n${p.brand_name} — Homeo Guru லைசென்ஸ்:\n\nலிங்க்: ${C.appUrl}\nUsername: ${p.username}\nSerial key: ${code}\n(Password முன்பே கொடுக்கப்பட்டது)`;
     const ph = (p.phone || "").replace(/\D/g, "").replace(/^0/, "");
-    await ask("கீ ஒதுக்கப்பட்டது", `<div class="codes">${esc(text)}</div>${ph ? `<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:#1e9e4a;border-color:#1e9e4a" target="_blank" rel="noopener" href="https://wa.me/${ph.length === 10 ? "91" + ph : ph}?text=${encodeURIComponent(text)}">WhatsApp-ல் அனுப்பு</a>` : ""}`, "காப்பி");
-    try { await navigator.clipboard.writeText(text); tell("காப்பி ஆனது"); } catch {}
+    await ask(t("கீ ஒதுக்கப்பட்டது","Key assigned"), `<div class="codes">${esc(text)}</div>${ph ? `<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:#1e9e4a;border-color:#1e9e4a" target="_blank" rel="noopener" href="https://wa.me/${ph.length === 10 ? "91" + ph : ph}?text=${encodeURIComponent(text)}">${t("WhatsApp-ல் அனுப்பு","Send on WhatsApp")}</a>` : ""}`, t("காப்பி","Copy"));
+    try { await navigator.clipboard.writeText(text); tell(t("காப்பி ஆனது","Copied")); } catch {}
   }
   if (a === "edit") {
-    const f = await ask(`திருத்து — ${p.brand_name}`, `<label>மருத்துவமனை / பிராண்ட்<input name="b" value="${esc(p.brand_name)}" required></label><label>டாக்டர்<input name="d" value="${esc(p.doctor_name)}"></label><label>மொபைல்<input name="ph" value="${esc(p.phone)}"></label><label>ஊர்<input name="pl" value="${esc(p.place)}"></label>`);
+    const f = await ask(`${t("திருத்து","Edit")} — ${p.brand_name}`, `<label>${t("மருத்துவமனை / பிராண்ட்","Hospital / brand")}<input name="b" value="${esc(p.brand_name)}" required></label><label>${t("டாக்டர்","Doctor")}<input name="d" value="${esc(p.doctor_name)}"></label><label>${t("மொபைல்","Mobile")}<input name="ph" value="${esc(p.phone)}"></label><label>${t("ஊர்","Place")}<input name="pl" value="${esc(p.place)}"></label>`);
     if (!f) return;
     const { error } = await sb.rpc("update_customer", { p_id: p.id, p_brand: f.b, p_doctor: f.d, p_phone: f.ph, p_place: f.pl });
-    if (error) return tell(errText(error)); tell("சேமிக்கப்பட்டது"); load();
+    if (error) return tell(errText(error)); tell(t("சேமிக்கப்பட்டது","Saved")); load();
   }
   if (a === "block") {
-    if (!confirm(p.active ? "இவரின் உள்நுழைவைத் தடுக்கவா?" : "மீண்டும் அனுமதிக்கவா?")) return;
+    if (!confirm(p.active ? t("இவரின் உள்நுழைவைத் தடுக்கவா?","Block this person's login?") : t("மீண்டும் அனுமதிக்கவா?","Allow login again?"))) return;
     const { error } = await sb.rpc("set_user_active", { p_user: p.id, p_active: !p.active });
     if (error) return tell(errText(error)); load();
   }
   if (a === "pw") {
-    const f = await ask(`புதிய password — ${p.username}`, `<label>புதிய password<input name="pw" minlength="6" required></label>`);
+    const f = await ask(`${t("புதிய password","New password")} — ${p.username}`, `<label>${t("புதிய password","New password")}<input name="pw" minlength="6" required></label>`);
     if (!f) return;
     const { error } = await sb.functions.invoke("homeo-manage-user", { body: { action: "reset_password", user_id: p.id, password: f.pw } });
-    if (error) return tell("மாற்ற முடியவில்லை"); tell("Password மாற்றப்பட்டது");
+    if (error) return tell(t("மாற்ற முடியவில்லை","Could not change it")); tell(t("Password மாற்றப்பட்டது","Password changed"));
   }
 });
 
@@ -293,25 +320,26 @@ $("#gf").addEventListener("submit", async e => {
   const { data, error } = await sb.rpc("generate_keys", { p_kind: kind, p_qty: +$("#gq").value, p_days: kind === "demo" ? +$("#gd").value : null });
   if (error) return tell(errText(error));
   $("#gOut").classList.remove("hide"); $("#gCodes").textContent = data.join("\n");
-  tell(`${data.length} கீ உருவாக்கப்பட்டது`); load();
+  tell(t(`${data.length} கீ உருவாக்கப்பட்டது`, `${data.length} key(s) generated`)); load();
 });
-$("#gCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("#gCodes").textContent); tell("காப்பி ஆனது"); } catch { tell("காப்பி முடியவில்லை"); } });
+$("#gCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("#gCodes").textContent); tell(t("காப்பி ஆனது","Copied")); } catch { tell(t("காப்பி முடியவில்லை","Could not copy")); } });
 
-const ST = {available:["கையிருப்பு",""],assigned:["ஒதுக்கப்பட்டது","warn"],active:["பயன்பாட்டில்","ok"],expired:["முடிந்தது","bad"],revoked:["ரத்து","bad"]};
+const ST = {available:[["கையிருப்பு","In stock"],""],assigned:[["ஒதுக்கப்பட்டது","Assigned"],"warn"],active:[["பயன்பாட்டில்","In use"],"ok"],expired:[["முடிந்தது","Expired"],"bad"],revoked:[["ரத்து","Cancelled"],"bad"]};
 function drawKeys() {
-  if (me.role !== "super_admin") return;
+  if (!me || me.role !== "super_admin") return;
   const q = $("#ks").value.trim().toLowerCase(), st = $("#kf").value, name = id => profiles.find(p => p.id === id)?.username || "—";
   const list = keys.filter(k => (!st || k.status === st) && (!q || k.code.toLowerCase().includes(q) || name(k.holder_id).includes(q) || name(k.customer_id).includes(q))).slice(0, 300);
-  $("#kt").innerHTML = `<tr><th>கீ</th><th>வகை</th><th>யாரிடம்</th><th>கஸ்டமர்</th><th>நிலை</th><th>முடிவு</th><th></th></tr>` +
-    list.map(k => `<tr><td style="font-family:ui-monospace,monospace">${esc(k.code)}</td><td>${KIND[k.kind]}${k.kind === "demo" ? ` (${k.days})` : ""}</td><td>${esc(name(k.holder_id))}</td><td>${esc(name(k.customer_id))}</td><td><span class="pill ${ST[k.status][1]}">${ST[k.status][0]}</span></td><td>${fmt(k.expires_at)}</td><td>${k.status !== "revoked" ? `<button class="btn sm red" data-rv="${esc(k.code)}">ரத்து</button>` : ""}</td></tr>`).join("");
+  $("#kt").innerHTML = `<tr><th>${t("கீ","Key")}</th><th>${t("வகை","Type")}</th><th>${t("யாரிடம்","Holder")}</th><th>${t("கஸ்டமர்","Customer")}</th><th>${t("நிலை","Status")}</th><th>${t("முடிவு","Expires")}</th><th></th></tr>` +
+    list.map(k => `<tr><td style="font-family:ui-monospace,monospace">${esc(k.code)}</td><td>${L(KIND[k.kind])}${k.kind === "demo" ? ` (${k.days})` : ""}</td><td>${esc(name(k.holder_id))}</td><td>${esc(name(k.customer_id))}</td><td><span class="pill ${ST[k.status][1]}">${L(ST[k.status][0])}</span></td><td>${fmt(k.expires_at)}</td><td>${k.status !== "revoked" ? `<button class="btn sm red" data-rv="${esc(k.code)}">${t("ரத்து","Cancel")}</button>` : ""}</td></tr>`).join("");
 }
 $("#ks").addEventListener("input", drawKeys); $("#kf").addEventListener("change", drawKeys);
 $("#kt").addEventListener("click", async e => {
-  const b = e.target.closest("[data-rv]"); if (!b || !confirm(`${b.dataset.rv} — ரத்து செய்யவா? இதை மீண்டும் பயன்படுத்த முடியாது.`)) return;
+  const b = e.target.closest("[data-rv]"); if (!b || !confirm(t(`${b.dataset.rv} — ரத்து செய்யவா? இதை மீண்டும் பயன்படுத்த முடியாது.`, `Cancel ${b.dataset.rv}? It can never be used again.`))) return;
   const { error } = await sb.rpc("revoke_key", { p_code: b.dataset.rv }); if (error) return tell(errText(error)); load();
 });
 
 new MutationObserver(()=>{for(const c of document.querySelectorAll('table.stack td:not([data-l])')){const t=c.closest('table');const h=t.rows[0];c.dataset.l=h&&h.cells[c.cellIndex]?h.cells[c.cellIndex].textContent:''}}).observe(document.body,{childList:true,subtree:true});
+applyStatic();
 start();
 }
 </script>
