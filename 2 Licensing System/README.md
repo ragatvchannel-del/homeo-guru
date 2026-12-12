@@ -18,9 +18,9 @@
 ## கோப்புகள்
 
 ```
-index.html                         தொடக்கப் பக்கம் (இரண்டு லிங்க்)
+index.html                         தொடக்கப் பக்கம் (மருத்துவர் உள்நுழைவு மட்டும்)
 app/index.html                     மருத்துவர் ஆப் (login gate உடன்)
-console/index.html                 Super Admin / Reseller / Admin பலகை
+controlpanel/index.html            Super Admin / Reseller / Admin பலகை
 config.js                          Supabase விவரம் — இதை மட்டும் நிரப்புங்கள்
 supabase/schema.sql                டேட்டாபேஸ் அமைப்பு
 supabase/functions/homeo-manage-user/  லாகின் உருவாக்கும் server function
@@ -65,9 +65,9 @@ Deploy ஆனதும் `appUrl`-ஐ config.js-ல் சரிசெய்த
 
 ## தினசரிப் பயன்பாடு
 
-1. **நீங்கள் (Super Admin):** `https://உங்கள்-site/console/` → `superadmin` ஆக உள்நுழைவு → "மாஸ்டர் கீ உருவாக்கு" → "+ புதிய Reseller" → அந்த Reseller வரிசையில் "கீ கொடு".
-2. **Reseller:** அதே `/console/`-ல் தன் username-ல் உள்நுழைவு → "+ புதிய Admin" → "கீ கொடு".
-3. **Admin:** `/console/` → "+ புதிய Customer" (மருத்துவமனைப் பெயர், டாக்டர், username, password, மொபைல், ஊர்) → "கீ ஒதுக்கு" → வரும் செய்தியை WhatsApp-ல் அனுப்பலாம்.
+1. **நீங்கள் (Super Admin):** `https://உங்கள்-site/controlpanel/` → `superadmin` ஆக உள்நுழைவு → "மாஸ்டர் கீ உருவாக்கு" → "+ புதிய Reseller" → அந்த Reseller வரிசையில் "கீ கொடு".
+2. **Reseller:** அதே `/controlpanel/`-ல் தன் username-ல் உள்நுழைவு → "+ புதிய Admin" → "கீ கொடு".
+3. **Admin:** `/controlpanel/` → "+ புதிய Customer" (மருத்துவமனைப் பெயர், டாக்டர், username, password, மொபைல், ஊர்) → "கீ ஒதுக்கு" → வரும் செய்தியை WhatsApp-ல் அனுப்பலாம்.
 4. **மருத்துவர்:** `https://உங்கள்-site/app/` → username, password, serial key → ஆப் திறக்கும்; மேலே மருத்துவமனைப் பெயரும், "X நாள் மீதம்" என்றும் தெரியும்.
 
 ## கவனிக்க வேண்டியவை

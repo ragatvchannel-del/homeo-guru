@@ -42,7 +42,8 @@ body.locked #gate{display:grid}
 <section id="gate"><form id="gf">
  <div class="glg" role="group" aria-label="Language"><button type="button" data-gl="ta">தமிழ்</button><button type="button" data-gl="en">English</button></div>
  <h2>Homeo Guru</h2><p style="margin-top:-6px;font-weight:600;color:#b8892f">Prescription Software</p><p data-gt="உள்நுழைய username, password, serial key போடுங்கள்.|Enter your username, password and serial key."></p>
- <label><span>Username</span><input id="gU" autocomplete="username" required></label>
+ <p style="font-size:13px" data-gt="இந்த மூன்றையும் உங்கள் விற்பனையாளர் (Admin) கொடுப்பார். Email தேவையில்லை.|Your seller (Admin) gives you all three. No email is needed."></p>
+ <label><span>Username</span><input id="gU" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
  <label><span>Password</span><input id="gP" type="password" autocomplete="current-password" required></label>
  <label><span>Serial key</span><input id="gK" placeholder="HGURU-XXXX-XXXX-XXXX" autocomplete="off" required style="text-transform:uppercase"></label>
  <button id="gGo" data-gt="உள்ளே செல்|Sign in"></button><div id="gErr" role="alert"></div>
@@ -1209,7 +1210,7 @@ const C=window.HOMOEO_CONFIG, sb=supabase.createClient(C.supabaseUrl,C.supabaseA
 const $=s=>document.querySelector(s);
 const gl=()=>{try{return localStorage.getItem("hlang")==="ta"||!localStorage.getItem("hlang")?"ta":"en"}catch(e){return "ta"}};
 const t=(ta,en)=>gl()==="en"?en:ta;
-const MSG={INVALID_KEY:["தவறான serial key","Invalid serial key"],EXPIRED:["லைசென்ஸ் முடிந்துவிட்டது — உங்கள் விற்பனையாளரிடம் புதிய கீ பெறுங்கள்","Licence expired — get a new key from your seller"],BLOCKED:["இந்தக் கணக்கு தடுக்கப்பட்டுள்ளது","This account is blocked"],REVOKED:["இந்த கீ ரத்து செய்யப்பட்டது","This key has been cancelled"],NOT_CUSTOMER:["இது கஸ்டமர் கணக்கு அல்ல","This is not a customer account"]};
+const MSG={INVALID_KEY:["இந்த serial key உங்கள் கணக்குக்கு ஒதுக்கப்படவில்லை — கீ-யைச் சரிபாருங்கள் அல்லது விற்பனையாளரிடம் கேளுங்கள்","This serial key is not assigned to your account — check the key or ask your seller"],EXPIRED:["லைசென்ஸ் முடிந்துவிட்டது — உங்கள் விற்பனையாளரிடம் புதிய கீ பெறுங்கள்","Licence expired — get a new key from your seller"],BLOCKED:["இந்தக் கணக்கு தடுக்கப்பட்டுள்ளது","This account is blocked"],REVOKED:["இந்த கீ ரத்து செய்யப்பட்டது","This key has been cancelled"],NOT_CUSTOMER:["இது மருத்துவர் கணக்கு அல்ல. Admin கொடுத்த மருத்துவர் username-ஐப் பயன்படுத்துங்கள்","This is not a doctor account. Use the doctor username given by your Admin"]};
 let lastErr=null,lastInfo=null;
 const errMsg=e=>{const m=String(e?.message||e);const k=Object.keys(MSG).find(k=>m.includes(k));return k?t(...MSG[k]):t("இணைப்பில் பிழை — மீண்டும் முயலுங்கள்","Connection error — please try again")};
 function gateLang(){
@@ -1229,7 +1230,7 @@ function unlock(info){
  if(!$("#dr").value&&info.doctor){$("#dr").value=info.doctor;$("#dr").dispatchEvent(new Event("input"))}
  const d=Math.ceil((new Date(info.expires_at)-Date.now())/864e5);
  lastInfo=info;$("#lic").innerHTML="";const sp=document.createElement("span");sp.className=d<=7?"warn":"";const dt=new Date(info.expires_at).toLocaleDateString("en-GB");sp.textContent=t(`லைசென்ஸ்: ${d} நாள் மீதம் (${dt})`,`Licence: ${d} days left (${dt})`);
- const u=document.createElement("b");u.textContent=info.username;const o=document.createElement("button");o.textContent=t("வெளியேறு","Log out");o.onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem("hlic")}catch(e){}lastInfo=null;lock(null)};
+ const u=document.createElement("b");u.textContent=info.username;const o=document.createElement("button");o.textContent=t("வெளியேறு","Log out");o.onclick=async()=>{await sb.auth.signOut({scope:"local"});try{localStorage.removeItem("hlic")}catch(e){}lastInfo=null;lock(null)};
  $("#lic").append(u,sp,o);
 }
 async function check(){
@@ -1237,6 +1238,7 @@ async function check(){
  if(!session)return lock(null);
  const {data,error}=await sb.rpc("customer_status");
  if(!error)return unlock(data);
+ if(/NOT_CUSTOMER/.test(error.message)){await sb.auth.signOut({scope:"local"});return lock(null)} // a control panel login left in this browser
  if(/EXPIRED|BLOCKED|REVOKED|NOT_CUSTOMER/.test(error.message))return lock(()=>errMsg(error));
  // offline: allow the last known licence until it ends
  try{const c=JSON.parse(localStorage.getItem("hlic")||"null");if(c&&new Date(c.expires_at)>new Date())return unlock(c)}catch(e){}
@@ -1244,11 +1246,11 @@ async function check(){
 }
 $("#gf").addEventListener("submit",async e=>{
  e.preventDefault();$("#gErr").textContent="...";
- const email=$("#gU").value.trim().toLowerCase()+"@"+C.loginDomain;
+ const u=$("#gU").value.trim().toLowerCase(), email=u.includes("@")?u:u+"@"+C.loginDomain;
  const {error:le}=await sb.auth.signInWithPassword({email,password:$("#gP").value});
- if(le)return lock(()=>t("Username / password தவறு","Wrong username or password"));
+ if(le)return lock(()=>le.status===400?t("Username / password தவறு","Wrong username or password"):errMsg(le));
  const {data,error}=await sb.rpc("customer_activate",{p_code:$("#gK").value});
- if(error){await sb.auth.signOut();return lock(()=>errMsg(error))}
+ if(error){await sb.auth.signOut({scope:"local"});return lock(()=>errMsg(error))}
  $("#gK").value="";unlock(data);
 });
 gateLang();

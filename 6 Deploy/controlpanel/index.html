@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>Homeo Guru — Control panel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
@@ -44,6 +45,7 @@ tr.off td{opacity:.55}
 #login{max-width:400px;margin:60px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
 #login h2{margin:0 0 4px;color:var(--g)}
 #login form{display:grid;gap:12px;margin-top:16px}
+.hint{margin:0;color:var(--mute);font-size:13px}
 .err{color:var(--red);font-size:14px;min-height:20px}
 .msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:9;max-width:90vw}
 dialog{border:0;border-radius:16px;padding:20px;max-width:440px;width:92vw}
@@ -83,7 +85,8 @@ dialog form{display:grid;gap:12px}
  <h2 data-en="Login">உள்நுழைவு</h2>
  <p style="margin:0;color:var(--mute);font-size:14px">Super Admin / Reseller / Admin</p>
  <form id="lf">
-  <label><span data-en="Username / Email">Username / Email</span><input id="lu" autocomplete="username" required></label>
+  <label><span data-en="Username / Email">Username / Email</span><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+  <p class="hint" data-en="Super Admin: your email. Reseller / Admin: the username given to you.">Super Admin: உங்கள் email. Reseller / Admin: உங்களுக்குக் கொடுக்கப்பட்ட username.</p>
   <label><span data-en="Password">Password</span><input id="lp" type="password" autocomplete="current-password" required></label>
   <button class="btn" data-en="Sign in">உள்ளே செல்</button>
   <div class="err" id="le"></div>
@@ -94,6 +97,7 @@ dialog form{display:grid;gap:12px}
  <section class="card"><h2 data-en="My key stock">என் கீ இருப்பு</h2><div class="stock" id="stock"></div></section>
 
  <section class="card hide" id="genCard"><h2 data-en="Generate master keys">மாஸ்டர் கீ உருவாக்கு</h2>
+  <p class="hint" style="margin-bottom:12px" data-en="A new key only goes into your stock. It will not work in the doctor login until it reaches the doctor: you give keys to a Reseller → the Reseller gives them to an Admin → the Admin creates the Customer (doctor) and presses “Assign key”.">புதிய கீ உங்கள் இருப்பில் மட்டுமே சேரும். மருத்துவருக்கு ஒதுக்கும் வரை அது மருத்துவர் உள்நுழைவில் வேலை செய்யாது: நீங்கள் Reseller-க்கு கீ கொடுங்கள் → Reseller, Admin-க்குக் கொடுப்பார் → Admin, Customer (மருத்துவர்) கணக்கை உருவாக்கி “கீ ஒதுக்கு” அழுத்துவார்.</p>
   <form id="gf" class="grid">
    <label><span data-en="Type">வகை</span><select id="gk"><option value="year" data-en="1 year (365 days)">1 வருடம் (365 நாள்)</option><option value="month" data-en="1 month (30 days)">1 மாதம் (30 நாள்)</option><option value="demo" data-en="Demo (1–7 days)">டெமோ (1–7 நாள்)</option></select></label>
    <label id="gdL" class="hide"><span data-en="Demo days">டெமோ நாட்கள்</span><select id="gd"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option selected>7</option></select></label>
@@ -115,7 +119,7 @@ dialog form{display:grid;gap:12px}
  </section>
 </main>
 
-<dialog id="dlg"><form method="dialog" id="df"><h3 id="dh" style="margin:0;color:var(--g)"></h3><div id="db" style="display:grid;gap:12px"></div><div class="row2"><button value="cancel" class="btn ghost" formnovalidate data-en="Cancel">ரத்து</button><button value="ok" class="btn" id="dok"></button></div></form></dialog>
+<dialog id="dlg"><form method="dialog" id="df"><h3 id="dh" style="margin:0;color:var(--g)"></h3><div id="db" style="display:grid;gap:12px"></div><div class="row2"><button type="button" id="dno" class="btn ghost" data-en="Cancel">ரத்து</button><button value="ok" class="btn" id="dok"></button></div></form></dialog>
 <div class="msg" id="msg" role="status"></div>
 
 <script src="../config.js"></script>
@@ -123,7 +127,11 @@ dialog form{display:grid;gap:12px}
 <script>
 {
 const C = window.HOMOEO_CONFIG;
-const sb = supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { db: { schema: "homeo" } });
+const sb = supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, {
+  db: { schema: "homeo" },
+  // Own login slot: the doctor app is on the same site, and sharing one would let a doctor login replace this one.
+  auth: { storageKey: "homeo-controlpanel" }
+});
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -149,7 +157,7 @@ $("#lg").addEventListener("click", e => {
 const KIND = {year:["1 வருடம்","1 year"], month:["1 மாதம்","1 month"], demo:["டெமோ","Demo"]};
 const ROLE = {super_admin:"Super Admin", reseller:"Reseller", admin:"Admin", customer:"Customer"};
 const CHILD = {super_admin:"reseller", reseller:"admin", admin:"customer"};
-const ERR = {NOT_ALLOWED:["அனுமதி இல்லை","Not allowed"], NOT_ENOUGH_KEYS:["போதுமான கீ இல்லை","Not enough keys"], USERNAME_TAKEN:["இந்த username ஏற்கனவே உள்ளது","This username is already taken"], BAD_USERNAME:["Username: 3–30 எழுத்து (a-z, 0-9, . _ -)","Username: 3–30 characters (a-z, 0-9, . _ -)"], SHORT_PASSWORD:["Password குறைந்தது 6 எழுத்து","Password must be at least 6 characters"], DEMO_DAYS_1_TO_7:["டெமோ 1–7 நாள் மட்டும்","Demo must be 1–7 days"], INVALID_KEY:["தவறான கீ","Invalid key"]};
+const ERR = {NOT_ALLOWED:["அனுமதி இல்லை","Not allowed"], NOT_ENOUGH_KEYS:["போதுமான கீ இல்லை","Not enough keys"], USERNAME_TAKEN:["இந்த username ஏற்கனவே உள்ளது","This username is already taken"], BAD_USERNAME:["Username: 3–30 எழுத்து (a-z, 0-9, . _ -)","Username: 3–30 characters (a-z, 0-9, . _ -)"], SHORT_PASSWORD:["Password குறைந்தது 6 எழுத்து","Password must be at least 6 characters"], DEMO_DAYS_1_TO_7:["டெமோ 1–7 நாள் மட்டும்","Demo must be 1–7 days"], INVALID_KEY:["தவறான கீ","Invalid key"], QTY_1_TO_500:["எண்ணிக்கை 1–500 மட்டும்","Quantity must be 1–500"], NOT_SIGNED_IN:["உள்நுழைவு முடிந்தது — மீண்டும் உள்நுழையுங்கள்","Your login has ended — please sign in again"]};
 const tell = m => { const e = $("#msg"); e.textContent = m; e.style.display = "block"; clearTimeout(tell.t); tell.t = setTimeout(() => e.style.display = "none", 3500); };
 const errText = e => { const m = String(e?.message || e?.error || e); const k = Object.keys(ERR).find(k => m.includes(k)); return k ? L(ERR[k]) + (m.match(/:(\d+)/) ? ` (${t("இருப்பு","in stock")}: ${m.match(/:(\d+)/)[1]})` : "") : m; };
 const fmt = d => d ? new Date(d).toLocaleDateString("en-GB") : "—";
@@ -161,16 +169,25 @@ $("#lf").addEventListener("submit", async e => {
   const u = $("#lu").value.trim().toLowerCase();
   const email = u.includes("@") ? u : u + "@" + C.loginDomain;
   const { error } = await sb.auth.signInWithPassword({ email, password: $("#lp").value });
-  if (error) { $("#le").textContent = t("Username / password தவறு", "Wrong username / password"); return; }
+  if (error) {
+    $("#le").textContent = error.code === "email_not_confirmed" ? t("இந்த email இன்னும் உறுதிசெய்யப்படவில்லை (Supabase → Authentication → Users)", "This email is not confirmed yet (Supabase → Authentication → Users)")
+      : error.status === 400 ? t("Username / password தவறு", "Wrong username / password")
+      : t("இணைப்பில் பிழை — மீண்டும் முயலுங்கள்", "Connection error — please try again") + ` (${error.message})`;
+    return;
+  }
   start();
 });
-$("#out").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
+$("#out").addEventListener("click", async () => { await sb.auth.signOut({ scope: "local" }); location.reload(); });
 
 async function start() {
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return;
-  const { data } = await sb.from("profiles").select("*").eq("id", user.id).single();
-  if (!data || !data.active || data.role === "customer") { $("#le").textContent = t("இந்தக் கணக்குக்கு இங்கே அனுமதி இல்லை", "This account cannot use the control panel"); await sb.auth.signOut(); return; }
+  const { data, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  if (error) { $("#le").textContent = t("இணைப்பில் பிழை", "Connection error") + `: ${error.message}`; return; }
+  const no = !data ? t("Login சரி, ஆனால் இந்தக் கணக்கு Homeo Guru-வில் பதிவாகவில்லை. Super Admin என்றால் README-யின் 4-வது ஸ்டெப்பை Run செய்யுங்கள்.", "The login is correct, but this account is not registered in Homeo Guru. If you are the Super Admin, run step 4 of the README.")
+    : !data.active ? t("இந்தக் கணக்கு தடுக்கப்பட்டுள்ளது", "This account is blocked")
+    : data.role === "customer" ? t("இது மருத்துவர் கணக்கு — மருத்துவர் உள்நுழைவைப் பயன்படுத்துங்கள்", "This is a doctor account — use the doctor login page") : "";
+  if (no) { $("#le").textContent = no; await sb.auth.signOut({ scope: "local" }); return; }
   me = data;
   $("#login").classList.add("hide"); $("#app").classList.remove("hide");
   ["#who","#roleB","#out"].forEach(s => $(s).classList.remove("hide"));
@@ -266,6 +283,8 @@ function ask(title, html, okText) {
     d.returnValue = ""; d.showModal();
   });
 }
+// type="button", so that Enter in a field presses OK and not Cancel
+$("#dno").addEventListener("click", () => $("#dlg").close(""));
 const kindFields = () => `<label>${t("வகை","Type")}<select name="kind"><option value="year">${L(KIND.year)}</option><option value="month">${L(KIND.month)}</option><option value="demo">${L(KIND.demo)}</option></select></label>
  <label>${t("டெமோ நாட்கள் (டெமோ மட்டும்)","Demo days (demo only)")}<select name="days"><option value="">${t("ஏதாவது","Any")}</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>`;
 const daysArg = f => f.kind === "demo" && f.days ? +f.days : null;
@@ -290,8 +309,8 @@ $("#kids").addEventListener("click", async e => {
       ? `Hello ${p.doctor_name || ""},\n${p.brand_name} — Homeo Guru licence:\n\nLink: ${C.appUrl}\nUsername: ${p.username}\nSerial key: ${code}\n(Password shared earlier)`
       : `வணக்கம் ${p.doctor_name || ""},\n${p.brand_name} — Homeo Guru லைசென்ஸ்:\n\nலிங்க்: ${C.appUrl}\nUsername: ${p.username}\nSerial key: ${code}\n(Password முன்பே கொடுக்கப்பட்டது)`;
     const ph = (p.phone || "").replace(/\D/g, "").replace(/^0/, "");
-    await ask(t("கீ ஒதுக்கப்பட்டது","Key assigned"), `<div class="codes">${esc(text)}</div>${ph ? `<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:#1e9e4a;border-color:#1e9e4a" target="_blank" rel="noopener" href="https://wa.me/${ph.length === 10 ? "91" + ph : ph}?text=${encodeURIComponent(text)}">${t("WhatsApp-ல் அனுப்பு","Send on WhatsApp")}</a>` : ""}`, t("காப்பி","Copy"));
-    try { await navigator.clipboard.writeText(text); tell(t("காப்பி ஆனது","Copied")); } catch {}
+    const copy = await ask(t("கீ ஒதுக்கப்பட்டது","Key assigned"), `<div class="codes">${esc(text)}</div>${ph ? `<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:#1e9e4a;border-color:#1e9e4a" target="_blank" rel="noopener" href="https://wa.me/${ph.length === 10 ? "91" + ph : ph}?text=${encodeURIComponent(text)}">${t("WhatsApp-ல் அனுப்பு","Send on WhatsApp")}</a>` : ""}`, t("காப்பி","Copy"));
+    if (copy) try { await navigator.clipboard.writeText(text); tell(t("காப்பி ஆனது","Copied")); } catch {}
   }
   if (a === "edit") {
     const f = await ask(`${t("திருத்து","Edit")} — ${p.brand_name}`, `<label>${t("மருத்துவமனை / பிராண்ட்","Hospital / brand")}<input name="b" value="${esc(p.brand_name)}" required></label><label>${t("டாக்டர்","Doctor")}<input name="d" value="${esc(p.doctor_name)}"></label><label>${t("மொபைல்","Mobile")}<input name="ph" value="${esc(p.phone)}"></label><label>${t("ஊர்","Place")}<input name="pl" value="${esc(p.place)}"></label>`);
@@ -308,7 +327,7 @@ $("#kids").addEventListener("click", async e => {
     const f = await ask(`${t("புதிய password","New password")} — ${p.username}`, `<label>${t("புதிய password","New password")}<input name="pw" minlength="6" required></label>`);
     if (!f) return;
     const { error } = await sb.functions.invoke("homeo-manage-user", { body: { action: "reset_password", user_id: p.id, password: f.pw } });
-    if (error) return tell(t("மாற்ற முடியவில்லை","Could not change it")); tell(t("Password மாற்றப்பட்டது","Password changed"));
+    if (error) { const why = (await error.context?.json?.().catch(() => null))?.error; return tell(t("மாற்ற முடியவில்லை","Could not change it") + (why ? `: ${errText(why)}` : "")); } tell(t("Password மாற்றப்பட்டது","Password changed"));
   }
 });
 
