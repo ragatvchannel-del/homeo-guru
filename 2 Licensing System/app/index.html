@@ -2,7 +2,7 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8">
-<meta name="hg-version" content="12">
+<meta name="hg-version" content="13">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Homeo Guru</title>
 <link rel="manifest" href="/app/manifest.webmanifest"><meta name="theme-color" content="#1f4d3a"><link rel="icon" type="image/png" sizes="32x32" href="/app/icons/favicon-32.png"><link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Homeo Guru">
@@ -1795,6 +1795,7 @@ $("#cpF").addEventListener("submit",async e=>{
   setTimeout(()=>alert(t(`வரவேற்கிறோம்! உங்கள் டெமோ தொடங்கியது.\n\nUsername: ${data.username}\nSerial key: ${data.key}\n\nஇவற்றையும் உங்கள் password-ஐயும் குறித்து வைத்துக்கொள்ளுங்கள் — வேறு போன் / கம்ப்யூட்டரில் உள்நுழைய வேண்டும்.`,`Welcome! Your demo has started.\n\nUsername: ${data.username}\nSerial key: ${data.key}\n\nNote these and your password — you need them to log in on another phone / computer.`,`स्वागत है! आपका डेमो शुरू हो गया है।\n\nयूज़रनेम: ${data.username}\nसीरियल की: ${data.key}\n\nइन्हें और अपना पासवर्ड लिख लें — दूसरे फ़ोन / कंप्यूटर पर लॉग इन के लिए ज़रूरी हैं।`,`സ്വാഗതം! നിങ്ങളുടെ ഡെമോ ആരംഭിച്ചു.\n\nയൂസർനെയിം: ${data.username}\nസീരിയൽ കീ: ${data.key}\n\nഇവയും പാസ്‌വേഡും കുറിച്ചുവയ്ക്കുക — മറ്റൊരു ഫോണിലോ കമ്പ്യൂട്ടറിലോ ലോഗിൻ ചെയ്യാൻ ആവശ്യമാണ്.`)),300);
  }finally{$("#cpGo").disabled=false}
 });
+{const u=new URLSearchParams(location.search).get("u");if(u&&$("#gU")&&!$("#gU").value)$("#gU").value=u}
 {const c=new URLSearchParams(location.search).get("coupon")||new URLSearchParams(location.search).get("ref");if(c){$("#cpC").value=c.toUpperCase();setTimeout(async()=>{const {data:{session}}=await sb.auth.getSession();if(!session){showCp(true);cpCheck()}},0)}}
 
 async function check(){

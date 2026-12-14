@@ -2,7 +2,7 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8">
-<meta name="hg-version" content="12">
+<meta name="hg-version" content="13">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Homeo Guru — Control panel</title>
@@ -239,6 +239,10 @@ dialog form{display:grid;gap:12px}
  </section>
 </main>
 
+<dialog id="shDlg"><div style="display:grid;gap:12px"><h3 id="shH" style="margin:0;color:var(--g)"></h3>
+ <textarea id="shT" readonly rows="7" style="width:100%;box-sizing:border-box;border:1px solid var(--line,#e4dcc6);border-radius:10px;padding:10px;font:inherit;font-size:14px;resize:vertical"></textarea>
+ <div class="row2"><button type="button" class="btn" id="shCopy"></button><a class="btn" id="shWa" target="_blank" rel="noopener" style="background:#1e8e4e;text-decoration:none;display:flex;align-items:center;justify-content:center"></a></div>
+ <button type="button" class="btn ghost" id="shX"></button></div></dialog>
 <dialog id="dlg"><form method="dialog" id="df"><h3 id="dh" style="margin:0;color:var(--g)"></h3><div id="db" style="display:grid;gap:12px"></div><div class="row2"><button type="button" id="dno" class="btn ghost" data-en="Cancel">ரத்து</button><button value="ok" class="btn" id="dok"></button></div></form></dialog>
 <div class="msg" id="msg" role="status"></div>
 
@@ -385,8 +389,40 @@ $("#cf").addEventListener("submit", async e => {
   const { data, error } = await sb.functions.invoke("homeo-manage-user", { body: { action: "create", ...f } });
   const err = error ? (await error.context?.json?.().catch(() => null))?.error || error.message : null;
   if (err) { tell(errText(err)); return; }
-  tell(`${t("உருவாக்கப்பட்டது","Created")}: ${data.username}`); e.target.reset(); load();
+  tell(`${t("உருவாக்கப்பட்டது","Created")}: ${data.username}`);
+  shareLogin({ role: data.role || f.role || "customer", username: data.username, full_name: f.full_name || f.name, brand_name: f.brand_name, phone: f.phone || f.mobile }, f.password);
+  e.target.reset(); load();
 });
+
+// ---------- share a login link (reseller / admin → control panel, customer → doctor app) ----------
+function loginLink(p) {
+  let site = location.origin; try { if (C.appUrl) site = new URL(C.appUrl, location.href).origin; } catch (e) {}
+  if (!/^https?:/.test(site)) site = "https://homeo-guru.vercel.app";
+  const base = p.role === "customer" ? (C.appUrl || site + "/app/") : site + "/controlpanel/";
+  return `${base.replace(/\?.*$/, "")}?u=${encodeURIComponent(p.username)}`;
+}
+function shareLogin(p, password) {
+  const RN = { reseller: t("ரீசெல்லர்","Reseller"), admin: t("அட்மின்","Admin"), customer: t("மருத்துவர்","Doctor") }[p.role] || p.role;
+  const who = p.brand_name || p.full_name || p.username;
+  const link = loginLink(p);
+  const msg = t(
+    `வணக்கம் ${who},\nஉங்கள் Homeo Guru ${RN} கணக்கு தயார்.\n\nலிங்க்: ${link}\nUsername: ${p.username}${password ? `\nPassword: ${password}` : ""}${p.role === "customer" ? "\n\nலிங்கைத் திறந்து password போட்டு உள்ளே செல்லுங்கள். போனில் \"ஆப்பாக நிறுவு\" அழுத்தி ஆப்பாகவும் வைத்துக்கொள்ளலாம்." : "\n\nலிங்கைத் திறந்து password போட்டு உள்ளே செல்லுங்கள்."}`,
+    `Hello ${who},\nYour Homeo Guru ${RN} account is ready.\n\nLink: ${link}\nUsername: ${p.username}${password ? `\nPassword: ${password}` : ""}${p.role === "customer" ? "\n\nOpen the link and sign in with your password. On a phone, tap \"Install app\" to keep it as an app." : "\n\nOpen the link and sign in with your password."}`);
+  $("#shH").textContent = `🔗 ${RN} — ${who}`;
+  $("#shT").value = msg;
+  $("#shCopy").textContent = t("நகலெடு","Copy");
+  $("#shX").textContent = t("மூடு","Close");
+  const ph = String(p.phone || "").replace(/\D/g, "").replace(/^0/, "");
+  $("#shWa").href = `https://wa.me/${ph.length === 10 ? "91" + ph : ph}?text=${encodeURIComponent(msg)}`;
+  $("#shWa").textContent = t("WhatsApp-ல் அனுப்பு","Send on WhatsApp");
+  $("#shDlg").showModal();
+}
+$("#shCopy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("#shT").value); } catch (e) { $("#shT").select(); document.execCommand("copy"); }
+  $("#shCopy").textContent = "✓ " + t("நகலெடுக்கப்பட்டது","Copied");
+});
+$("#shX").addEventListener("click", () => $("#shDlg").close());
+{ const u = new URLSearchParams(location.search).get("u"); if (u && $("#lu")) $("#lu").value = u; }
 
 // ---------- children table ----------
 function licenceOf(id) {
@@ -407,7 +443,7 @@ function drawKids() {
   const head = `<tr><th>${t("பெயர் / மருத்துவமனை","Name / hospital")}</th><th>${t("வகை","Role")}</th><th>Username</th><th>${t("மொபைல் / ஊர்","Mobile / place")}</th><th>${t("கீ / லைசென்ஸ்","Keys / licence")}</th><th>${t("செயல்","Actions")}</th></tr>`;
   const rows = kids.map(p => {
     const off = p.active ? "" : "off";
-    const common = `<button class="btn sm red" data-a="block" data-id="${p.id}">${p.active ? t("தடு","Block") : t("அனுமதி","Allow")}</button><button class="btn sm ghost" data-a="pw" data-id="${p.id}">Password</button><button class="btn sm red" data-a="del" data-id="${p.id}">${t("நீக்கு","Delete")}</button>`;
+    const common = `<button class="btn sm ghost" data-a="link" data-id="${p.id}">🔗 ${t("லிங்க்","Copy link")}</button><button class="btn sm red" data-a="block" data-id="${p.id}">${p.active ? t("தடு","Block") : t("அனுமதி","Allow")}</button><button class="btn sm ghost" data-a="pw" data-id="${p.id}">Password</button><button class="btn sm red" data-a="del" data-id="${p.id}">${t("நீக்கு","Delete")}</button>`;
     const role = `<span class="pill">${p.role === "customer" ? t("Customer","Customer") : ROLE[p.role]}</span>`;
     if (p.role === "customer") {
       const l = licenceOf(p.id);
@@ -475,6 +511,7 @@ async function sendKeys(p, f) {
 $("#kids").addEventListener("click", async e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   const p = profiles.find(x => x.id === b.dataset.id); const a = b.dataset.a;
+  if (a === "link") { shareLogin(p); return; }
   if (a === "give") {
     const f = await ask(`${t("கீ கொடு","Give keys")} — ${p.full_name || p.username}`, kindFields() + `<label>${t("எண்ணிக்கை","Quantity")}<input name="qty" type="number" min="1" value="1" required></label>` + payFields());
     if (f) await sendKeys(p, f);

@@ -1,7 +1,7 @@
 {
-  "version": 12,
+  "version": 13,
   "notes": {
-    "ta": "புதியது: 📲 Homeo Guru-ஐ போனில் ஆப்பாக நிறுவலாம் — மேலே \"ஆப்பாக நிறுவு\" அழுத்துங்கள்.",
-    "en": "New: 📲 Install Homeo Guru as an app on your phone — tap \"Install app\" at the top."
+    "ta": "Control panel: ஒவ்வொரு ரீசெல்லர் / அட்மின் / மருத்துவருக்கும் \"🔗 லிங்க்\" பட்டன் — நகலெடுத்து WhatsApp-ல் அனுப்பலாம்.",
+    "en": "Control panel: \"🔗 Copy link\" for every reseller / admin / doctor — copy or send on WhatsApp."
   }
 }
