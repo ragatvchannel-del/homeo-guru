@@ -115,3 +115,6 @@ revoke execute on function homeo.get_ref_settings(), homeo.set_ref_settings(int,
 grant execute on function homeo.get_ref_settings(), homeo.set_ref_settings(int,numeric,int), homeo.my_referral() to authenticated, service_role;
 grant execute on function homeo.referral_info(text) to anon, authenticated, service_role;
 grant execute on function homeo.referral_redeem(text,uuid,text) to service_role;
+
+-- refresh the API so the app can see the new functions straight away
+notify pgrst, 'reload schema';
