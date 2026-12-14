@@ -1,0 +1,10 @@
+{
+  "headers": [
+    { "source": "/version.json", "headers": [
+      { "key": "Cache-Control", "value": "no-store" },
+      { "key": "Access-Control-Allow-Origin", "value": "*" }
+    ] },
+    { "source": "/(.*).html", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] },
+    { "source": "/(app|console|controlpanel)/", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] }
+  ]
+}

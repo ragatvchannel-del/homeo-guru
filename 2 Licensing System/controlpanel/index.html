@@ -2,6 +2,7 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8">
+<meta name="hg-version" content="4">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Homeo Guru — Control panel</title>
@@ -46,6 +47,22 @@ tr.off td{opacity:.55}
 #login h2{margin:0 0 4px;color:var(--g)}
 #login form{display:grid;gap:12px;margin-top:16px}
 .hint{margin:0;color:var(--mute);font-size:13px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;min-height:36px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
+.chart{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.chart h4{margin:0 0 8px;font-size:14px;color:var(--g)}
+.donut{display:flex;gap:12px;align-items:center}
+.donut svg{flex:0 0 120px}
+.lgd{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px;flex:1}
+.lgd li{display:flex;align-items:center;gap:8px}
+.lgd i{width:10px;height:10px;border-radius:3px;flex:0 0 10px}
+.lgd b{margin-left:auto;font-variant-numeric:tabular-nums}
+.bars svg{width:100%;height:220px;display:block}
+#kpi b,#monSA b{font-size:clamp(17px,4.6vw,24px);white-space:nowrap}
+.vtip{position:fixed;pointer-events:none;background:#16261e;color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;z-index:20;display:none;white-space:nowrap}
+table.per td,table.per th{text-align:right}table.per td:first-child,table.per th:first-child{text-align:left}
 .err{color:var(--red);font-size:14px;min-height:20px}
 .msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:9;max-width:90vw}
 dialog{border:0;border-radius:16px;padding:20px;max-width:440px;width:92vw}
@@ -79,7 +96,7 @@ dialog form{display:grid;gap:12px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>Homeo Guru — <span data-en="Control panel">கட்டுப்பாட்டுப் பலகை</span></h1><div class="lg" id="lg" role="group" aria-label="Language"><button data-l="ta">தமிழ்</button><button data-l="en">English</button></div><span id="who" class="hide"></span><span id="roleB" class="badge hide"></span><button id="out" class="btn sm hide" data-en="Log out">வெளியேறு</button></div></header>
+<header><div class="wrap"><h1>Homeo Guru — <span data-en="Control panel">கட்டுப்பாட்டுப் பலகை</span></h1><button type="button" class="hgver" data-hg-ver style="color:#fff"></button><div class="lg" id="lg" role="group" aria-label="Language"><button data-l="ta">தமிழ்</button><button data-l="en">English</button></div><span id="who" class="hide"></span><span id="roleB" class="badge hide"></span><a id="openApp" class="btn sm hide" href="../app/" style="display:inline-flex;align-items:center;text-decoration:none;color:#fff" data-en="Open prescription app">மருந்துச் சீட்டு ஆப் திற</a><button id="out" class="btn sm hide" data-en="Log out">வெளியேறு</button></div></header>
 
 <section id="login">
  <h2 data-en="Login">உள்நுழைவு</h2>
@@ -96,9 +113,69 @@ dialog form{display:grid;gap:12px}
 <main id="app" class="wrap hide">
  <section class="card"><h2 data-en="My key stock">என் கீ இருப்பு</h2><div class="stock" id="stock"></div></section>
 
+ <section class="card hide" id="payCard"><h2 data-en="My payment details (for “Buy now”)">என் பணம் பெறும் விவரம் (“இப்போது வாங்கு”-க்கு)</h2>
+  <p class="hint" style="margin-bottom:12px" data-en="When your doctors' demo or licence ends, they see the plans and pay you by UPI, then message you on WhatsApp. Then send them a key — their software reopens by itself.">உங்கள் மருத்துவர்களின் டெமோ / லைசென்ஸ் முடிந்தால் அவர்களுக்கு பிளான்கள் தெரியும்; UPI-ல் உங்களுக்குப் பணம் செலுத்தி WhatsApp-ல் தெரிவிப்பார்கள். நீங்கள் கீ அனுப்பியதும் அவர்கள் சாஃப்ட்வேர் தானாகத் திறக்கும்.</p>
+  <form id="payF" class="grid">
+   <label><span data-en="UPI ID">UPI ID</span><input id="payUpi" placeholder="name@okaxis" autocapitalize="none" spellcheck="false"></label>
+   <label><span data-en="WhatsApp mobile">WhatsApp மொபைல்</span><input id="payPh" inputmode="tel" maxlength="14"></label>
+   <button class="btn" data-en="Save">சேமி</button>
+  </form>
+ </section>
+
+ <section class="card hide" id="priceCard"><h2 data-en="Plan prices (doctors see these)">பிளான் விலைகள் (மருத்துவர்களுக்குத் தெரியும்)</h2>
+  <form id="priceF" class="grid">
+   <label><span data-en="1 month (₹)">1 மாதம் (₹)</span><input id="prM" type="number" min="1" step="1" inputmode="numeric" required></label>
+   <label><span data-en="1 year (₹)">1 வருடம் (₹)</span><input id="prY" type="number" min="1" step="1" inputmode="numeric" required></label>
+   <button class="btn" data-en="Save prices">விலைகளைச் சேமி</button>
+  </form>
+ </section>
+
+ <section class="card hide" id="cpCard"><h2 data-en="Coupon codes">கூப்பன் கோடுகள்</h2>
+  <p class="hint" style="margin-bottom:12px" data-en="Demo coupon: a doctor scans the QR or types the code and the software opens for those days. Your own demo keys are used (Super Admin: made automatically). Discount coupon: enter it when you send keys — the amount is reduced automatically.">டெமோ கூப்பன்: மருத்துவர் QR ஸ்கேன் செய்தால் / கோடு போட்டால் அந்த நாட்களுக்கு சாஃப்ட்வேர் திறக்கும். உங்கள் டெமோ கீ இருப்பிலிருந்து எடுக்கப்படும் (Super Admin-க்கு தானாக உருவாகும்). தள்ளுபடி கூப்பன்: கீ அனுப்பும்போது போட்டால் தொகை தானாகக் குறையும்.</p>
+  <form id="cpf" class="grid">
+   <label><span data-en="Type">வகை</span><select id="cpk"><option value="demo" data-en="Free demo (days)">இலவச டெமோ (நாட்கள்)</option><option value="discount" data-en="Discount">தள்ளுபடி</option></select></label>
+   <label id="cpDaysL"><span data-en="Demo days">டெமோ நாட்கள்</span><select id="cpDays"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option selected>7</option></select></label>
+   <label id="cpDtL" class="hide"><span data-en="Discount type">தள்ளுபடி வகை</span><select id="cpDt"><option value="pct">% (percent)</option><option value="amt">₹ (rupees)</option></select></label>
+   <label id="cpDvL" class="hide"><span data-en="Discount">தள்ளுபடி அளவு</span><input id="cpDv" type="number" min="1" step="1" inputmode="numeric"></label>
+   <label><span data-en="Valid from">தொடக்க தேதி</span><input id="cpFrom" type="date"></label>
+   <label><span data-en="Valid to">முடிவு தேதி</span><input id="cpTo" type="date"></label>
+   <label style="flex-direction:row;display:flex;align-items:center;gap:8px;align-self:end;min-height:44px"><input id="cpNoEnd" type="checkbox" style="width:20px;height:20px;min-height:0"><span data-en="No date limit (works any time)">தேதி வரம்பு இல்லை (எப்போதும் வேலை செய்யும்)</span></label>
+   <label><span data-en="Max uses (optional)">அதிகபட்ச பயன்பாடு (விருப்பம்)</span><input id="cpMax" type="number" min="1" inputmode="numeric"></label>
+   <label><span data-en="Title on the image (optional)">படத்தில் தலைப்பு (விருப்பம்)</span><input id="cpTitle" maxlength="60"></label>
+   <label><span data-en="Code (blank = automatic)">கோடு (காலியாக விட்டால் தானாக)</span><input id="cpCode" maxlength="20" style="text-transform:uppercase" autocapitalize="characters"></label>
+   <button class="btn gold" data-en="+ Create coupon">+ கூப்பன் உருவாக்கு</button>
+  </form>
+  <div class="scroll" style="margin-top:14px"><table id="cpt" class="stack"></table></div>
+ </section>
+
+ <section class="card hide" id="dashCard"><h2 data-en="Sales dashboard">விற்பனை டேஷ்போர்டு</h2>
+  <div class="seg" id="perSeg" role="group" aria-label="Period"></div>
+  <div class="stock" id="kpi"></div>
+  <div class="charts">
+   <div class="chart"><h4 id="c1h"></h4><div class="donut" id="c1"></div></div>
+   <div class="chart"><h4 id="c2h"></h4><div class="donut" id="c2"></div></div>
+   <div class="chart"><h4 id="c3h"></h4><div class="donut" id="c3"></div></div>
+  </div>
+  <div class="chart" style="margin-top:14px"><h4 id="c4h"></h4><div class="bars" id="c4"></div></div>
+  <h3 style="margin:18px 0 8px;font-size:15px;color:var(--g)" id="perH"></h3>
+  <div class="scroll"><table id="perT" class="per stack"></table></div>
+ </section>
+ <div class="vtip" id="vtip"></div>
+
+ <section class="card hide" id="monCard"><h2 data-en="Monitor — who gave keys to whom">கண்காணிப்பு — யார் யாருக்கு கீ கொடுத்தார்கள்</h2>
+  <h3 style="margin:4px 0 8px;font-size:15px;color:var(--g)" data-en="From me (Super Admin)">என்னிடமிருந்து (Super Admin)</h3>
+  <div class="stock" id="monSA"></div>
+  <h3 style="margin:18px 0 8px;font-size:15px;color:var(--g)" data-en="Resellers → Admins">Reseller-கள் → Admin-கள்</h3>
+  <div class="scroll"><table id="monR" class="stack"></table></div>
+  <h3 style="margin:18px 0 8px;font-size:15px;color:var(--g)" data-en="Admins → Customers (doctors)">Admin-கள் → Customer-கள் (மருத்துவர்கள்)</h3>
+  <div class="scroll"><table id="monA" class="stack"></table></div>
+  <p class="hint" style="margin-top:10px" data-en="Key counts include all past transfers. Amounts count from the day the sales record was added.">கீ எண்ணிக்கை பழைய அனுப்புதல்களையும் சேர்த்தது. தொகை, விற்பனைப் பதிவு சேர்த்த நாளிலிருந்து கணக்கிடப்படும்.</p>
+ </section>
+
  <section class="card hide" id="genCard"><h2 data-en="Generate master keys">மாஸ்டர் கீ உருவாக்கு</h2>
-  <p class="hint" style="margin-bottom:12px" data-en="A new key only goes into your stock. It will not work in the doctor login until it reaches the doctor: you give keys to a Reseller → the Reseller gives them to an Admin → the Admin creates the Customer (doctor) and presses “Assign key”.">புதிய கீ உங்கள் இருப்பில் மட்டுமே சேரும். மருத்துவருக்கு ஒதுக்கும் வரை அது மருத்துவர் உள்நுழைவில் வேலை செய்யாது: நீங்கள் Reseller-க்கு கீ கொடுங்கள் → Reseller, Admin-க்குக் கொடுப்பார் → Admin, Customer (மருத்துவர்) கணக்கை உருவாக்கி “கீ ஒதுக்கு” அழுத்துவார்.</p>
+  <p class="hint" style="margin-bottom:12px" data-en="Choose “For whom”: your own stock, a Reseller / Admin panel’s stock, or straight to a doctor (Customer). Make 1 year, 1 month or demo (1–7 days) keys.">“யாருக்கு” தேர்ந்தெடுங்கள்: உங்கள் இருப்பு, ஒரு Reseller / Admin பலகையின் இருப்பு, அல்லது நேரடியாக ஒரு மருத்துவருக்கு (Customer). 1 வருடம், 1 மாதம், டெமோ (1–7 நாள்) — எதுவும் உருவாக்கலாம்.</p>
   <form id="gf" class="grid">
+   <label><span data-en="For whom">யாருக்கு</span><select id="gFor"></select></label>
    <label><span data-en="Type">வகை</span><select id="gk"><option value="year" data-en="1 year (365 days)">1 வருடம் (365 நாள்)</option><option value="month" data-en="1 month (30 days)">1 மாதம் (30 நாள்)</option><option value="demo" data-en="Demo (1–7 days)">டெமோ (1–7 நாள்)</option></select></label>
    <label id="gdL" class="hide"><span data-en="Demo days">டெமோ நாட்கள்</span><select id="gd"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option selected>7</option></select></label>
    <label><span data-en="Quantity">எண்ணிக்கை</span><input id="gq" type="number" min="1" max="500" value="10"></label>
@@ -112,6 +189,25 @@ dialog form{display:grid;gap:12px}
   <div class="scroll" style="margin-top:14px"><table id="kids" class="stack"></table></div>
  </section>
 
+ <section class="card hide" id="sendCard"><h2 data-en="Send keys from my stock (sale)">என் இருப்பிலிருந்து கீ அனுப்பு (விற்பனை)</h2>
+  <p class="hint" style="margin-bottom:12px" data-en="Any Reseller, Admin or Customer (doctor). Enter how much they paid — it goes into the sales history below.">எந்த Reseller, Admin, Customer (மருத்துவர்)-க்கும் அனுப்பலாம். அவர்கள் செலுத்திய தொகையைப் போடுங்கள் — கீழே விற்பனை வரலாற்றில் சேரும்.</p>
+  <form id="sf" class="grid">
+   <label><span data-en="To">யாருக்கு</span><select id="sTo" required></select></label>
+   <label><span data-en="Type">வகை</span><select id="sk"><option value="year" data-en="1 year">1 வருடம்</option><option value="month" data-en="1 month">1 மாதம்</option><option value="demo" data-en="Demo">டெமோ</option></select></label>
+   <label id="sdL" class="hide"><span data-en="Demo days">டெமோ நாட்கள்</span><select id="sd"><option value="" data-en="Any">ஏதாவது</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+   <label><span data-en="Quantity">எண்ணிக்கை</span><input id="sq" type="number" min="1" value="1" required></label>
+   <label><span data-en="Price (₹)">விலை (₹)</span><input id="sa" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+   <label><span data-en="Discount coupon (optional)">தள்ளுபடி கூப்பன் (விருப்பம்)</span><input id="sc" maxlength="20" style="text-transform:uppercase" autocapitalize="characters"></label>
+   <label><span data-en="Note (UPI ref…)">குறிப்பு (UPI ref…)</span><input id="sn" maxlength="120"></label>
+   <button class="btn gold" data-en="Send keys">கீ அனுப்பு</button>
+  </form>
+ </section>
+
+ <section class="card" id="salesCard"><h2 data-en="Key sales history">கீ விற்பனை வரலாறு</h2>
+  <div class="stock" id="salesSum" style="margin-bottom:12px"></div>
+  <div class="scroll"><table id="st" class="stack"></table></div>
+ </section>
+
  <section class="card hide" id="allKeys"><h2 data-en="All keys">எல்லா கீ-களும்</h2>
   <div class="grid"><label><span data-en="Search">தேடு</span><input id="ks" placeholder="HGURU-… / username"></label>
    <label><span data-en="Status">நிலை</span><select id="kf"><option value="" data-en="All">எல்லாம்</option><option value="available" data-en="In stock">கையிருப்பு</option><option value="assigned" data-en="Assigned">ஒதுக்கப்பட்டது</option><option value="active" data-en="In use">பயன்பாட்டில்</option><option value="expired" data-en="Expired">முடிந்தது</option><option value="revoked" data-en="Cancelled">ரத்து</option></select></label></div>
@@ -123,6 +219,9 @@ dialog form{display:grid;gap:12px}
 <div class="msg" id="msg" role="status"></div>
 
 <script src="../config.js"></script>
+<script>/* qrcode-generator 1.4.4 — MIT licence, (c) Kazuhiko Arase */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -156,12 +255,13 @@ $("#lg").addEventListener("click", e => {
 
 const KIND = {year:["1 வருடம்","1 year"], month:["1 மாதம்","1 month"], demo:["டெமோ","Demo"]};
 const ROLE = {super_admin:"Super Admin", reseller:"Reseller", admin:"Admin", customer:"Customer"};
-const CHILD = {super_admin:"reseller", reseller:"admin", admin:"customer"};
-const ERR = {NOT_ALLOWED:["அனுமதி இல்லை","Not allowed"], NOT_ENOUGH_KEYS:["போதுமான கீ இல்லை","Not enough keys"], USERNAME_TAKEN:["இந்த username ஏற்கனவே உள்ளது","This username is already taken"], BAD_USERNAME:["Username: 3–30 எழுத்து (a-z, 0-9, . _ -)","Username: 3–30 characters (a-z, 0-9, . _ -)"], SHORT_PASSWORD:["Password குறைந்தது 6 எழுத்து","Password must be at least 6 characters"], DEMO_DAYS_1_TO_7:["டெமோ 1–7 நாள் மட்டும்","Demo must be 1–7 days"], INVALID_KEY:["தவறான கீ","Invalid key"], QTY_1_TO_500:["எண்ணிக்கை 1–500 மட்டும்","Quantity must be 1–500"], NOT_SIGNED_IN:["உள்நுழைவு முடிந்தது — மீண்டும் உள்நுழையுங்கள்","Your login has ended — please sign in again"]};
+const CAN = {super_admin:["reseller","admin","customer"], reseller:["admin","customer"], admin:["customer"]};
+let newRole = null;
+const ERR = {NOT_ALLOWED:["அனுமதி இல்லை","Not allowed"], NOT_ENOUGH_KEYS:["போதுமான கீ இல்லை","Not enough keys"], NOT_FOUND:["கணக்கு கிடைக்கவில்லை","Account not found"], CODE_TAKEN:["இந்த கோடு ஏற்கனவே உள்ளது","This code is already taken"], BAD_CODE:["கோடு 4–20 எழுத்து / எண்","Code must be 4–20 letters / numbers"], BAD_DISCOUNT:["தள்ளுபடி சரியில்லை (% என்றால் 1–100)","Invalid discount (% must be 1–100)"], INVALID_COUPON:["தவறான கூப்பன்","Invalid coupon"], BAD_DATES:["முடிவு தேதி தொடக்கத்துக்கு முன் உள்ளது","End date is before the start date"], BAD_UPI:["UPI ID சரியில்லை (எ.கா. name@okaxis)","Invalid UPI ID (e.g. name@okaxis)"], BAD_PRICE:["விலை சரியில்லை","Invalid price"], USERNAME_TAKEN:["இந்த username ஏற்கனவே உள்ளது","This username is already taken"], BAD_USERNAME:["Username: 3–30 எழுத்து (a-z, 0-9, . _ -)","Username: 3–30 characters (a-z, 0-9, . _ -)"], SHORT_PASSWORD:["Password குறைந்தது 6 எழுத்து","Password must be at least 6 characters"], DEMO_DAYS_1_TO_7:["டெமோ 1–7 நாள் மட்டும்","Demo must be 1–7 days"], INVALID_KEY:["தவறான கீ","Invalid key"], QTY_1_TO_500:["எண்ணிக்கை 1–500 மட்டும்","Quantity must be 1–500"], NOT_SIGNED_IN:["உள்நுழைவு முடிந்தது — மீண்டும் உள்நுழையுங்கள்","Your login has ended — please sign in again"]};
 const tell = m => { const e = $("#msg"); e.textContent = m; e.style.display = "block"; clearTimeout(tell.t); tell.t = setTimeout(() => e.style.display = "none", 3500); };
 const errText = e => { const m = String(e?.message || e?.error || e); const k = Object.keys(ERR).find(k => m.includes(k)); return k ? L(ERR[k]) + (m.match(/:(\d+)/) ? ` (${t("இருப்பு","in stock")}: ${m.match(/:(\d+)/)[1]})` : "") : m; };
 const fmt = d => d ? new Date(d).toLocaleDateString("en-GB") : "—";
-let me = null, profiles = [], keys = [];
+let me = null, profiles = [], keys = [], sales = [], events = [], coupons = [];
 
 // ---------- login ----------
 $("#lf").addEventListener("submit", async e => {
@@ -190,9 +290,16 @@ async function start() {
   if (no) { $("#le").textContent = no; await sb.auth.signOut({ scope: "local" }); return; }
   me = data;
   $("#login").classList.add("hide"); $("#app").classList.remove("hide");
-  ["#who","#roleB","#out"].forEach(s => $(s).classList.remove("hide"));
+  ["#who","#roleB","#out","#openApp"].forEach(s => $(s).classList.remove("hide"));
   $("#who").textContent = me.full_name || me.username; $("#roleB").textContent = ROLE[me.role];
   $("#genCard").classList.toggle("hide", me.role !== "super_admin");
+  $("#sendCard").classList.toggle("hide", me.role !== "super_admin");
+  $("#monCard").classList.toggle("hide", me.role !== "super_admin");
+  $("#dashCard").classList.toggle("hide", me.role !== "super_admin");
+  $("#cpCard").classList.remove("hide"); $("#payCard").classList.remove("hide");
+  $("#priceCard").classList.toggle("hide", me.role !== "super_admin");
+  $("#payUpi").value = me.upi_id || ""; $("#payPh").value = me.phone || "";
+  if (me.role === "super_admin") sb.rpc("get_prices").then(({ data }) => { if (data) { $("#prM").value = data.month; $("#prY").value = data.year; } });
   $("#allKeys").classList.toggle("hide", me.role !== "super_admin");
   buildCreateForm();
   await load();
@@ -205,6 +312,14 @@ async function load() {
   ]);
   if (p.error || k.error) { tell(errText(p.error || k.error)); return; }
   profiles = p.data; keys = k.data;
+  const sres = await sb.from("key_sales").select("*").order("at", { ascending: false }).limit(500);
+  sales = sres.error ? [] : sres.data;
+  const cres = await sb.from("coupons").select("*").order("created_at", { ascending: false });
+  coupons = cres.error ? [] : cres.data;
+  if (me.role === "super_admin") {
+    const ev = await sb.from("key_events").select("action,from_id,to_id,by_id").in("action", ["transferred","assigned","created"]).limit(20000);
+    events = ev.error ? [] : ev.data;
+  }
   drawStock(); drawKids(); drawKeys();
 }
 
@@ -220,16 +335,20 @@ function drawStock() {
 
 // ---------- create child ----------
 function buildCreateForm() {
-  const child = CHILD[me.role];
-  $("#kidsH").textContent = { reseller: t("Reseller-கள்","Resellers"), admin: t("Admin-கள்","Admins"), customer: t("கஸ்டமர்கள் (மருத்துவமனைகள்)","Customers (hospitals)") }[child];
-  const cust = child === "customer";
-  $("#cf").innerHTML = `
+  const roles = CAN[me.role];
+  if (!roles.includes(newRole)) newRole = roles[0];
+  const sup = roles.length > 1, cust = newRole === "customer";
+  $("#kidsH").textContent = sup ? t(`பயனர்கள் — ${roles.map(r => ROLE[r]).join(" / ")}`, `Users — ${roles.map(r => ROLE[r]).join(" / ")}`)
+    : { reseller: t("Reseller-கள்","Resellers"), admin: t("Admin-கள்","Admins"), customer: t("கஸ்டமர்கள் (மருத்துவமனைகள்)","Customers (hospitals)") }[newRole];
+  const pick = sup ? `<label>${t("என்ன உருவாக்க வேண்டும்?","What to create?")}<select name="role" id="cfRole">${roles.map(r => `<option value="${r}"${r === newRole ? " selected" : ""}>${r === "customer" ? t("Customer (மருத்துவர் / பிராண்ட்)","Customer (doctor / brand)") : ROLE[r]}</option>`).join("")}</select></label>` : `<input type="hidden" name="role" value="${newRole}">`;
+  $("#cf").innerHTML = `${pick}
    ${cust ? `<label>${t("மருத்துவமனை / பிராண்ட் பெயர்","Hospital / brand name")}<input name="brand_name" required></label><label>${t("டாக்டர் பெயர்","Doctor name")}<input name="doctor_name"></label>` : `<label>${t("பெயர்","Name")}<input name="full_name" required></label>`}
-   <label>Username<input name="username" required pattern="[a-zA-Z0-9._\\-]{3,30}" autocomplete="off"></label>
+   <label>Username<input name="username" required pattern="[a-zA-Z0-9._\\-]{3,30}" autocomplete="off" autocapitalize="none"></label>
    <label>Password<input name="password" required minlength="6" autocomplete="new-password"></label>
    <label>${t("மொபைல்","Mobile")}<input name="phone" inputmode="tel"></label>
    <label>${t("ஊர்","Place")}<input name="place"></label>
-   <button class="btn gold">${t(`+ புதிய ${ROLE[child]}`, `+ New ${ROLE[child]}`)}</button>`;
+   <button class="btn gold">${t(`+ புதிய ${ROLE[newRole]}`, `+ New ${ROLE[newRole]}`)}</button>`;
+  $("#cfRole")?.addEventListener("change", e => { newRole = e.target.value; buildCreateForm(); });
 }
 $("#cf").addEventListener("submit", async e => {
   e.preventDefault();
@@ -254,22 +373,21 @@ function licenceOf(id) {
 }
 function drawKids() {
   if (!me) return;
-  const child = CHILD[me.role], cust = child === "customer";
-  const kids = profiles.filter(p => p.parent_id === me.id);
-  const head = cust
-    ? `<tr><th>${t("மருத்துவமனை","Hospital")}</th><th>${t("டாக்டர்","Doctor")}</th><th>Username</th><th>${t("மொபைல் / ஊர்","Mobile / place")}</th><th>${t("லைசென்ஸ்","Licence")}</th><th>${t("செயல்","Actions")}</th></tr>`
-    : `<tr><th>${t("பெயர்","Name")}</th><th>Username</th><th>${t("மொபைல் / ஊர்","Mobile / place")}</th><th>${t("கீ இருப்பு (வருடம் / மாதம் / டெமோ)","Key stock (year / month / demo)")}</th><th>${child === "reseller" ? t("Admin-கள்","Admins") : t("கஸ்டமர்கள்","Customers")}</th><th>${t("செயல்","Actions")}</th></tr>`;
+  const kids = profiles.filter(p => p.parent_id === me.id)
+    .sort((a, b) => ["reseller","admin","customer"].indexOf(a.role) - ["reseller","admin","customer"].indexOf(b.role));
+  const head = `<tr><th>${t("பெயர் / மருத்துவமனை","Name / hospital")}</th><th>${t("வகை","Role")}</th><th>Username</th><th>${t("மொபைல் / ஊர்","Mobile / place")}</th><th>${t("கீ / லைசென்ஸ்","Keys / licence")}</th><th>${t("செயல்","Actions")}</th></tr>`;
   const rows = kids.map(p => {
     const off = p.active ? "" : "off";
-    const block = `<button class="btn sm red" data-a="block" data-id="${p.id}">${p.active ? t("தடு","Block") : t("அனுமதி","Allow")}</button><button class="btn sm ghost" data-a="pw" data-id="${p.id}">Password</button>`;
-    if (cust) {
+    const common = `<button class="btn sm red" data-a="block" data-id="${p.id}">${p.active ? t("தடு","Block") : t("அனுமதி","Allow")}</button><button class="btn sm ghost" data-a="pw" data-id="${p.id}">Password</button><button class="btn sm red" data-a="del" data-id="${p.id}">${t("நீக்கு","Delete")}</button>`;
+    const role = `<span class="pill">${p.role === "customer" ? t("Customer","Customer") : ROLE[p.role]}</span>`;
+    if (p.role === "customer") {
       const l = licenceOf(p.id);
-      return `<tr class="${off}"><td><b>${esc(p.brand_name)}</b></td><td>${esc(p.doctor_name)}</td><td>${esc(p.username)}</td><td>${esc(p.phone)}<br>${esc(p.place)}</td><td>${l.pill}</td>
-       <td class="acts"><button class="btn sm gold" data-a="assign" data-id="${p.id}">${t("கீ ஒதுக்கு","Assign key")}</button><button class="btn sm ghost" data-a="edit" data-id="${p.id}">${t("திருத்து","Edit")}</button>${block}</td></tr>`;
+      return `<tr class="${off}"><td><b>${esc(p.brand_name)}</b><br>${esc(p.doctor_name)}</td><td>${role}</td><td>${esc(p.username)}</td><td>${esc(p.phone)}<br>${esc(p.place)}</td><td>${l.pill}</td>
+       <td class="acts"><button class="btn sm gold" data-a="assign" data-id="${p.id}">${t("கீ ஒதுக்கு","Assign key")}</button><button class="btn sm ghost" data-a="edit" data-id="${p.id}">${t("திருத்து","Edit")}</button>${common}</td></tr>`;
     }
     const s = stockOf(p.id), n = profiles.filter(x => x.parent_id === p.id).length;
-    return `<tr class="${off}"><td><b>${esc(p.full_name)}</b></td><td>${esc(p.username)}</td><td>${esc(p.phone)}<br>${esc(p.place)}</td><td>${s.year} / ${s.month} / ${s.demo}</td><td>${n}</td>
-     <td class="acts"><button class="btn sm gold" data-a="give" data-id="${p.id}">${t("கீ கொடு","Give keys")}</button><button class="btn sm ghost" data-a="take" data-id="${p.id}">${t("திரும்பப் பெறு","Take back")}</button>${block}</td></tr>`;
+    return `<tr class="${off}"><td><b>${esc(p.full_name)}</b></td><td>${role}</td><td>${esc(p.username)}</td><td>${esc(p.phone)}<br>${esc(p.place)}</td><td>${s.year} / ${s.month} / ${s.demo} <small style="color:var(--mute)">(${t("வருடம் / மாதம் / டெமோ","year / month / demo")}) • ${n} ${t("பேர் கீழே","below")}</small></td>
+     <td class="acts"><button class="btn sm gold" data-a="give" data-id="${p.id}">${t("கீ கொடு","Give keys")}</button><button class="btn sm ghost" data-a="take" data-id="${p.id}">${t("திரும்பப் பெறு","Take back")}</button>${common}</td></tr>`;
   }).join("");
   $("#kids").innerHTML = head + (rows || `<tr><td colspan="6" style="color:var(--mute)">${t("இன்னும் யாரும் இல்லை — மேலே உள்ள படிவத்தில் உருவாக்குங்கள்.","No one yet — create one with the form above.")}</td></tr>`);
 }
@@ -288,29 +406,60 @@ $("#dno").addEventListener("click", () => $("#dlg").close(""));
 const kindFields = () => `<label>${t("வகை","Type")}<select name="kind"><option value="year">${L(KIND.year)}</option><option value="month">${L(KIND.month)}</option><option value="demo">${L(KIND.demo)}</option></select></label>
  <label>${t("டெமோ நாட்கள் (டெமோ மட்டும்)","Demo days (demo only)")}<select name="days"><option value="">${t("ஏதாவது","Any")}</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>`;
 const daysArg = f => f.kind === "demo" && f.days ? +f.days : null;
+const payFields = () => `<label>${t("விலை (₹) — விருப்பம்","Price (₹) — optional")}<input name="amount" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+ <label>${t("தள்ளுபடி கூப்பன் — விருப்பம்","Discount coupon — optional")}<input name="coupon" maxlength="20" style="text-transform:uppercase" autocapitalize="characters"></label>
+ <label>${t("குறிப்பு — விருப்பம் (UPI ref, etc.)","Note — optional (UPI ref, etc.)")}<input name="note" maxlength="120"></label>`;
+const money = v => v == null || v === "" ? null : +v;
+// Send keys from my stock: Reseller / Admin get stock, a Customer gets keys assigned
+async function sendKeys(p, f) {
+  let cpn = null;
+  if ((f.coupon || "").trim()) {
+    const { data: ci, error: ce } = await sb.rpc("coupon_info", { p_code: f.coupon });
+    if (ce) return tell(errText(ce));
+    if (ci.kind !== "discount") return tell(t("இது தள்ளுபடி கூப்பன் அல்ல","This is not a discount coupon"));
+    if (ci.status !== "ok") return tell(cpStatus(ci.status));
+    const price = money(f.amount) || 0, off = ci.disc_type === "pct" ? Math.round(price * ci.disc_value / 100) : Math.min(price, +ci.disc_value);
+    if (!confirm(t(`கூப்பன் ${ci.code}: ${cpOffer(ci)}\n₹${price} − ₹${off} = ₹${price - off}\n\nதொடரவா?`, `Coupon ${ci.code}: ${cpOffer(ci)}\n₹${price} − ₹${off} = ₹${price - off}\n\nContinue?`))) return;
+    f = { ...f, amount: price - off, note: [`Coupon ${ci.code} (−₹${off})`, f.note].filter(Boolean).join(" • ") };
+    cpn = ci.code;
+  }
+  const base = { p_kind: f.kind, p_qty: +f.qty || 1, p_days: daysArg(f), p_amount: money(f.amount), p_note: f.note || null };
+  if (p.role !== "customer") {
+    const { data, error } = await sb.rpc("transfer_keys", { p_to: p.id, ...base });
+    if (error) return tell(errText(error));
+    if (cpn) await sb.rpc("coupon_apply", { p_code: cpn, p_customer: p.id });
+    tell(t(`${data} கீ கொடுக்கப்பட்டது`, `${data} key(s) given`)); return load();
+  }
+  const { data: codes, error } = await sb.rpc("assign_key", { p_customer: p.id, ...base });
+  if (error) return tell(errText(error));
+  if (cpn) await sb.rpc("coupon_apply", { p_code: cpn, p_customer: p.id });
+  await load();
+  const list = (codes || []).join("\n");
+  const text = lang === "en"
+    ? `Hello ${p.doctor_name || ""},\n${p.brand_name} — Homeo Guru licence:\n\nLink: ${C.appUrl}\nUsername: ${p.username}\nSerial key: ${list}\n(Password shared earlier)`
+    : `வணக்கம் ${p.doctor_name || ""},\n${p.brand_name} — Homeo Guru லைசென்ஸ்:\n\nலிங்க்: ${C.appUrl}\nUsername: ${p.username}\nSerial key: ${list}\n(Password முன்பே கொடுக்கப்பட்டது)`;
+  const ph = (p.phone || "").replace(/\D/g, "").replace(/^0/, "");
+  const copy = await ask(t("கீ ஒதுக்கப்பட்டது","Key assigned"), `<div class="codes">${esc(text)}</div>${ph ? `<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:#1e9e4a;border-color:#1e9e4a" target="_blank" rel="noopener" href="https://wa.me/${ph.length === 10 ? "91" + ph : ph}?text=${encodeURIComponent(text)}">${t("WhatsApp-ல் அனுப்பு","Send on WhatsApp")}</a>` : ""}`, t("காப்பி","Copy"));
+  if (copy) try { await navigator.clipboard.writeText(text); tell(t("காப்பி ஆனது","Copied")); } catch {}
+}
 
 $("#kids").addEventListener("click", async e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   const p = profiles.find(x => x.id === b.dataset.id); const a = b.dataset.a;
-  if (a === "give" || a === "take") {
-    const f = await ask(`${a === "give" ? t("கீ கொடு","Give keys") : t("கீ திரும்பப் பெறு","Take back keys")} — ${p.full_name || p.username}`, kindFields() + `<label>${t("எண்ணிக்கை","Quantity")}<input name="qty" type="number" min="1" value="1" required></label>`);
+  if (a === "give") {
+    const f = await ask(`${t("கீ கொடு","Give keys")} — ${p.full_name || p.username}`, kindFields() + `<label>${t("எண்ணிக்கை","Quantity")}<input name="qty" type="number" min="1" value="1" required></label>` + payFields());
+    if (f) await sendKeys(p, f);
+  }
+  if (a === "take") {
+    const f = await ask(`${t("கீ திரும்பப் பெறு","Take back keys")} — ${p.full_name || p.username}`, kindFields() + `<label>${t("எண்ணிக்கை","Quantity")}<input name="qty" type="number" min="1" value="1" required></label>`);
     if (!f) return;
-    const { data, error } = await sb.rpc(a === "give" ? "transfer_keys" : "reclaim_keys", a === "give" ? { p_to: p.id, p_kind: f.kind, p_qty: +f.qty, p_days: daysArg(f) } : { p_from: p.id, p_kind: f.kind, p_qty: +f.qty, p_days: daysArg(f) });
+    const { data, error } = await sb.rpc("reclaim_keys", { p_from: p.id, p_kind: f.kind, p_qty: +f.qty, p_days: daysArg(f) });
     if (error) return tell(errText(error));
-    tell(a === "give" ? t(`${data} கீ கொடுக்கப்பட்டது`, `${data} key(s) given`) : t(`${data} கீ திரும்பப் பெறப்பட்டது`, `${data} key(s) taken back`)); load();
+    tell(t(`${data} கீ திரும்பப் பெறப்பட்டது`, `${data} key(s) taken back`)); load();
   }
   if (a === "assign") {
-    const f = await ask(`${t("கீ ஒதுக்கு","Assign key")} — ${p.brand_name}`, kindFields());
-    if (!f) return;
-    const { data: code, error } = await sb.rpc("assign_key", { p_customer: p.id, p_kind: f.kind, p_days: daysArg(f) });
-    if (error) return tell(errText(error));
-    await load();
-    const text = lang === "en"
-      ? `Hello ${p.doctor_name || ""},\n${p.brand_name} — Homeo Guru licence:\n\nLink: ${C.appUrl}\nUsername: ${p.username}\nSerial key: ${code}\n(Password shared earlier)`
-      : `வணக்கம் ${p.doctor_name || ""},\n${p.brand_name} — Homeo Guru லைசென்ஸ்:\n\nலிங்க்: ${C.appUrl}\nUsername: ${p.username}\nSerial key: ${code}\n(Password முன்பே கொடுக்கப்பட்டது)`;
-    const ph = (p.phone || "").replace(/\D/g, "").replace(/^0/, "");
-    const copy = await ask(t("கீ ஒதுக்கப்பட்டது","Key assigned"), `<div class="codes">${esc(text)}</div>${ph ? `<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:#1e9e4a;border-color:#1e9e4a" target="_blank" rel="noopener" href="https://wa.me/${ph.length === 10 ? "91" + ph : ph}?text=${encodeURIComponent(text)}">${t("WhatsApp-ல் அனுப்பு","Send on WhatsApp")}</a>` : ""}`, t("காப்பி","Copy"));
-    if (copy) try { await navigator.clipboard.writeText(text); tell(t("காப்பி ஆனது","Copied")); } catch {}
+    const f = await ask(`${t("கீ ஒதுக்கு","Assign key")} — ${p.brand_name}`, kindFields() + `<label>${t("எண்ணிக்கை","Quantity")}<input name="qty" type="number" min="1" max="50" value="1" required></label>` + payFields());
+    if (f) await sendKeys(p, f);
   }
   if (a === "edit") {
     const f = await ask(`${t("திருத்து","Edit")} — ${p.brand_name}`, `<label>${t("மருத்துவமனை / பிராண்ட்","Hospital / brand")}<input name="b" value="${esc(p.brand_name)}" required></label><label>${t("டாக்டர்","Doctor")}<input name="d" value="${esc(p.doctor_name)}"></label><label>${t("மொபைல்","Mobile")}<input name="ph" value="${esc(p.phone)}"></label><label>${t("ஊர்","Place")}<input name="pl" value="${esc(p.place)}"></label>`);
@@ -323,6 +472,16 @@ $("#kids").addEventListener("click", async e => {
     const { error } = await sb.rpc("set_user_active", { p_user: p.id, p_active: !p.active });
     if (error) return tell(errText(error)); load();
   }
+  if (a === "del") {
+    const nm = p.brand_name || p.full_name || p.username;
+    const below = profiles.filter(x => x.parent_id === p.id).length;
+    const msg = t(`"${nm}" (${p.username}) கணக்கை நிரந்தரமாக நீக்கவா?\n\n• அவரிடம் உள்ள பயன்படுத்தாத கீ உங்களிடம் திரும்ப வரும்${below ? `\n• அவருக்குக் கீழே உள்ள ${below} பேர் உங்களுக்குக் கீழே வருவார்கள்` : ""}${p.role === "customer" ? "\n• இந்த மருத்துவரின் கீ-களும் நீக்கப்படும்" : ""}\n\nஇதைத் திரும்பப் பெற முடியாது.`,
+      `Delete "${nm}" (${p.username}) for good?\n\n• Their unused keys come back to you${below ? `\n• The ${below} people under them move under you` : ""}${p.role === "customer" ? "\n• This doctor's keys are removed" : ""}\n\nThis cannot be undone.`);
+    if (!confirm(msg)) return;
+    const { error } = await sb.functions.invoke("homeo-manage-user", { body: { action: "delete", user_id: p.id } });
+    if (error) { const why = (await error.context?.json?.().catch(() => null))?.error; return tell(t("நீக்க முடியவில்லை","Could not delete") + (why ? `: ${errText(why)}` : "")); }
+    tell(t("நீக்கப்பட்டது","Deleted")); load();
+  }
   if (a === "pw") {
     const f = await ask(`${t("புதிய password","New password")} — ${p.username}`, `<label>${t("புதிய password","New password")}<input name="pw" minlength="6" required></label>`);
     if (!f) return;
@@ -332,27 +491,245 @@ $("#kids").addEventListener("click", async e => {
 });
 
 // ---------- super admin: generate + all keys ----------
+$("#sk").addEventListener("change", () => $("#sdL").classList.toggle("hide", $("#sk").value !== "demo"));
+// ---------- payment details & prices ----------
+$("#payF").addEventListener("submit", async e => {
+  e.preventDefault();
+  const { error } = await sb.rpc("set_my_payment", { p_upi: $("#payUpi").value, p_phone: $("#payPh").value });
+  if (error) return tell(errText(error)); me.upi_id = $("#payUpi").value.trim() || null; tell(t("சேமிக்கப்பட்டது","Saved"));
+});
+$("#priceF").addEventListener("submit", async e => {
+  e.preventDefault();
+  const { error } = await sb.rpc("set_prices", { p_month: +$("#prM").value, p_year: +$("#prY").value });
+  if (error) return tell(errText(error)); tell(t("விலைகள் சேமிக்கப்பட்டன","Prices saved"));
+});
+$("#cpNoEnd").addEventListener("change", () => { $("#cpTo").disabled = $("#cpNoEnd").checked; });
+
+// ---------- coupons ----------
+const cpOffer = c => c.kind === "demo" ? t(`${c.days} நாள் இலவச டெமோ`, `${c.days}-day free demo`) : c.disc_type === "pct" ? t(`${+c.disc_value}% தள்ளுபடி`, `${+c.disc_value}% off`) : t(`₹${(+c.disc_value).toLocaleString("en-IN")} தள்ளுபடி`, `₹${(+c.disc_value).toLocaleString("en-IN")} off`);
+const cpStatus = st => ({ ok: t("செயலில்","Active"), off: t("நிறுத்தப்பட்டது","Switched off"), not_started: t("இன்னும் தொடங்கவில்லை","Not started yet"), expired: t("காலாவதி","Expired"), used_up: t("முழுவதும் பயன்படுத்தப்பட்டது","Used up") }[st] || st);
+const todayL = () => new Date().toLocaleDateString("en-CA");
+const cpState = c => !c.active ? "off" : c.valid_from > todayL() ? "not_started" : c.valid_to && c.valid_to < todayL() ? "expired" : c.max_uses && c.used >= c.max_uses ? "used_up" : "ok";
+const cpLink = c => `${C.appUrl}?coupon=${c.code}`;
+const dmy = d => String(d).slice(0, 10).split("-").reverse().join("/");
+function drawCoupons() {
+  if (!me) return;
+  const today = new Date(), iso = d => d.toLocaleDateString("en-CA");
+  if (!$("#cpFrom").value) $("#cpFrom").value = iso(today);
+  if (!$("#cpTo").value) $("#cpTo").value = iso(new Date(today.getTime() + 30 * 864e5));
+  const owner = id => { const p = profiles.find(x => x.id === id); return p ? (p.full_name || p.username) : "—"; };
+  $("#cpt").innerHTML = `<tr><th>${t("கோடு","Code")}</th><th>${t("சலுகை","Offer")}</th><th>${t("காலம்","Valid")}</th><th>${t("பயன்பாடு","Used")}</th><th>${t("நிலை","Status")}</th>${me.role === "super_admin" ? `<th>${t("உருவாக்கியவர்","Owner")}</th>` : ""}<th>${t("செயல்","Actions")}</th></tr>` +
+    (coupons.map(c => { const st = cpState(c); return `<tr class="${st === "ok" ? "" : "off"}"><td style="font-family:ui-monospace,monospace;font-weight:700">${esc(c.code)}${c.title ? `<br><small style="color:var(--mute);font-family:inherit;font-weight:400">${esc(c.title)}</small>` : ""}</td><td>${esc(cpOffer(c))}</td><td>${c.valid_to ? `${dmy(c.valid_from)} → ${dmy(c.valid_to)}` : t(`${dmy(c.valid_from)} முதல் — முடிவு இல்லை`, `From ${dmy(c.valid_from)} — no end`)}</td><td>${c.used}${c.max_uses ? " / " + c.max_uses : ""}</td><td><span class="pill ${st === "ok" ? "ok" : st === "not_started" ? "warn" : "bad"}">${cpStatus(st)}</span></td>${me.role === "super_admin" ? `<td>${esc(owner(c.owner_id))}</td>` : ""}
+     <td class="acts"><button class="btn sm gold" data-cp="img" data-c="${esc(c.code)}">${t("படம் + QR","Image + QR")}</button><button class="btn sm ghost" data-cp="link" data-c="${esc(c.code)}">${t("லிங்க் காப்பி","Copy link")}</button><button class="btn sm ghost" data-cp="onoff" data-c="${esc(c.code)}">${c.active ? t("நிறுத்து","Switch off") : t("இயக்கு","Switch on")}</button><button class="btn sm red" data-cp="del" data-c="${esc(c.code)}">${t("நீக்கு","Delete")}</button></td></tr>`; }).join("")
+    || `<tr><td colspan="7" style="color:var(--mute)">${t("இன்னும் கூப்பன் இல்லை","No coupons yet")}</td></tr>`);
+}
+const syncCp = () => { const d = $("#cpk").value === "demo"; $("#cpDaysL").classList.toggle("hide", !d); $("#cpDtL").classList.toggle("hide", d); $("#cpDvL").classList.toggle("hide", d); $("#cpDv").required = !d; };
+$("#cpk").addEventListener("change", syncCp);
+$("#cpf").addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = $("#cpk").value === "demo";
+  const { data, error } = await sb.rpc("create_coupon", { p_kind: $("#cpk").value, p_valid_to: $("#cpNoEnd").checked ? null : ($("#cpTo").value || null), p_valid_from: $("#cpFrom").value || null,
+    p_days: d ? +$("#cpDays").value : null, p_disc_type: d ? null : $("#cpDt").value, p_disc_value: d ? null : +$("#cpDv").value,
+    p_max_uses: +$("#cpMax").value || null, p_title: $("#cpTitle").value || null, p_code: $("#cpCode").value || null });
+  if (error) return tell(errText(error));
+  tell(t(`கூப்பன் ${data} உருவாக்கப்பட்டது`, `Coupon ${data} created`));
+  $("#cpCode").value = ""; $("#cpTitle").value = ""; $("#cpMax").value = ""; await load();
+  const c = coupons.find(x => x.code === data); if (c) showPoster(c);
+});
+$("#cpt").addEventListener("click", async e => {
+  const b = e.target.closest("[data-cp]"); if (!b) return;
+  const c = coupons.find(x => x.code === b.dataset.c); if (!c) return;
+  if (b.dataset.cp === "img") return showPoster(c);
+  if (b.dataset.cp === "link") { try { await navigator.clipboard.writeText(cpLink(c)); tell(t("லிங்க் காப்பி ஆனது","Link copied")); } catch { prompt("Link", cpLink(c)); } return; }
+  if (b.dataset.cp === "onoff") { const { error } = await sb.rpc("set_coupon", { p_code: c.code, p_active: !c.active }); if (error) return tell(errText(error)); return load(); }
+  if (b.dataset.cp === "del") { if (!confirm(t(`கூப்பன் ${c.code}-ஐ நீக்கவா?`, `Delete coupon ${c.code}?`))) return; const { error } = await sb.rpc("set_coupon", { p_code: c.code, p_delete: true }); if (error) return tell(errText(error)); tell(t("நீக்கப்பட்டது","Deleted")); load(); }
+});
+// Poster: 1080×1350 PNG with the offer, code, dates and a QR that opens the coupon page
+async function posterBlob(c) {
+  try { await Promise.all([document.fonts.load('700 80px "Noto Sans Tamil"'), document.fonts.load('400 30px "Noto Sans Tamil"'), document.fonts.load('700 60px "Hanken Grotesk"')]); } catch {}
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+  const F = (w, px) => `${w} ${px}px "Noto Sans Tamil","Hanken Grotesk",system-ui,sans-serif`;
+  g.fillStyle = "#1f4d3a"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#24583f"; g.beginPath(); g.arc(W - 60, 120, 260, 0, 7); g.fill(); g.beginPath(); g.arc(80, H - 80, 200, 0, 7); g.fill();
+  g.textAlign = "center"; g.fillStyle = "#e9d7a8"; g.font = F(600, 34); g.fillText("PRESCRIPTION SOFTWARE", W / 2, 120);
+  g.fillStyle = "#ffffff"; g.font = F(700, 96); g.fillText(lang === "en" ? "Homeo Guru" : "ஹோமியோ குரு", W / 2, 230);
+  if (c.title) { g.fillStyle = "#f5efdf"; g.font = F(600, 40); g.fillText(c.title.slice(0, 40), W / 2, 305); }
+  // offer band
+  g.fillStyle = "#b8892f"; const by = 345; g.beginPath(); g.roundRect(90, by, W - 180, 170, 28); g.fill();
+  g.fillStyle = "#fff"; g.font = F(800, cpOffer(c).length > 16 ? 64 : 80); g.fillText(cpOffer(c), W / 2, by + 112);
+  // code
+  g.fillStyle = "#f5efdf"; g.font = F(400, 34); g.fillText(t("கூப்பன் கோடு","Coupon code"), W / 2, 590);
+  g.setLineDash([14, 10]); g.strokeStyle = "#e9d7a8"; g.lineWidth = 4; g.beginPath(); g.roundRect(250, 615, W - 500, 110, 20); g.stroke(); g.setLineDash([]);
+  g.fillStyle = "#fff"; g.font = '700 70px ui-monospace,"SFMono-Regular",Menlo,monospace'; g.fillText(c.code, W / 2, 695);
+  // QR
+  const qr = qrcode(0, "M"); qr.addData(cpLink(c)); qr.make(); const n = qr.getModuleCount(), size = 330, cell = Math.floor(size / (n + 8)), qs = cell * (n + 8), qx = (W - qs) / 2, qy = 770;
+  g.fillStyle = "#fff"; g.beginPath(); g.roundRect(qx, qy, qs, qs, 18); g.fill(); g.fillStyle = "#16261e";
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect(qx + (k + 4) * cell, qy + (r + 4) * cell, cell, cell);
+  g.fillStyle = "#f5efdf"; g.font = F(600, 32); g.fillText(c.kind === "demo" ? t("QR ஸ்கேன் செய்து உடனே தொடங்குங்கள்","Scan the QR to start now") : t("வாங்கும்போது இந்தக் கோடைச் சொல்லுங்கள்","Quote this code when you buy"), W / 2, qy + qs + 56);
+  g.fillStyle = "#e9d7a8"; g.font = F(400, 30); g.fillText(c.valid_to ? `${t("செல்லுபடி","Valid")}: ${dmy(c.valid_from)} – ${dmy(c.valid_to)}` : t("ஒவ்வொரு மொபைலுக்கும் ஒருமுறை","Once per mobile number"), W / 2, qy + qs + 104);
+  const who = profiles.find(x => x.id === c.owner_id) || me; g.fillStyle = "#ffffffcc"; g.font = F(400, 28);
+  g.fillText([who.brand_name || who.full_name || "", who.phone || ""].filter(Boolean).join("  •  "), W / 2, H - 50);
+  return new Promise(res => cv.toBlob(res, "image/png"));
+}
+async function showPoster(c) {
+  const blob = await posterBlob(c), url = URL.createObjectURL(blob), name = `Homeo Guru coupon ${c.code}.png`;
+  const share = navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: "image/png" })] });
+  const go = await ask(`${t("கூப்பன்","Coupon")} ${c.code}`, `<img src="${url}" alt="" style="width:100%;border-radius:12px;border:1px solid var(--line)">
+    <a class="btn" href="${url}" download="${esc(name)}" style="display:flex;align-items:center;justify-content:center;text-decoration:none">${t("படத்தைப் பதிவிறக்கு (PNG)","Download image (PNG)")}</a>
+    <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${cpOffer(c)} — Homeo Guru\n${t("கூப்பன்","Coupon")}: ${c.code}\n${cpLink(c)}`)}" style="display:flex;align-items:center;justify-content:center;text-decoration:none">${t("WhatsApp-ல் லிங்க் அனுப்பு","Send link on WhatsApp")}</a>`, share ? t("பகிர் (Share)","Share") : t("மூடு","Close"));
+  if (go && share) try { await navigator.share({ files: [new File([blob], name, { type: "image/png" })], text: `${cpOffer(c)} — ${c.code}\n${cpLink(c)}` }); } catch {}
+  setTimeout(() => URL.revokeObjectURL(url), 60e3);
+}
+
+$("#sf").addEventListener("submit", async e => {
+  e.preventDefault();
+  const p = profiles.find(x => x.id === $("#sTo").value); if (!p) return tell(t("யாருக்கு என்று தேர்ந்தெடுங்கள்","Choose who to send to"));
+  await sendKeys(p, { kind: $("#sk").value, days: $("#sd").value, qty: $("#sq").value, amount: $("#sa").value, note: $("#sn").value, coupon: $("#sc").value });
+  $("#sa").value = ""; $("#sn").value = ""; $("#sc").value = "";
+});
 $("#gk").addEventListener("change", () => $("#gdL").classList.toggle("hide", $("#gk").value !== "demo"));
 $("#gf").addEventListener("submit", async e => {
   e.preventDefault();
   const kind = $("#gk").value;
-  const { data, error } = await sb.rpc("generate_keys", { p_kind: kind, p_qty: +$("#gq").value, p_days: kind === "demo" ? +$("#gd").value : null });
+  const forId = $("#gFor").value, who = profiles.find(p => p.id === forId);
+  const args = { p_kind: kind, p_qty: +$("#gq").value, p_days: kind === "demo" ? +$("#gd").value : null };
+  const { data, error } = forId ? await sb.rpc("generate_keys_for", { p_for: forId, ...args }) : await sb.rpc("generate_keys", args);
   if (error) return tell(errText(error));
-  $("#gOut").classList.remove("hide"); $("#gCodes").textContent = data.join("\n");
+  $("#gOut").classList.remove("hide");
+  $("#gCodes").textContent = (who ? (who.role === "customer"
+      ? t(`${who.brand_name || who.username} (${who.username}) — நேரடியாக ஒதுக்கப்பட்டது:`, `${who.brand_name || who.username} (${who.username}) — assigned directly:`)
+      : t(`${who.full_name || who.username} (${ROLE[who.role]}) இருப்பில் சேர்ந்தது:`, `Added to ${who.full_name || who.username} (${ROLE[who.role]}) stock:`)) + "\n" : "") + data.join("\n");
   tell(t(`${data.length} கீ உருவாக்கப்பட்டது`, `${data.length} key(s) generated`)); load();
 });
 $("#gCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("#gCodes").textContent); tell(t("காப்பி ஆனது","Copied")); } catch { tell(t("காப்பி முடியவில்லை","Could not copy")); } });
 
 const ST = {available:[["கையிருப்பு","In stock"],""],assigned:[["ஒதுக்கப்பட்டது","Assigned"],"warn"],active:[["பயன்பாட்டில்","In use"],"ok"],expired:[["முடிந்தது","Expired"],"bad"],revoked:[["ரத்து","Cancelled"],"bad"]};
+// ---------- Super Admin sales dashboard ----------
+const SER = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"];
+let per = "month";
+function periodStart(p, now = new Date()) {
+  const y = now.getFullYear(), m = now.getMonth();
+  return p === "month" ? new Date(y, m, 1) : p === "quarter" ? new Date(y, m - m % 3, 1) : p === "half" ? new Date(y, m < 6 ? 0 : 6, 1) : p === "year" ? new Date(y, 0, 1) : new Date(0);
+}
+const PER = () => [["month", t("இந்த மாதம்","This month")], ["quarter", t("இந்தக் காலாண்டு","This quarter")], ["half", t("இந்த அரையாண்டு","This half-year")], ["year", t("இந்த ஆண்டு","This year")], ["all", t("எல்லாம்","All time")]];
+function donut(el, items, fmt = v => v) {
+  const total = items.reduce((a, x) => a + x.v, 0), R = 52, r = 32, c = 60;
+  let a0 = -Math.PI / 2, paths = "";
+  const arc = (a1, a2) => { const p = (rad, a) => [c + rad * Math.cos(a), c + rad * Math.sin(a)]; const big = a2 - a1 > Math.PI ? 1 : 0; const [x1, y1] = p(R, a1), [x2, y2] = p(R, a2), [x3, y3] = p(r, a2), [x4, y4] = p(r, a1); return `M${x1} ${y1}A${R} ${R} 0 ${big} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${big} 0 ${x4} ${y4}Z`; };
+  if (!total) paths = `<circle cx="${c}" cy="${c}" r="${(R + r) / 2}" fill="none" stroke="#e8e2d0" stroke-width="${R - r}"/>`;
+  else items.forEach((x, i) => { if (!x.v) return; const a1 = a0 + (x.v / total) * 2 * Math.PI; const one = x.v === total;
+    paths += one ? `<circle cx="${c}" cy="${c}" r="${(R + r) / 2}" fill="none" stroke="${SER[i]}" stroke-width="${R - r}" data-tip="${esc(x.n)}: ${esc(fmt(x.v))} (100%)"/>`
+      : `<path d="${arc(a0, a1)}" fill="${SER[i]}" stroke="#fff" stroke-width="2" data-tip="${esc(x.n)}: ${esc(fmt(x.v))} (${Math.round(x.v / total * 100)}%)"/>`; a0 = a1; });
+  el.innerHTML = `<svg viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="${esc(items.map(x => x.n + " " + fmt(x.v)).join(", "))}">${paths}<text x="60" y="64" text-anchor="middle" font-size="15" font-weight="700" fill="#16261e">${esc(fmt(total))}</text></svg>
+   <ul class="lgd">${items.map((x, i) => `<li><i style="background:${SER[i]}"></i>${esc(x.n)}<b>${esc(fmt(x.v))}</b></li>`).join("")}</ul>`;
+}
+function bars(el, items, fmt) {
+  el._args = [items, fmt];
+  const W = Math.max(300, el.clientWidth || 640), H = 220, L = 8, B = 28, T = 22, max = Math.max(1, ...items.map(x => x.v)), bw = (W - L * 2) / items.length;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(items.map(x => x.n + " " + fmt(x.v)).join(", "))}"><line x1="${L}" x2="${W - L}" y1="${H - B}" y2="${H - B}" stroke="#e8e2d0"/>` +
+    items.map((x, i) => { const h = (H - B - T) * x.v / max, xx = L + i * bw + bw * .2, w = bw * .6, y = H - B - h;
+      return `<g data-tip="${esc(x.n)}: ${esc(fmt(x.v))}"><rect x="${L + i * bw}" y="${T}" width="${bw}" height="${H - B - T}" fill="transparent"/>${x.v ? `<path d="M${xx} ${H - B}V${y + 4}q0 -4 4 -4h${w - 8}q4 0 4 4V${H - B}Z" fill="${SER[0]}"/>` : ""}${bw >= 40 || i % 2 === items.length % 2 ? `<text x="${xx + w / 2}" y="${H - 9}" text-anchor="middle" font-size="12" fill="#5a6b61">${esc(x.s)}</text>` : ""}${x.v && (x.v === max || i === items.length - 1) ? `<text x="${xx + w / 2}" y="${y - 5}" text-anchor="middle" font-size="12" font-weight="600" fill="#16261e">${esc(fmt(x.v))}</text>` : ""}</g>`; }).join("") + `</svg>`;
+}
+document.addEventListener("mousemove", e => { const g = e.target.closest?.("[data-tip]"), tip = $("#vtip"); if (!g || !g.closest("#dashCard")) { tip.style.display = "none"; return; } tip.textContent = g.dataset.tip; tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (e.clientY - 34) + "px"; });
+function drawDash() {
+  if (!me || me.role !== "super_admin") return;
+  $("#perSeg").innerHTML = PER().map(([k, n]) => `<button type="button" data-p="${k}" aria-pressed="${k === per}">${n}</button>`).join("");
+  const from = periodStart(per), inP = d => new Date(d) >= from;
+  const roleOf = id => profiles.find(p => p.id === id)?.role;
+  const mySales = sales.filter(x => x.by_id === me.id && inP(x.at)), allSales = sales.filter(x => inP(x.at));
+  const sum = a => a.reduce((s, x) => s + (+x.amount || 0), 0);
+  const created = keys.filter(k => inP(k.created_at)).length;
+  const sold = mySales.reduce((a, x) => a + x.qty, 0);
+  const newCust = profiles.filter(p => p.role === "customer" && inP(p.created_at)).length;
+  $("#kpi").innerHTML = `<div><b>${created}</b>${t("உருவான கீ","Keys created")}</div><div><b>${sold}</b>${t("நான் விற்ற கீ","Keys I sold")}</div><div><b>${rupee(sum(mySales))}</b>${t("என் நேரடி விற்பனை","My direct sales")}</div><div><b>${rupee(sum(allSales))}</b>${t("மொத்த நெட்வொர்க் விற்பனை","Whole network sales")}</div><div><b>${newCust}</b>${t("புதிய மருத்துவர்கள்","New doctors")}</div>`;
+  const cnt = r => profiles.filter(p => p.role === r).length;
+  $("#c1h").textContent = t("பயனர்கள் (இப்போது)","Users (now)");
+  donut($("#c1"), [{ n: "Reseller", v: cnt("reseller") }, { n: "Admin", v: cnt("admin") }, { n: t("Customer (மருத்துவர்)","Customer (doctor)"), v: cnt("customer") }]);
+  $("#c2h").textContent = t("என் விற்பனை — யாருக்கு (₹)","My sales — to whom (₹)");
+  donut($("#c2"), [{ n: "Reseller", v: sum(mySales.filter(x => roleOf(x.to_id) === "reseller")) }, { n: "Admin", v: sum(mySales.filter(x => roleOf(x.to_id) === "admin")) }, { n: "Customer", v: sum(mySales.filter(x => roleOf(x.to_id) === "customer")) }], rupee);
+  const avail = r => keys.filter(k => k.status === "available" && (r === "me" ? k.holder_id === me.id : roleOf(k.holder_id) === r)).length;
+  $("#c3h").textContent = t("எல்லா கீ-களும் எங்கே உள்ளன (இப்போது)","Where all keys are (now)");
+  donut($("#c3"), [{ n: t("என் இருப்பு","My stock"), v: avail("me") }, { n: t("Reseller இருப்பு","Reseller stock"), v: avail("reseller") }, { n: t("Admin இருப்பு","Admin stock"), v: avail("admin") }, { n: t("மருத்துவர்களிடம்","With doctors"), v: keys.filter(k => k.status === "assigned" || k.status === "active").length }, { n: t("முடிந்தது / ரத்து","Expired / cancelled"), v: keys.filter(k => k.status === "expired" || k.status === "revoked").length }]);
+  const now = new Date(), months = [...Array(12)].map((_, i) => new Date(now.getFullYear(), now.getMonth() - 11 + i, 1));
+  $("#c4h").textContent = t("கடந்த 12 மாத என் விற்பனை (₹)","My sales, last 12 months (₹)");
+  bars($("#c4"), months.map(m => { const e = new Date(m.getFullYear(), m.getMonth() + 1, 1); return { s: m.toLocaleString(lang === "en" ? "en-GB" : "ta-IN", { month: "short" }), n: m.toLocaleString("en-GB", { month: "long", year: "numeric" }), v: sum(sales.filter(x => x.by_id === me.id && new Date(x.at) >= m && new Date(x.at) < e)) }; }), rupee);
+  $("#perH").textContent = t("காலவாரியாக விற்பனை","Sales by period");
+  $("#perT").innerHTML = `<tr><th>${t("காலம்","Period")}</th><th>${t("உருவான கீ","Keys created")}</th><th>${t("நான் விற்ற கீ","Keys I sold")}</th><th>${t("என் விற்பனை","My sales")}</th><th>${t("நெட்வொர்க் விற்பனை","Network sales")}</th><th>${t("புதிய மருத்துவர்கள்","New doctors")}</th></tr>` +
+    PER().map(([k, n]) => { const f = periodStart(k), ip = d => new Date(d) >= f, ms = sales.filter(x => x.by_id === me.id && ip(x.at));
+      return `<tr><td>${n}</td><td>${keys.filter(x => ip(x.created_at)).length}</td><td>${ms.reduce((a, x) => a + x.qty, 0)}</td><td>${rupee(sum(ms))}</td><td>${rupee(sum(sales.filter(x => ip(x.at))))}</td><td>${profiles.filter(p => p.role === "customer" && ip(p.created_at)).length}</td></tr>`; }).join("");
+}
+addEventListener("resize", () => { const el = $("#c4"); if (el?._args && !$("#dashCard").classList.contains("hide")) bars(el, ...el._args); });
+$("#perSeg").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return; per = b.dataset.p; drawDash(); });
+
+// ---------- Super Admin monitor ----------
+function givenBy(fromId, role) {
+  const roleOf = id => profiles.find(p => p.id === id)?.role;
+  const ev = events.filter(e => roleOf(e.to_id) === role && (
+    ((e.action === "transferred" || e.action === "assigned") && e.from_id === fromId) ||
+    (e.action === "created" && e.by_id === fromId && e.to_id !== fromId)));
+  const amt = sales.filter(x => x.by_id === fromId && roleOf(x.to_id) === role).reduce((a, x) => a + (+x.amount || 0), 0);
+  return { keys: ev.length, people: new Set(ev.map(e => e.to_id)).size, amount: amt };
+}
+const rupee = v => "₹" + (+v || 0).toLocaleString("en-IN");
+function drawMonitor() {
+  if (!me || me.role !== "super_admin") return;
+  const tile = (label, g) => `<div><b>${g.people}</b>${label}<br><small style="opacity:.85">${g.keys} ${t("கீ","keys")} • ${rupee(g.amount)}</small></div>`;
+  $("#monSA").innerHTML = tile(t("Reseller-கள்","Resellers"), givenBy(me.id, "reseller")) + tile(t("Admin-கள்","Admins"), givenBy(me.id, "admin")) + tile(t("Customer-கள்","Customers"), givenBy(me.id, "customer"))
+    + `<div><b>${profiles.filter(p => p.role === "customer").length}</b>${t("மொத்த மருத்துவர்கள் (எல்லோரும் சேர்த்து)","Total doctors (whole network)")}<br><small style="opacity:.85">${new Set(keys.filter(k => k.status === "active" && new Date(k.expires_at) > new Date()).map(k => k.customer_id)).size} ${t("லைசென்ஸ் உள்ளவர்கள்","with live licence")}</small></div>`;
+  const stockLeft = id => keys.filter(k => k.holder_id === id && k.status === "available").length;
+  const got = id => events.filter(e => e.to_id === id && (e.action !== "created" || e.by_id !== id)).length;
+  const live = id => new Set(keys.filter(k => k.status === "active" && new Date(k.expires_at) > new Date() && profiles.some(p => p.id === k.customer_id && p.parent_id === id)).map(k => k.customer_id)).size;
+  const nm = p => esc(p.full_name || p.username) + `<br><small style="color:var(--mute)">${esc(p.username)}</small>`;
+  const parent = p => { const q = profiles.find(x => x.id === p.parent_id); return q ? esc(q.full_name || q.username) + (q.role === "super_admin" ? "" : ` (${ROLE[q.role]})`) : "—"; };
+  const R = profiles.filter(p => p.role === "reseller");
+  $("#monR").innerHTML = `<tr><th>Reseller</th><th>${t("பெற்ற கீ","Keys received")}</th><th>${t("Admin-கள்","Admins")}</th><th>${t("Admin-களுக்குக் கொடுத்த கீ","Keys given to admins")}</th><th>${t("Admin-களிடம் பெற்ற தொகை","Amount from admins")}</th><th>${t("மீதி இருப்பு","Stock left")}</th></tr>` +
+    (R.map(p => { const g = givenBy(p.id, "admin"); return `<tr class="${p.active ? "" : "off"}"><td>${nm(p)}</td><td>${got(p.id)}</td><td>${profiles.filter(x => x.parent_id === p.id && x.role === "admin").length}</td><td>${g.keys} <small style="color:var(--mute)">(${g.people} ${t("பேர்","people")})</small></td><td>${rupee(g.amount)}</td><td>${stockLeft(p.id)}</td></tr>`; }).join("") || `<tr><td colspan="6" style="color:var(--mute)">${t("Reseller இல்லை","No resellers")}</td></tr>`);
+  const A = profiles.filter(p => p.role === "admin");
+  $("#monA").innerHTML = `<tr><th>Admin</th><th>${t("யாருக்குக் கீழ்","Under")}</th><th>${t("பெற்ற கீ","Keys received")}</th><th>${t("Customer-கள்","Customers")}</th><th>${t("லைசென்ஸ் உள்ளவர்கள்","With live licence")}</th><th>${t("Customer-களுக்குக் கொடுத்த கீ","Keys given to customers")}</th><th>${t("Customer-களிடம் பெற்ற தொகை","Amount from customers")}</th><th>${t("மீதி இருப்பு","Stock left")}</th></tr>` +
+    (A.map(p => { const g = givenBy(p.id, "customer"); return `<tr class="${p.active ? "" : "off"}"><td>${nm(p)}</td><td>${parent(p)}</td><td>${got(p.id)}</td><td>${profiles.filter(x => x.parent_id === p.id && x.role === "customer").length}</td><td>${live(p.id)}</td><td>${g.keys} <small style="color:var(--mute)">(${g.people} ${t("பேர்","people")})</small></td><td>${rupee(g.amount)}</td><td>${stockLeft(p.id)}</td></tr>`; }).join("") || `<tr><td colspan="8" style="color:var(--mute)">${t("Admin இல்லை","No admins")}</td></tr>`);
+}
+function drawSales() {
+  if (!me) return;
+  const nm = id => { const p = profiles.find(x => x.id === id); return p ? (p.role === "customer" ? (p.brand_name || p.username) : (p.full_name || p.username)) + ` (${ROLE[p.role] || ""})` : (id === me.id ? t("நான்","Me") : "—"); };
+  const mine = sales.filter(x => x.by_id === me.id), got = sales.filter(x => x.to_id === me.id);
+  const sum = a => a.reduce((s, x) => s + (+x.amount || 0), 0);
+  const month = mine.filter(x => new Date(x.at).getMonth() === new Date().getMonth() && new Date(x.at).getFullYear() === new Date().getFullYear());
+  $("#salesSum").innerHTML = `<div><b>₹${sum(month).toLocaleString("en-IN")}</b>${t("இந்த மாதம் பெற்றது","Received this month")}</div><div><b>₹${sum(mine).toLocaleString("en-IN")}</b>${t("மொத்தம் பெற்றது","Received in total")}</div><div><b>${mine.reduce((s, x) => s + x.qty, 0)}</b>${t("அனுப்பிய கீ","Keys sent")}</div>` + (me.role === "super_admin" ? "" : `<div><b>₹${sum(got).toLocaleString("en-IN")}</b>${t("நான் செலுத்தியது","I paid")}</div>`);
+  const rows = sales.map(x => `<tr><td>${new Date(x.at).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}</td><td>${esc(nm(x.by_id))}</td><td>${esc(nm(x.to_id))}</td><td>${L(KIND[x.kind] || [x.kind, x.kind])}${x.kind === "demo" && x.days ? ` (${x.days})` : ""}</td><td>${x.qty}</td><td>${x.amount != null ? "₹" + (+x.amount).toLocaleString("en-IN") : "—"}</td><td>${esc(x.note || "")}</td></tr>`).join("");
+  $("#st").innerHTML = `<tr><th>${t("தேதி","Date")}</th><th>${t("அனுப்பியவர்","From")}</th><th>${t("பெற்றவர்","To")}</th><th>${t("வகை","Type")}</th><th>${t("எண்ணிக்கை","Qty")}</th><th>${t("தொகை","Amount")}</th><th>${t("குறிப்பு","Note")}</th></tr>` + (rows || `<tr><td colspan="7" style="color:var(--mute)">${t("இன்னும் விற்பனை இல்லை","No sales yet")}</td></tr>`);
+}
+function fillSend() {
+  const sel = $("#sTo"); if (!sel || !me || me.role !== "super_admin") return;
+  const keep = sel.value;
+  const grp = (role, label) => { const list = profiles.filter(p => p.role === role && p.active); return list.length ? `<optgroup label="${label}">${list.map(p => `<option value="${p.id}">${esc((role === "customer" ? (p.brand_name || p.username) : (p.full_name || p.username)) + " — " + p.username)}</option>`).join("")}</optgroup>` : ""; };
+  sel.innerHTML = `<option value="">${t("— தேர்ந்தெடுங்கள் —","— choose —")}</option>` + grp("reseller", "Reseller") + grp("admin", "Admin") + grp("customer", t("Customer (மருத்துவர்)","Customer (doctor)"));
+  if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+}
+function fillFor() {
+  const sel = $("#gFor"); if (!sel || !me || me.role !== "super_admin") return;
+  const keep = sel.value;
+  const grp = (role, label) => { const list = profiles.filter(p => p.role === role); return list.length ? `<optgroup label="${label}">${list.map(p => `<option value="${p.id}">${esc(role === "customer" ? (p.brand_name || p.username) + " — " + p.username : (p.full_name || p.username) + " — " + p.username)}</option>`).join("")}</optgroup>` : ""; };
+  sel.innerHTML = `<option value="">${t("என் இருப்பு (Super Admin)","My stock (Super Admin)")}</option>` + grp("reseller", t("Reseller பலகை","Reseller panel")) + grp("admin", t("Admin பலகை","Admin panel")) + grp("customer", t("Customer (மருத்துவர்) — நேரடியாக ஒதுக்கப்படும்","Customer (doctor) — assigned directly"));
+  if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+}
 function drawKeys() {
+  fillFor(); fillSend(); drawSales(); drawMonitor(); drawDash(); drawCoupons();
   if (!me || me.role !== "super_admin") return;
   const q = $("#ks").value.trim().toLowerCase(), st = $("#kf").value, name = id => profiles.find(p => p.id === id)?.username || "—";
   const list = keys.filter(k => (!st || k.status === st) && (!q || k.code.toLowerCase().includes(q) || name(k.holder_id).includes(q) || name(k.customer_id).includes(q))).slice(0, 300);
   $("#kt").innerHTML = `<tr><th>${t("கீ","Key")}</th><th>${t("வகை","Type")}</th><th>${t("யாரிடம்","Holder")}</th><th>${t("கஸ்டமர்","Customer")}</th><th>${t("நிலை","Status")}</th><th>${t("முடிவு","Expires")}</th><th></th></tr>` +
-    list.map(k => `<tr><td style="font-family:ui-monospace,monospace">${esc(k.code)}</td><td>${L(KIND[k.kind])}${k.kind === "demo" ? ` (${k.days})` : ""}</td><td>${esc(name(k.holder_id))}</td><td>${esc(name(k.customer_id))}</td><td><span class="pill ${ST[k.status][1]}">${L(ST[k.status][0])}</span></td><td>${fmt(k.expires_at)}</td><td>${k.status !== "revoked" ? `<button class="btn sm red" data-rv="${esc(k.code)}">${t("ரத்து","Cancel")}</button>` : ""}</td></tr>`).join("");
+    list.map(k => `<tr><td style="font-family:ui-monospace,monospace">${esc(k.code)}</td><td>${L(KIND[k.kind])}${k.kind === "demo" ? ` (${k.days})` : ""}</td><td>${esc(name(k.holder_id))}</td><td>${esc(name(k.customer_id))}</td><td><span class="pill ${ST[k.status][1]}">${L(ST[k.status][0])}</span></td><td>${fmt(k.expires_at)}</td><td class="acts">${k.status !== "revoked" ? `<button class="btn sm ghost" data-rv="${esc(k.code)}">${t("ரத்து","Cancel")}</button>` : ""}<button class="btn sm red" data-kd="${esc(k.code)}">${t("நீக்கு","Delete")}</button></td></tr>`).join("");
 }
 $("#ks").addEventListener("input", drawKeys); $("#kf").addEventListener("change", drawKeys);
 $("#kt").addEventListener("click", async e => {
+  const d = e.target.closest("[data-kd]");
+  if (d) {
+    const k = keys.find(x => x.code === d.dataset.kd);
+    const warn = k && (k.status === "active" || k.status === "assigned") ? t("\n\nஇந்த கீ ஒரு மருத்துவரிடம் உள்ளது — நீக்கினால் அவர் லைசென்ஸ் போய்விடும்.", "\n\nThis key is with a doctor — deleting it removes their licence.") : "";
+    if (!confirm(t(`${d.dataset.kd} — இந்த கீ-யை நிரந்தரமாக நீக்கவா?`, `Delete ${d.dataset.kd} for good?`) + warn)) return;
+    const { error } = await sb.rpc("delete_key", { p_code: d.dataset.kd }); if (error) return tell(errText(error));
+    tell(t("கீ நீக்கப்பட்டது","Key deleted")); load(); return;
+  }
   const b = e.target.closest("[data-rv]"); if (!b || !confirm(t(`${b.dataset.rv} — ரத்து செய்யவா? இதை மீண்டும் பயன்படுத்த முடியாது.`, `Cancel ${b.dataset.rv}? It can never be used again.`))) return;
   const { error } = await sb.rpc("revoke_key", { p_code: b.dataset.rv }); if (error) return tell(errText(error)); load();
 });
@@ -361,6 +738,56 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('table.stack 
 applyStatic();
 start();
 }
+</script>
+<!-- Homeo Guru: version + update notice -->
+<style>.hgver{border:1px solid #ffffff55;background:transparent;color:inherit;border-radius:99px;padding:2px 10px;font:600 12px/1.6 system-ui,sans-serif;cursor:pointer;margin-left:8px;white-space:nowrap}.hgver:hover{background:#ffffff22}</style>
+<div id="hgUpd" hidden role="status" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16261e;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px #0005;width:min(92vw,440px);font:14px/1.5 system-ui,'Noto Sans Tamil',sans-serif">
+ <b id="hgUpdT" style="font-size:15px;color:#e9c46a"></b>
+ <div id="hgUpdS" style="opacity:.8;font-size:13px"></div>
+ <ul id="hgUpdN" style="margin:6px 0 12px;padding-left:18px"></ul>
+ <div style="display:flex;gap:8px"><button id="hgUpdB" type="button" style="flex:1;min-height:42px;border:0;border-radius:10px;background:#b8892f;color:#fff;font:inherit;font-weight:700;cursor:pointer"></button><button id="hgUpdL" type="button" style="min-height:42px;padding:0 14px;border:1px solid #ffffff55;border-radius:10px;background:transparent;color:#fff;font:inherit;cursor:pointer"></button></div>
+</div>
+<script>
+(() => {
+  const cur = +(document.querySelector('meta[name="hg-version"]')?.content || 0);
+  const fv = v => "v" + (+v).toFixed(1);
+  const src = location.protocol.startsWith("http") ? "/version.json" : "https://homeo-guru.vercel.app/version.json";
+  const en = () => { try { const l = localStorage.getItem("hlang"); return l === "en" || l === "hi"; } catch (e) { return false; } };
+  const $u = id => document.getElementById(id), box = $u("hgUpd");
+  let shown = 0, mode = "";
+  function label() {
+    for (const b of document.querySelectorAll("[data-hg-ver]")) { b.textContent = fv(cur) + " ⟳"; b.title = en() ? "Check for updates" : "அப்டேட் உள்ளதா பார்"; b.setAttribute("aria-label", b.title); }
+    for (const p of document.querySelectorAll("[data-hg-vtext]")) p.textContent = (en() ? "Version " : "பதிப்பு ") + fv(cur).slice(1);
+  }
+  function open(v, upToDate) {
+    mode = upToDate ? "ok" : "new";
+    $u("hgUpdT").textContent = upToDate ? (en() ? `You have the latest version (${fv(cur)})` : `நீங்கள் சமீபத்திய பதிப்பில் உள்ளீர்கள் (${fv(cur)})`) : (en() ? `New version ${fv(v.version)} is available` : `புதிய பதிப்பு ${fv(v.version)} வந்துள்ளது`);
+    $u("hgUpdS").textContent = upToDate ? "" : (en() ? `You are on ${fv(cur)}. What's new:` : `இப்போது உங்களிடம் ${fv(cur)}. புதியவை:`);
+    const list = $u("hgUpdN"); list.innerHTML = "";
+    if (!upToDate) for (const n of (en() ? v.notes?.en : v.notes?.ta) || []) { const li = document.createElement("li"); li.textContent = n; list.append(li); }
+    list.hidden = upToDate;
+    $u("hgUpdB").textContent = upToDate ? (en() ? "OK" : "சரி") : (en() ? "Update now" : "இப்போதே அப்டேட் செய்");
+    $u("hgUpdL").textContent = en() ? "Later" : "பிறகு"; $u("hgUpdL").hidden = upToDate;
+    box.hidden = false;
+  }
+  async function check(manual) {
+    try {
+      const v = await (await fetch(src + "?t=" + Date.now(), { cache: "no-store" })).json();
+      if (+v.version > cur) { if (manual || +v.version !== shown) { shown = +v.version; open(v, false); } }
+      else if (manual) open(v, true);
+    } catch (e) { if (manual) { mode = "ok"; $u("hgUpdT").textContent = en() ? "Could not check — no internet?" : "சரிபார்க்க முடியவில்லை — இணையம் இல்லையா?"; $u("hgUpdS").textContent = ""; $u("hgUpdN").hidden = true; $u("hgUpdB").textContent = en() ? "OK" : "சரி"; $u("hgUpdL").hidden = true; box.hidden = false; } }
+  }
+  $u("hgUpdB").onclick = () => {
+    if (mode === "ok") { box.hidden = true; return; }
+    if (!location.protocol.startsWith("http")) { window.open("https://homeo-guru.vercel.app" + location.pathname.replace(/.*\/(app|console|controlpanel)\/.*/, "/$1/"), "_blank"); return; }
+    location.replace(location.pathname + "?v=" + shown + location.hash);
+  };
+  $u("hgUpdL").onclick = () => { box.hidden = true; shown = 0; setTimeout(check, 30 * 60e3); };
+  document.addEventListener("click", e => { if (e.target.closest("[data-hg-ver]")) check(true); if (e.target.closest("[data-l],[data-gl]")) setTimeout(label, 0); });
+  window.HG = { version: cur, check: () => check(true), label };
+  label(); check(); setInterval(check, 15 * 60e3);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+})();
 </script>
 </body>
 </html>

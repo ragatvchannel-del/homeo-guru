@@ -274,3 +274,546 @@ grant execute on function homeo.my_role(), homeo.is_ancestor(uuid,uuid),
   homeo.assign_key(uuid,text,int), homeo.customer_activate(text), homeo.customer_status(),
   homeo.set_user_active(uuid,boolean), homeo.update_customer(uuid,text,text,text,text), homeo.revoke_key(text)
   to authenticated, service_role;
+
+
+-- =====================================================================
+-- Homeo Guru — upgrade 2: Super Admin full rights + delete
+-- Run once in Supabase: SQL Editor → New query → paste all → Run.
+-- Safe to run more than once. Touches only the "homeo" schema.
+--  • Super Admin can create Resellers, Admins and Customers directly
+--  • Super Admin can give keys to Resellers and Admins, and assign keys to Customers
+--  • Delete a user (their unused keys go back up; people below move up one level)
+--  • Delete a serial key for good
+-- =====================================================================
+
+-- ---------- Give keys down (super admin → reseller / admin, reseller → admin) ----------
+create or replace function homeo.transfer_keys(p_to uuid, p_kind text, p_qty int, p_days int default null)
+returns int language plpgsql security definer set search_path = homeo as $$
+declare r text := homeo.my_role(); t profiles; avail int; moved int;
+begin
+  select * into t from profiles where id = p_to;
+  if t.id is null or t.parent_id is distinct from auth.uid() or not t.active
+     or not ((r = 'super_admin' and t.role in ('reseller','admin')) or (r = 'reseller' and t.role = 'admin')) then
+    raise exception 'NOT_ALLOWED';
+  end if;
+  if p_qty < 1 then raise exception 'QTY'; end if;
+  select count(*) into avail from license_keys
+   where holder_id = auth.uid() and status = 'available' and kind = p_kind and (p_days is null or days = p_days);
+  if avail < p_qty then raise exception 'NOT_ENOUGH_KEYS:%', avail; end if;
+  with picked as (
+    select id from license_keys
+     where holder_id = auth.uid() and status = 'available' and kind = p_kind and (p_days is null or days = p_days)
+     order by id limit p_qty for update skip locked
+  ), upd as (
+    update license_keys k set holder_id = p_to from picked where k.id = picked.id returning k.id
+  ), ev as (
+    insert into key_events(key_id, action, from_id, to_id, by_id)
+    select id, 'transferred', auth.uid(), p_to, auth.uid() from upd returning 1
+  ) select count(*) into moved from ev;
+  return moved;
+end $$;
+
+-- ---------- Give one key to a customer (super admin or admin, own customers) ----------
+create or replace function homeo.assign_key(p_customer uuid, p_kind text, p_days int default null)
+returns text language plpgsql security definer set search_path = homeo as $$
+declare c profiles; k license_keys;
+begin
+  if homeo.my_role() not in ('admin','super_admin') then raise exception 'NOT_ALLOWED'; end if;
+  select * into c from profiles where id = p_customer;
+  if c.id is null or c.role <> 'customer' or c.parent_id is distinct from auth.uid() then
+    raise exception 'NOT_ALLOWED';
+  end if;
+  select * into k from license_keys
+   where holder_id = auth.uid() and status = 'available' and kind = p_kind and (p_days is null or days = p_days)
+   order by id limit 1 for update skip locked;
+  if k.id is null then raise exception 'NOT_ENOUGH_KEYS:0'; end if;
+  update license_keys set status = 'assigned', customer_id = p_customer, assigned_at = now() where id = k.id;
+  insert into key_events(key_id, action, from_id, to_id, by_id) values (k.id, 'assigned', auth.uid(), p_customer, auth.uid());
+  return k.code;
+end $$;
+
+-- ---------- Delete a user below you ----------
+-- Unused keys they hold go back to their parent, people under them move up to their parent,
+-- a customer's own keys are removed. The login itself is then deleted by the edge function.
+create or replace function homeo.delete_user(p_user uuid)
+returns void language plpgsql security definer set search_path = homeo as $$
+declare t profiles;
+begin
+  select * into t from profiles where id = p_user;
+  if t.id is null then raise exception 'NOT_FOUND'; end if;
+  if p_user = auth.uid() or t.role = 'super_admin'
+     or not (homeo.my_role() = 'super_admin' or homeo.is_ancestor(auth.uid(), p_user)) then
+    raise exception 'NOT_ALLOWED';
+  end if;
+  update license_keys set holder_id = t.parent_id where holder_id = p_user and status = 'available';
+  update license_keys set holder_id = t.parent_id where holder_id = p_user and customer_id is not null and customer_id <> p_user;
+  delete from license_keys where customer_id = p_user;
+  delete from license_keys where holder_id = p_user;   -- anything left over
+  update profiles set parent_id = t.parent_id where parent_id = p_user;
+  delete from profiles where id = p_user;
+end $$;
+
+-- ---------- Super admin: delete a serial key for good ----------
+create or replace function homeo.delete_key(p_code text)
+returns void language plpgsql security definer set search_path = homeo as $$
+begin
+  if homeo.my_role() is distinct from 'super_admin' then raise exception 'NOT_ALLOWED'; end if;
+  delete from license_keys where code = upper(trim(p_code));
+  if not found then raise exception 'INVALID_KEY'; end if;
+end $$;
+
+revoke execute on function homeo.delete_user(uuid), homeo.delete_key(text) from public, anon;
+grant execute on function homeo.transfer_keys(uuid,text,int,int), homeo.assign_key(uuid,text,int),
+  homeo.delete_user(uuid), homeo.delete_key(text) to authenticated, service_role;
+
+-- =====================================================================
+-- Homeo Guru — upgrade 3: Super Admin makes keys straight into any panel
+-- Run once in Supabase: SQL Editor → New query → paste all → Run. Safe to run again.
+--  • Reseller / Admin: new keys go straight into that panel's stock
+--  • Customer (doctor): new keys are assigned straight to that doctor
+-- =====================================================================
+create or replace function homeo.generate_keys_for(p_for uuid, p_kind text, p_qty int, p_days int default null)
+returns setof text language plpgsql security definer set search_path = homeo as $$
+declare d int := homeo._kind_days(p_kind, p_days); t profiles; n int := 0; c text; kid bigint;
+begin
+  if homeo.my_role() is distinct from 'super_admin' then raise exception 'NOT_ALLOWED'; end if;
+  if p_qty not between 1 and 500 then raise exception 'QTY_1_TO_500'; end if;
+  select * into t from profiles where id = p_for;
+  if t.id is null or t.role = 'super_admin' then raise exception 'NOT_ALLOWED'; end if;
+  while n < p_qty loop
+    c := homeo._new_code();
+    if t.role = 'customer' then
+      insert into license_keys(code, kind, days, holder_id, customer_id, status, assigned_at)
+        values (c, p_kind, d, auth.uid(), p_for, 'assigned', now())
+        on conflict (code) do nothing returning id into kid;
+    else
+      insert into license_keys(code, kind, days, holder_id) values (c, p_kind, d, p_for)
+        on conflict (code) do nothing returning id into kid;
+    end if;
+    if kid is not null then
+      insert into key_events(key_id, action, to_id, by_id)
+        values (kid, case when t.role = 'customer' then 'assigned' else 'created' end, p_for, auth.uid());
+      n := n + 1; return next c; kid := null;
+    end if;
+  end loop;
+end $$;
+
+revoke execute on function homeo.generate_keys_for(uuid,text,int,int) from public, anon;
+grant execute on function homeo.generate_keys_for(uuid,text,int,int) to authenticated, service_role;
+
+-- =====================================================================
+-- Homeo Guru — upgrade 4: key transfers with amount (sales record)
+-- Run once in Supabase: SQL Editor → New query → paste all → Run. Safe to run again.
+--  • Super Admin → any Reseller, any Admin, any Customer
+--  • Reseller → own Admins     • Admin → own Customers
+--  • Every transfer can carry the amount paid (₹) and a note; all go into homeo.key_sales
+-- =====================================================================
+
+create table if not exists homeo.key_sales (
+  id      bigserial primary key,
+  by_id   uuid not null,                 -- who sent the keys
+  to_id   uuid not null,                 -- who got them
+  kind    text not null,
+  days    int,
+  qty     int not null,
+  amount  numeric(12,2),                 -- money received for these keys (optional)
+  note    text,
+  at      timestamptz not null default now()
+);
+create index if not exists ks_by on homeo.key_sales(by_id, at desc);
+create index if not exists ks_to on homeo.key_sales(to_id, at desc);
+alter table homeo.key_sales enable row level security;
+drop policy if exists sales_read on homeo.key_sales;
+create policy sales_read on homeo.key_sales for select
+  using (homeo.my_role() = 'super_admin' or by_id = auth.uid() or to_id = auth.uid());
+grant select on homeo.key_sales to authenticated;
+grant all on homeo.key_sales to service_role;
+grant usage, select on all sequences in schema homeo to service_role;
+
+-- ---------- Give keys from my stock to a Reseller / Admin ----------
+drop function if exists homeo.transfer_keys(uuid, text, int, int);
+create or replace function homeo.transfer_keys(p_to uuid, p_kind text, p_qty int, p_days int default null,
+                                               p_amount numeric default null, p_note text default null)
+returns int language plpgsql security definer set search_path = homeo as $$
+declare r text := homeo.my_role(); t profiles; avail int; moved int;
+begin
+  select * into t from profiles where id = p_to;
+  if t.id is null or not t.active
+     or not ((r = 'super_admin' and t.role in ('reseller','admin'))
+          or (r = 'reseller' and t.role = 'admin' and t.parent_id = auth.uid())) then
+    raise exception 'NOT_ALLOWED';
+  end if;
+  if p_qty < 1 then raise exception 'QTY'; end if;
+  select count(*) into avail from license_keys
+   where holder_id = auth.uid() and status = 'available' and kind = p_kind and (p_days is null or days = p_days);
+  if avail < p_qty then raise exception 'NOT_ENOUGH_KEYS:%', avail; end if;
+  with picked as (
+    select id from license_keys
+     where holder_id = auth.uid() and status = 'available' and kind = p_kind and (p_days is null or days = p_days)
+     order by id limit p_qty for update skip locked
+  ), upd as (
+    update license_keys k set holder_id = p_to from picked where k.id = picked.id returning k.id
+  ), ev as (
+    insert into key_events(key_id, action, from_id, to_id, by_id)
+    select id, 'transferred', auth.uid(), p_to, auth.uid() from upd returning 1
+  ) select count(*) into moved from ev;
+  insert into key_sales(by_id, to_id, kind, days, qty, amount, note)
+    values (auth.uid(), p_to, p_kind, p_days, moved, p_amount, nullif(trim(p_note), ''));
+  return moved;
+end $$;
+
+-- ---------- Give keys from my stock to a Customer (doctor) ----------
+drop function if exists homeo.assign_key(uuid, text, int);
+create or replace function homeo.assign_key(p_customer uuid, p_kind text, p_days int default null,
+                                            p_qty int default 1, p_amount numeric default null, p_note text default null)
+returns setof text language plpgsql security definer set search_path = homeo as $$
+declare r text := homeo.my_role(); c profiles; k license_keys; n int := 0;
+begin
+  select * into c from profiles where id = p_customer;
+  if c.id is null or c.role <> 'customer'
+     or not (r = 'super_admin' or (r = 'admin' and c.parent_id = auth.uid())) then
+    raise exception 'NOT_ALLOWED';
+  end if;
+  if p_qty < 1 or p_qty > 50 then raise exception 'QTY'; end if;
+  if (select count(*) from license_keys where holder_id = auth.uid() and status = 'available'
+        and kind = p_kind and (p_days is null or days = p_days)) < p_qty then
+    raise exception 'NOT_ENOUGH_KEYS:%', (select count(*) from license_keys where holder_id = auth.uid()
+        and status = 'available' and kind = p_kind and (p_days is null or days = p_days));
+  end if;
+  while n < p_qty loop
+    select * into k from license_keys
+     where holder_id = auth.uid() and status = 'available' and kind = p_kind and (p_days is null or days = p_days)
+     order by id limit 1 for update skip locked;
+    exit when k.id is null;
+    update license_keys set status = 'assigned', customer_id = p_customer, assigned_at = now() where id = k.id;
+    insert into key_events(key_id, action, from_id, to_id, by_id) values (k.id, 'assigned', auth.uid(), p_customer, auth.uid());
+    n := n + 1; return next k.code;
+  end loop;
+  insert into key_sales(by_id, to_id, kind, days, qty, amount, note)
+    values (auth.uid(), p_customer, p_kind, p_days, n, p_amount, nullif(trim(p_note), ''));
+end $$;
+
+-- ---------- Super Admin: make new keys straight for someone (with amount) ----------
+drop function if exists homeo.generate_keys_for(uuid, text, int, int);
+create or replace function homeo.generate_keys_for(p_for uuid, p_kind text, p_qty int, p_days int default null,
+                                                   p_amount numeric default null, p_note text default null)
+returns setof text language plpgsql security definer set search_path = homeo as $$
+declare d int := homeo._kind_days(p_kind, p_days); t profiles; n int := 0; c text; kid bigint;
+begin
+  if homeo.my_role() is distinct from 'super_admin' then raise exception 'NOT_ALLOWED'; end if;
+  if p_qty not between 1 and 500 then raise exception 'QTY_1_TO_500'; end if;
+  select * into t from profiles where id = p_for;
+  if t.id is null or t.role = 'super_admin' then raise exception 'NOT_ALLOWED'; end if;
+  while n < p_qty loop
+    c := homeo._new_code();
+    if t.role = 'customer' then
+      insert into license_keys(code, kind, days, holder_id, customer_id, status, assigned_at)
+        values (c, p_kind, d, auth.uid(), p_for, 'assigned', now())
+        on conflict (code) do nothing returning id into kid;
+    else
+      insert into license_keys(code, kind, days, holder_id) values (c, p_kind, d, p_for)
+        on conflict (code) do nothing returning id into kid;
+    end if;
+    if kid is not null then
+      insert into key_events(key_id, action, to_id, by_id)
+        values (kid, case when t.role = 'customer' then 'assigned' else 'created' end, p_for, auth.uid());
+      n := n + 1; return next c; kid := null;
+    end if;
+  end loop;
+  insert into key_sales(by_id, to_id, kind, days, qty, amount, note)
+    values (auth.uid(), p_for, p_kind, case when p_kind = 'demo' then d end, n, p_amount, nullif(trim(p_note), ''));
+end $$;
+
+revoke execute on function homeo.transfer_keys(uuid,text,int,int,numeric,text),
+  homeo.assign_key(uuid,text,int,int,numeric,text),
+  homeo.generate_keys_for(uuid,text,int,int,numeric,text) from public, anon;
+grant execute on function homeo.transfer_keys(uuid,text,int,int,numeric,text),
+  homeo.assign_key(uuid,text,int,int,numeric,text),
+  homeo.generate_keys_for(uuid,text,int,int,numeric,text) to authenticated, service_role;
+
+-- =====================================================================
+-- Homeo Guru — upgrade 5: Reseller can also have Customers (doctors)
+-- Run once in Supabase: SQL Editor → New query → paste all → Run. Safe to run again.
+-- Rights after this upgrade:
+--   Super Admin : everything — create Reseller / Admin / Customer, make keys, send keys to anyone, monitor
+--   Reseller    : create Admins and Customers; push own keys to own Admins and to Customers under them
+--   Admin       : create Customers; push own keys to own Customers
+-- =====================================================================
+create or replace function homeo.assign_key(p_customer uuid, p_kind text, p_days int default null,
+                                            p_qty int default 1, p_amount numeric default null, p_note text default null)
+returns setof text language plpgsql security definer set search_path = homeo as $$
+declare r text := homeo.my_role(); c profiles; k license_keys; n int := 0;
+begin
+  select * into c from profiles where id = p_customer;
+  if c.id is null or c.role <> 'customer'
+     or not (r = 'super_admin' or (r in ('reseller','admin') and homeo.is_ancestor(auth.uid(), p_customer))) then
+    raise exception 'NOT_ALLOWED';
+  end if;
+  if p_qty < 1 or p_qty > 50 then raise exception 'QTY'; end if;
+  if (select count(*) from license_keys where holder_id = auth.uid() and status = 'available'
+        and kind = p_kind and (p_days is null or days = p_days)) < p_qty then
+    raise exception 'NOT_ENOUGH_KEYS:%', (select count(*) from license_keys where holder_id = auth.uid()
+        and status = 'available' and kind = p_kind and (p_days is null or days = p_days));
+  end if;
+  while n < p_qty loop
+    select * into k from license_keys
+     where holder_id = auth.uid() and status = 'available' and kind = p_kind and (p_days is null or days = p_days)
+     order by id limit 1 for update skip locked;
+    exit when k.id is null;
+    update license_keys set status = 'assigned', customer_id = p_customer, assigned_at = now() where id = k.id;
+    insert into key_events(key_id, action, from_id, to_id, by_id) values (k.id, 'assigned', auth.uid(), p_customer, auth.uid());
+    n := n + 1; return next k.code;
+  end loop;
+  insert into key_sales(by_id, to_id, kind, days, qty, amount, note)
+    values (auth.uid(), p_customer, p_kind, p_days, n, p_amount, nullif(trim(p_note), ''));
+end $$;
+revoke execute on function homeo.assign_key(uuid,text,int,int,numeric,text) from public, anon;
+grant execute on function homeo.assign_key(uuid,text,int,int,numeric,text) to authenticated, service_role;
+
+-- =====================================================================
+-- Homeo Guru — upgrade 6: coupon codes (demo 1–7 days, or discount % / ₹)
+-- Run once in Supabase: SQL Editor → New query → paste all → Run. Safe to run again.
+--  • Super Admin, Reseller and Admin can make coupons with a from-date and to-date
+--  • Demo coupon: a doctor enters the code or scans the QR and gets a demo account at once
+--      - Reseller / Admin coupons use their own demo key stock; Super Admin coupons make a new key
+--  • Discount coupon: % or ₹ off, applied by the seller when sending keys
+-- =====================================================================
+create table if not exists homeo.coupons (
+  id          bigserial primary key,
+  code        text not null unique,
+  owner_id    uuid not null references homeo.profiles(id) on delete cascade,
+  kind        text not null check (kind in ('demo','discount')),
+  days        int check (days between 1 and 7),
+  disc_type   text check (disc_type in ('pct','amt')),
+  disc_value  numeric(12,2),
+  valid_from  date not null default current_date,
+  valid_to    date,
+  max_uses    int,
+  used        int not null default 0,
+  title       text,
+  active      boolean not null default true,
+  created_at  timestamptz not null default now(),
+  constraint coupons_dates_ok check (valid_to is null or valid_to >= valid_from),
+  check ((kind = 'demo' and days is not null) or (kind = 'discount' and disc_type is not null and disc_value > 0))
+);
+create table if not exists homeo.coupon_uses (
+  id          bigserial primary key,
+  coupon_id   bigint not null references homeo.coupons(id) on delete cascade,
+  customer_id uuid,
+  mobile      text,
+  at          timestamptz not null default now()
+);
+create index if not exists cu_coupon on homeo.coupon_uses(coupon_id);
+alter table homeo.coupons enable row level security;
+alter table homeo.coupon_uses enable row level security;
+drop policy if exists coupons_read on homeo.coupons;
+create policy coupons_read on homeo.coupons for select
+  using (homeo.my_role() = 'super_admin' or owner_id = auth.uid());
+drop policy if exists coupon_uses_read on homeo.coupon_uses;
+create policy coupon_uses_read on homeo.coupon_uses for select
+  using (homeo.my_role() = 'super_admin' or exists (select 1 from homeo.coupons c where c.id = coupon_id and c.owner_id = auth.uid()));
+grant select on homeo.coupons, homeo.coupon_uses to authenticated;
+grant all on homeo.coupons, homeo.coupon_uses to service_role;
+grant usage, select on all sequences in schema homeo to service_role;
+
+-- ---------- make a coupon ----------
+drop function if exists homeo.create_coupon(text,date,int,text,numeric,date,int,text,text);
+create or replace function homeo.create_coupon(p_kind text, p_valid_to date default null, p_days int default null,
+  p_disc_type text default null, p_disc_value numeric default null, p_valid_from date default null,
+  p_max_uses int default null, p_title text default null, p_code text default null)
+returns text language plpgsql security definer set search_path = homeo as $$
+declare c text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
+begin
+  if homeo.my_role() not in ('super_admin','reseller','admin') then raise exception 'NOT_ALLOWED'; end if;
+  if p_kind = 'demo' and coalesce(p_days, 0) not between 1 and 7 then raise exception 'DEMO_DAYS_1_TO_7'; end if;
+  if p_kind = 'discount' and (p_disc_type not in ('pct','amt') or coalesce(p_disc_value, 0) <= 0
+                              or (p_disc_type = 'pct' and p_disc_value > 100)) then raise exception 'BAD_DISCOUNT'; end if;
+  if p_valid_to is not null and p_valid_to < coalesce(p_valid_from, current_date) then raise exception 'BAD_DATES'; end if;
+  if c = '' then c := 'HG' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6)); end if;
+  if length(c) not between 4 and 20 then raise exception 'BAD_CODE'; end if;
+  if exists (select 1 from coupons where code = c) then raise exception 'CODE_TAKEN'; end if;
+  insert into coupons(code, owner_id, kind, days, disc_type, disc_value, valid_from, valid_to, max_uses, title)
+  values (c, auth.uid(), p_kind, case when p_kind = 'demo' then p_days end,
+          case when p_kind = 'discount' then p_disc_type end, case when p_kind = 'discount' then p_disc_value end,
+          coalesce(p_valid_from, current_date), p_valid_to, nullif(p_max_uses, 0), nullif(trim(p_title), ''));
+  return c;
+end $$;
+
+-- ---------- switch a coupon on/off, or delete it (owner or super admin) ----------
+create or replace function homeo.set_coupon(p_code text, p_active boolean default null, p_delete boolean default false)
+returns void language plpgsql security definer set search_path = homeo as $$
+declare k coupons;
+begin
+  select * into k from coupons where code = upper(trim(p_code));
+  if k.id is null then raise exception 'INVALID_COUPON'; end if;
+  if not (homeo.my_role() = 'super_admin' or k.owner_id = auth.uid()) then raise exception 'NOT_ALLOWED'; end if;
+  if p_delete then delete from coupons where id = k.id; else update coupons set active = p_active where id = k.id; end if;
+end $$;
+
+-- ---------- public: what does this code give? (used by the coupon page, no login) ----------
+create or replace function homeo.coupon_info(p_code text)
+returns json language plpgsql stable security definer set search_path = homeo as $$
+declare k coupons; o profiles; st text;
+begin
+  select * into k from coupons where code = upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
+  if k.id is null then raise exception 'INVALID_COUPON'; end if;
+  select * into o from profiles where id = k.owner_id;
+  st := case when not k.active or not o.active then 'off'
+             when current_date < k.valid_from then 'not_started'
+             when current_date > k.valid_to then 'expired'
+             when k.max_uses is not null and k.used >= k.max_uses then 'used_up'
+             else 'ok' end;
+  return json_build_object('code', k.code, 'kind', k.kind, 'days', k.days, 'disc_type', k.disc_type,
+    'disc_value', k.disc_value, 'valid_from', k.valid_from, 'valid_to', k.valid_to, 'title', k.title, 'status', st,
+    'seller', coalesce(nullif(o.brand_name, ''), o.full_name, o.username), 'seller_phone', o.phone);
+end $$;
+
+-- ---------- server only: give the demo key for a new doctor (called by the edge function) ----------
+create or replace function homeo.coupon_redeem(p_code text, p_customer uuid, p_mobile text)
+returns text language plpgsql security definer set search_path = homeo as $$
+declare k coupons; o profiles; key license_keys; c text; kid bigint;
+begin
+  select * into k from coupons where code = upper(trim(p_code)) for update;
+  if k.id is null or k.kind <> 'demo' then raise exception 'INVALID_COUPON'; end if;
+  select * into o from profiles where id = k.owner_id;
+  if not k.active or not o.active then raise exception 'COUPON_OFF'; end if;
+  if current_date < k.valid_from or current_date > k.valid_to then raise exception 'COUPON_EXPIRED'; end if;
+  if k.max_uses is not null and k.used >= k.max_uses then raise exception 'COUPON_USED_UP'; end if;
+  if exists (select 1 from coupon_uses where coupon_id = k.id and mobile = p_mobile) then raise exception 'COUPON_ALREADY_USED'; end if;
+  if o.role = 'super_admin' then
+    loop
+      c := homeo._new_code();
+      insert into license_keys(code, kind, days, holder_id, customer_id, status, assigned_at)
+        values (c, 'demo', k.days, o.id, p_customer, 'assigned', now()) on conflict (code) do nothing returning id into kid;
+      exit when kid is not null;
+    end loop;
+  else
+    select * into key from license_keys where holder_id = o.id and status = 'available' and kind = 'demo'
+      order by (days = k.days) desc, id limit 1 for update skip locked;
+    if key.id is null then raise exception 'NO_DEMO_STOCK'; end if;
+    update license_keys set status = 'assigned', customer_id = p_customer, assigned_at = now(), days = k.days
+     where id = key.id returning id, code into kid, c;
+  end if;
+  insert into key_events(key_id, action, from_id, to_id, by_id) values (kid, 'assigned', o.id, p_customer, o.id);
+  insert into key_sales(by_id, to_id, kind, days, qty, amount, note) values (o.id, p_customer, 'demo', k.days, 1, 0, 'Coupon ' || k.code);
+  insert into coupon_uses(coupon_id, customer_id, mobile) values (k.id, p_customer, p_mobile);
+  update coupons set used = used + 1 where id = k.id;
+  return c;
+end $$;
+
+-- ---------- seller applies a discount coupon while sending keys ----------
+create or replace function homeo.coupon_apply(p_code text, p_customer uuid)
+returns json language plpgsql security definer set search_path = homeo as $$
+declare k coupons; info json;
+begin
+  if homeo.my_role() not in ('super_admin','reseller','admin') then raise exception 'NOT_ALLOWED'; end if;
+  info := homeo.coupon_info(p_code);
+  select * into k from coupons where code = info->>'code' for update;
+  if k.kind <> 'discount' then raise exception 'NOT_DISCOUNT'; end if;
+  if info->>'status' <> 'ok' then raise exception 'COUPON_%', upper(info->>'status'); end if;
+  insert into coupon_uses(coupon_id, customer_id) values (k.id, p_customer);
+  update coupons set used = used + 1 where id = k.id;
+  return info;
+end $$;
+
+revoke execute on function homeo.create_coupon(text,date,int,text,numeric,date,int,text,text),
+  homeo.set_coupon(text,boolean,boolean), homeo.coupon_info(text), homeo.coupon_redeem(text,uuid,text), homeo.coupon_apply(text,uuid) from public, anon;
+grant execute on function homeo.create_coupon(text,date,int,text,numeric,date,int,text,text),
+  homeo.set_coupon(text,boolean,boolean), homeo.coupon_apply(text,uuid) to authenticated, service_role;
+grant execute on function homeo.coupon_info(text) to anon, authenticated, service_role;
+grant execute on function homeo.coupon_redeem(text,uuid,text) to service_role;
+
+-- =====================================================================
+-- Homeo Guru — upgrade 7: coupons without dates + plans / Buy now after the demo
+-- Run once in Supabase: SQL Editor → New query → paste all → Run. Safe to run again.
+--  • A coupon can have no end date (works any time; each mobile still only once)
+--  • Super Admin sets plan prices (default: 1 month ₹999, 1 year ₹9,999)
+--  • Each seller (Super Admin / Reseller / Admin) can save a UPI ID; a doctor's "Buy now" pays their own seller
+-- =====================================================================
+
+-- ---------- coupons: end date optional ----------
+alter table homeo.coupons alter column valid_to drop not null;
+do $$ declare c text; begin
+  for c in select conname from pg_constraint
+            where conrelid = 'homeo.coupons'::regclass and contype = 'c'
+              and pg_get_constraintdef(oid) ilike '%valid_to >= valid_from%' loop
+    execute format('alter table homeo.coupons drop constraint %I', c);
+  end loop;
+end $$;
+alter table homeo.coupons drop constraint if exists coupons_dates_ok;
+alter table homeo.coupons add constraint coupons_dates_ok check (valid_to is null or valid_to >= valid_from);
+
+drop function if exists homeo.create_coupon(text,date,int,text,numeric,date,int,text,text);
+create or replace function homeo.create_coupon(p_kind text, p_valid_to date default null, p_days int default null,
+  p_disc_type text default null, p_disc_value numeric default null, p_valid_from date default null,
+  p_max_uses int default null, p_title text default null, p_code text default null)
+returns text language plpgsql security definer set search_path = homeo as $$
+declare c text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
+begin
+  if homeo.my_role() not in ('super_admin','reseller','admin') then raise exception 'NOT_ALLOWED'; end if;
+  if p_kind = 'demo' and coalesce(p_days, 0) not between 1 and 7 then raise exception 'DEMO_DAYS_1_TO_7'; end if;
+  if p_kind = 'discount' and (p_disc_type not in ('pct','amt') or coalesce(p_disc_value, 0) <= 0
+                              or (p_disc_type = 'pct' and p_disc_value > 100)) then raise exception 'BAD_DISCOUNT'; end if;
+  if p_valid_to is not null and p_valid_to < coalesce(p_valid_from, current_date) then raise exception 'BAD_DATES'; end if;
+  if c = '' then c := 'HG' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6)); end if;
+  if length(c) not between 4 and 20 then raise exception 'BAD_CODE'; end if;
+  if exists (select 1 from coupons where code = c) then raise exception 'CODE_TAKEN'; end if;
+  insert into coupons(code, owner_id, kind, days, disc_type, disc_value, valid_from, valid_to, max_uses, title)
+  values (c, auth.uid(), p_kind, case when p_kind = 'demo' then p_days end,
+          case when p_kind = 'discount' then p_disc_type end, case when p_kind = 'discount' then p_disc_value end,
+          coalesce(p_valid_from, current_date), p_valid_to, nullif(p_max_uses, 0), nullif(trim(p_title), ''));
+  return c;
+end $$;
+
+-- ---------- plan prices (Super Admin) ----------
+create table if not exists homeo.settings (key text primary key, value text);
+alter table homeo.settings enable row level security;
+grant all on homeo.settings to service_role;
+insert into homeo.settings(key, value) values ('price_month', '999'), ('price_year', '9999') on conflict (key) do nothing;
+
+create or replace function homeo.set_prices(p_month numeric, p_year numeric)
+returns void language plpgsql security definer set search_path = homeo as $$
+begin
+  if homeo.my_role() is distinct from 'super_admin' then raise exception 'NOT_ALLOWED'; end if;
+  if coalesce(p_month, 0) <= 0 or coalesce(p_year, 0) <= 0 then raise exception 'BAD_PRICE'; end if;
+  insert into settings(key, value) values ('price_month', p_month::text), ('price_year', p_year::text)
+    on conflict (key) do update set value = excluded.value;
+end $$;
+
+create or replace function homeo.get_prices()
+returns json language sql stable security definer set search_path = homeo as $$
+  select json_build_object('month', coalesce((select value from settings where key = 'price_month'), '999')::numeric,
+                           'year',  coalesce((select value from settings where key = 'price_year'),  '9999')::numeric)
+$$;
+
+-- ---------- each seller's payment details ----------
+alter table homeo.profiles add column if not exists upi_id text;
+create or replace function homeo.set_my_payment(p_upi text, p_phone text default null)
+returns void language plpgsql security definer set search_path = homeo as $$
+begin
+  if homeo.my_role() not in ('super_admin','reseller','admin') then raise exception 'NOT_ALLOWED'; end if;
+  if nullif(trim(p_upi), '') is not null and trim(p_upi) !~ '^[A-Za-z0-9.\-_]{2,}@[A-Za-z0-9.\-]{2,}$' then raise exception 'BAD_UPI'; end if;
+  update profiles set upi_id = nullif(trim(p_upi), ''), phone = coalesce(nullif(trim(p_phone), ''), phone) where id = auth.uid();
+end $$;
+
+-- ---------- doctor: who to pay and how much (works even after the licence ends) ----------
+create or replace function homeo.buy_info()
+returns json language plpgsql stable security definer set search_path = homeo as $$
+declare me profiles; s profiles; sa profiles;
+begin
+  select * into me from profiles where id = auth.uid();
+  if me.id is null or me.role <> 'customer' then raise exception 'NOT_CUSTOMER'; end if;
+  select * into s  from profiles where id = me.parent_id;
+  select * into sa from profiles where role = 'super_admin' order by created_at limit 1;
+  return json_build_object('username', me.username, 'brand', me.brand_name, 'prices', homeo.get_prices(),
+    'seller', coalesce(nullif(s.brand_name, ''), s.full_name, s.username, sa.full_name),
+    'seller_phone', coalesce(nullif(s.phone, ''), sa.phone),
+    'upi', coalesce(s.upi_id, sa.upi_id),
+    'upi_name', case when s.upi_id is not null then coalesce(s.full_name, s.username) else coalesce(sa.full_name, 'Homeo Guru') end);
+end $$;
+
+revoke execute on function homeo.set_prices(numeric,numeric), homeo.get_prices(), homeo.set_my_payment(text,text), homeo.buy_info(),
+  homeo.create_coupon(text,date,int,text,numeric,date,int,text,text) from public, anon;
+grant execute on function homeo.set_prices(numeric,numeric), homeo.set_my_payment(text,text), homeo.buy_info(),
+  homeo.create_coupon(text,date,int,text,numeric,date,int,text,text) to authenticated, service_role;
+grant execute on function homeo.get_prices() to anon, authenticated, service_role;

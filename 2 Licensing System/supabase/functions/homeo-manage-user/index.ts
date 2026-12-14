@@ -1,10 +1,11 @@
 // Supabase Edge Function: homeo-manage-user (Homeo Guru, schema "homeo")
-// Creates logins one level down (super_admin → reseller → admin → customer)
-// and resets passwords for anyone below the caller.
+// Creates logins (super_admin → reseller / admin / customer, reseller → admin, admin → customer),
+// resets passwords and deletes logins for anyone below the caller,
+// and (public) lets a doctor start a demo with a coupon code.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const DOMAIN = "users.homoeo.app"; // must match config.js
-const CHILD: Record<string, string> = { super_admin: "reseller", reseller: "admin", admin: "customer" };
+const CAN_CREATE: Record<string, string[]> = { super_admin: ["reseller", "admin", "customer"], reseller: ["admin", "customer"], admin: ["customer"] };
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -17,8 +18,39 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     const url = Deno.env.get("SUPABASE_URL")!;
+    const body = await req.json();
+
+    // ---------- Public: a doctor starts a demo with a coupon code (no login needed) ----------
+    if (body.action === "redeem_coupon") {
+      const svc = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { db: { schema: "homeo" } });
+      const code = String(body.code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const mobile = String(body.mobile ?? "").replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+      const password = String(body.password ?? "");
+      const name = String(body.doctor_name ?? "").trim().slice(0, 80);
+      const clinic = String(body.brand_name ?? "").trim().slice(0, 80);
+      if (!/^\d{10}$/.test(mobile)) return reply(400, { error: "BAD_MOBILE" });
+      if (password.length < 6) return reply(400, { error: "SHORT_PASSWORD" });
+      if (!name || !clinic) return reply(400, { error: "MISSING_NAME" });
+      const { data: cp } = await svc.from("coupons").select("owner_id, kind").eq("code", code).maybeSingle();
+      if (!cp || cp.kind !== "demo") return reply(400, { error: "INVALID_COUPON" });
+      const { data: info, error: iErr } = await svc.rpc("coupon_info", { p_code: code });
+      if (iErr) return reply(400, { error: iErr.message });
+      if (info.status !== "ok") return reply(400, { error: "COUPON_" + String(info.status).toUpperCase() });
+      const { data: exists } = await svc.from("profiles").select("id").eq("username", mobile).maybeSingle();
+      if (exists) return reply(409, { error: "MOBILE_EXISTS" });
+      const { data: created, error: cErr } = await svc.auth.admin.createUser({ email: `${mobile}@${DOMAIN}`, password, email_confirm: true });
+      if (cErr || !created.user) return reply(400, { error: cErr?.message ?? "CREATE_FAILED" });
+      const uid = created.user.id;
+      const { error: pErr } = await svc.from("profiles").insert({ id: uid, role: "customer", username: mobile, parent_id: cp.owner_id,
+        brand_name: clinic, doctor_name: name, phone: mobile, place: String(body.place ?? "").slice(0, 60) || null });
+      if (pErr) { await svc.auth.admin.deleteUser(uid); return reply(400, { error: pErr.message }); }
+      const { data: key, error: rErr } = await svc.rpc("coupon_redeem", { p_code: code, p_customer: uid, p_mobile: mobile });
+      if (rErr) { await svc.from("profiles").delete().eq("id", uid); await svc.auth.admin.deleteUser(uid); return reply(400, { error: rErr.message }); }
+      return reply(200, { ok: true, username: mobile, key });
+    }
+
     const auth = req.headers.get("Authorization") ?? "";
-    const userClient = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
+    const userClient = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } }, db: { schema: "homeo" } });
     const { data: { user } } = await userClient.auth.getUser();
     if (!user) return reply(401, { error: "NOT_SIGNED_IN" });
 
@@ -26,11 +58,10 @@ Deno.serve(async (req) => {
     const { data: me } = await admin.from("profiles").select("*").eq("id", user.id).single();
     if (!me || !me.active) return reply(403, { error: "NOT_ALLOWED" });
 
-    const body = await req.json();
-
     if (body.action === "create") {
-      const role = CHILD[me.role];
-      if (!role) return reply(403, { error: "NOT_ALLOWED" });
+      const allowed = CAN_CREATE[me.role] ?? [];
+      const role = String(body.role ?? allowed[0] ?? "");
+      if (!allowed.includes(role)) return reply(403, { error: "NOT_ALLOWED" });
       const username = String(body.username ?? "").trim().toLowerCase();
       const password = String(body.password ?? "");
       if (!/^[a-z0-9._-]{3,30}$/.test(username)) return reply(400, { error: "BAD_USERNAME" });
@@ -62,6 +93,16 @@ Deno.serve(async (req) => {
       const { data: below } = await admin.rpc("is_ancestor", { a: me.id, b: target });
       if (!(me.role === "super_admin" || below === true)) return reply(403, { error: "NOT_ALLOWED" });
       const { error } = await admin.auth.admin.updateUserById(target, { password });
+      if (error) return reply(400, { error: error.message });
+      return reply(200, { ok: true });
+    }
+
+    if (body.action === "delete") {
+      const target = String(body.user_id ?? "");
+      // Permission checks, key moves and the profile row are handled in SQL as the caller.
+      const { error: dErr } = await userClient.rpc("delete_user", { p_user: target });
+      if (dErr) return reply(403, { error: dErr.message });
+      const { error } = await admin.auth.admin.deleteUser(target);
       if (error) return reply(400, { error: error.message });
       return reply(200, { ok: true });
     }
