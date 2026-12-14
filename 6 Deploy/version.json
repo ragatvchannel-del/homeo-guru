@@ -1,7 +1,7 @@
 {
-  "version": 5,
+  "version": 7,
   "notes": {
-    "ta": "புதியது: பிளான் திரையில் கூப்பன் / ரெஃபரல் கோடு — தள்ளுபடி கழிக்கப்பட்டு காட்டப்படும்.",
-    "en": "New: coupon / referral code on the plans screen — the discount is taken off and shown."
+    "ta": "மருந்துச் சீட்டில் கிளினிக் ஊர் (எ.கா. VIGNESH HOSPITAL, SALEM).",
+    "en": "Clinic town on the prescription (e.g. VIGNESH HOSPITAL, SALEM)."
   }
 }
