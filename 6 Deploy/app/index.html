@@ -54,7 +54,7 @@ body.locked #gate{display:grid}
 #gate details{font-size:14px;color:#5a6b61}#gate summary{cursor:pointer;padding:4px 0}
 @media(max-width:360px){#plCards{grid-template-columns:1fr}}
 #gErr{color:#b3261e;font-size:14px;min-height:20px}
-.lic{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#d9d0b8;margin-top:6px}
+.lic{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#d9d0b8;margin-top:6px;margin-bottom:14px}
 .lic b{color:#fff}.lic .warn{color:#ffd27a;font-weight:700}
 .lic .refB{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700}
 .lic button{border:1px solid #ffffff55;background:transparent;color:#f5efdf;border-radius:8px;padding:2px 10px;min-height:32px}
@@ -1732,7 +1732,7 @@ function refHtml(r){const pct=+r.pct,done=r.joined%r.need,w=Math.round(done/r.ne
  <p style="font-size:13px;color:var(--mute)">${t(`உங்கள் ரெஃபரல் கோடு: <b>${hEsc(r.code)}</b> • புதிய மருத்துவர் தன் மொபைல் எண்ணுடன் டெமோவில் சேர்ந்தால் மட்டுமே கணக்கில் வரும்.`,`Your referral code: <b>${hEsc(r.code)}</b> • It counts only when a new doctor starts a demo with their own mobile number.`,`आपका रेफ़रल कोड: <b>${hEsc(r.code)}</b> • यह तभी गिना जाएगा जब नया डॉक्टर अपने मोबाइल नंबर से डेमो शुरू करेगा।`,`നിങ്ങളുടെ റഫറൽ കോഡ്: <b>${hEsc(r.code)}</b> • പുതിയ ഡോക്ടർ സ്വന്തം മൊബൈൽ നമ്പറിൽ ഡെമോ തുടങ്ങിയാൽ മാത്രമേ കണക്കാക്കൂ.`)}</p></div>`}
 let refDays=7;const refInfoDays=()=>refDays;
 async function refOpen(){$("#rfT").textContent=t("🎁 பரிந்துரைத்து தள்ளுபடி பெறுங்கள்","🎁 Refer doctors, get a discount");$("#rfBody").innerHTML="<p>...</p>";$("#refDlg").hidden=false;
- try{const r=await refLoad();try{const {data:i}=await sb.rpc("referral_info",{p_code:r.code});if(i&&i.days)refDays=i.days}catch(e){}$("#rfBody").innerHTML=refHtml(r)}catch(e){$("#rfBody").innerHTML=`<p style="color:var(--red)">${hEsc(errMsg(e))}</p>`}}
+ try{const r=await refLoad();try{const {data:i}=await sb.rpc("referral_info",{p_code:r.code});if(i&&i.days)refDays=i.days}catch(e){}$("#rfBody").innerHTML=refHtml(r)}catch(e){console.warn("referral",e);const m=String(e?.message||e?.code||e);const notSet=/PGRST202|Could not find the function|my_referral|does not exist/i.test(m)||e?.code==="PGRST202"||e?.code==="42883";$("#rfBody").innerHTML=`<p style="color:var(--red)">${notSet?t("ரெஃபரல் வசதி இன்னும் தொடங்கப்படவில்லை. சிறிது நேரம் கழித்து முயலுங்கள்.","Referral is not switched on yet. Please try again later.","रेफ़रल सुविधा अभी शुरू नहीं हुई है। कुछ देर बाद कोशिश करें।","റഫറൽ സൗകര്യം ഇതുവരെ ആരംഭിച്ചിട്ടില്ല. കുറച്ചു കഴിഞ്ഞ് ശ്രമിക്കുക."):hEsc(errMsg(e))}</p><p style="font-size:12px;color:var(--mute)">${hEsc(e?.code?e.code+": ":"")}${hEsc(m.slice(0,160))}</p>`}}
 $("#rfX").addEventListener("click",()=>{$("#refDlg").hidden=true});
 $("#refDlg").addEventListener("click",async e=>{if(e.target.id==="refDlg")return $("#refDlg").hidden=true;const b=e.target.closest("[data-rf]");if(!b||!refData)return;const link=refLink(refData.code);
  if(b.dataset.rf==="copy"){try{await navigator.clipboard.writeText(link);b.textContent="✓"}catch(err){$("#rfBody input").select()}}
