@@ -22,11 +22,11 @@ button{cursor:pointer}
 </style>
 <style>
 body.locked>*:not(#gate):not(#hgUpd):not(script){display:none!important}
-#gate{display:none;min-height:100vh;background:var(--green);color:#f5efdf;place-items:center;padding:20px}
+#gate{display:none;min-height:100vh;background:var(--green);color:#f5efdf;place-items:center;align-content:center;gap:10px;padding:20px}
 body.locked #gate{display:grid}
 #gate form{background:#fff;color:#16261e;border-radius:16px;padding:24px;width:min(400px,100%);display:grid;gap:12px;box-shadow:0 10px 40px #0005}
 #gate h2{margin:0;color:var(--green);font-size:22px}
-#gate .glg{display:flex;justify-content:flex-end;gap:2px}
+#gate .glg{display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap;width:min(400px,100%)}
 #gate .glg button{min-height:34px;padding:0 12px;border-radius:99px;background:#eee6cf;color:#16261e;font-weight:600;font-size:14px}
 #gate .glg button[aria-pressed=true]{background:#b8892f;color:#fff}
 #gate p{margin:0;color:#5a6b61;font-size:14px}
@@ -60,8 +60,9 @@ body.locked #gate{display:grid}
 </style>
 </head>
 <body class="locked">
-<section id="gate"><form id="gf">
- <div class="glg" role="group" aria-label="Language"><button type="button" data-gl="ta">தமிழ்</button><button type="button" data-gl="en">English</button></div>
+<section id="gate">
+<div class="glg" role="group" aria-label="Language"><button type="button" data-gl="ta">தமிழ்</button><button type="button" data-gl="en">English</button><button type="button" data-gl="hi">हिन्दी</button><button type="button" data-gl="ml">മലയാളം</button></div>
+<form id="gf">
  <h2>Homeo Guru</h2><p style="margin-top:-6px;font-weight:600;color:#b8892f">Prescription Software <span data-hg-vtext style="font-weight:400;color:#8a9a90;font-size:12px"></span></p><p data-gt="உள்நுழைய username, password, serial key போடுங்கள்.|Enter your username, password and serial key."></p>
  <p style="font-size:13px" data-gt="இந்த மூன்றையும் உங்கள் விற்பனையாளர் (Admin) கொடுப்பார். Super Admin / Reseller / Admin — உங்கள் கட்டுப்பாட்டுப் பலகை login போதும், serial key தேவையில்லை.|Your seller (Admin) gives you all three. Super Admin / Reseller / Admin: use your control panel login, no serial key needed."></p>
  <label><span>Username / Email</span><input id="gU" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
@@ -211,7 +212,7 @@ header p{margin:6px 0 16px;color:#d9d0b8;font-size:15px}
 <header>
  <div class="wrap">
   <div class="hbar"><span style="font-size:13px;color:#d9d0b8">Prescription Software</span><button type="button" class="hgver" data-hg-ver></button>
-   <div class="lang" id="lang" role="group" aria-label="Language"><button data-l="ta">தமிழ்</button><button data-l="en">English</button><button data-l="hi">हिन्दी</button></div></div>
+   <div class="lang" id="lang" role="group" aria-label="Language"><button data-l="ta">தமிழ்</button><button data-l="en">English</button><button data-l="hi">हिन्दी</button><button data-l="ml">മലയാളം</button></div></div>
   <h1 data-k="title">ஹோமியோ குரு</h1>
   <p data-k="sub"></p><div class="lic" id="lic"></div>
   <form class="sbox" id="f">
@@ -403,8 +404,13 @@ hi:{cpPl:"कैंप का स्थान / पता",cpPlP:"उदा. स
  nT:(n,l)=>`दिन में ${n} बार (${l})`,times:["सुबह","दोपहर","शाम","रात"],
  forms:{oint:"मरहम (Ointment)",pills:"गोलियाँ",tab:"टैबलेट (बायोकेमिक)",drops:"बूँदें जीभ पर",water:"बूँदें पानी में",ext:"बाहरी"},
  unit:{oint:"मरहम — प्रभावित जगह पर पतली परत लगाएँ",pills:"गोलियाँ",tab:"टैबलेट",drops:"बूँदें जीभ पर",water:"बूँदें आधा कप पानी में",ext:"बूँदें चौथाई कप पानी में, बाहर लगाएँ"},
- food:["खाने से 30 मिनट पहले","खाने के 30 मिनट बाद","खाली पेट","सोने से पहले","—"]}};
-const RX={ta:{r:"டாக்டர்",d:"தேதி",n:"பெயர்",a:"வயது",m:"மொபைல்",p:"ஊர்"},en:{r:"Doctor",d:"Date",n:"Name",a:"Age",m:"Mobile",p:"Place"},hi:{r:"डॉक्टर",d:"तारीख",n:"नाम",a:"उम्र",m:"मोबाइल",p:"स्थान"}};
+ food:["खाने से 30 मिनट पहले","खाने के 30 मिनट बाद","खाली पेट","सोने से पहले","—"]},
+ ml:{cpPl:"ക്യാമ്പ് സ്ഥലം / വിലാസം",cpPlP:"ഉദാ. ഗവ. സ്കൂൾ, അമ്മപേട്ട, സേലം",mCamp:"⛺ ക്യാമ്പ്",cpT:"ക്യാമ്പ് സജ്ജീകരണം",cpNm:"ക്യാമ്പിന്റെ പേര്",cpNmP:"ഉദാ. സേലം സൗജന്യ മെഡിക്കൽ ക്യാമ്പ്",cpHelp:"ക്യാമ്പിൽ കാണുന്ന രോഗങ്ങൾ ടിക്ക് ചെയ്യുക. ഓരോ രോഗത്തിലും ആവശ്യമില്ലാത്ത മരുന്നുകൾ ഒഴിവാക്കാം, അല്ലെങ്കിൽ സ്വന്തം മരുന്ന് ചേർക്കാം.",cpQ:"രോഗങ്ങൾ തിരയുക…",cpAddP:"പുതിയ മരുന്നിന്റെ പേര് (ഉദാ. Bryonia)",cpAdd:"+ ചേർക്കുക",cpAll:"എല്ലാം ടിക്ക്",cpNone:"എല്ലാം മാറ്റുക",cpCnt:(d,m)=>`${d} രോഗങ്ങൾ • ${m} മരുന്നുകൾ`,cpSave:"സേവ് ചെയ്ത് ക്യാമ്പ് തുടങ്ങുക",cpReset:"ക്യാമ്പ് മായ്ക്കുക",cpEdit:"✎ മാറ്റുക",cpExit:"ക്യാമ്പിൽ നിന്ന് പുറത്തുപോകുക",cpEmpty:"കുറഞ്ഞത് ഒരു രോഗമെങ്കിലും തിരഞ്ഞെടുക്കുക.",cpTap:"രോഗത്തിൽ തൊടുക — അതിനുള്ള ക്യാമ്പ് മരുന്നുകൾ മാത്രം വരും.",cpMed:"ക്യാമ്പ് മരുന്ന്",cpDef:"സൗജന്യ മെഡിക്കൽ ക്യാമ്പ്",cpDel:"ഈ ക്യാമ്പ് മായ്ക്കണോ?",cpMeds:"മരുന്നുകൾ",cityL:"ക്ലിനിക്ക് നഗരം",cityP:"ഉദാ. സേലം",addrL:"ക്ലിനിക്ക് വിലാസം (ഐച്ഛികം)",addrP:"ഉദാ. മെയിൻ റോഡ്, സേലം • 98xxxxxxxx",tagL:"ടാഗ്‌ലൈൻ (ഐച്ഛികം)",tagP:"ഉദാ. സുരക്ഷിതവും സ്വാഭാവികവുമായ ചികിത്സ",smsH1:"SMS കുറിപ്പടി കോപ്പി ചെയ്തു ✓",smsH0:"താഴെയുള്ള ബട്ടൺ വഴി കുറിപ്പടി കോപ്പി ചെയ്യുക",smsS1:"ഫോണിലെ Messages / SMS ആപ്പ് തുറക്കുക.",smsS2:"പുതിയ സന്ദേശം ഈ നമ്പറിലേക്ക്:",smsS3:"മെസ്സേജ് ബോക്സിൽ അമർത്തിപ്പിടിച്ച് Paste ചെയ്ത് Send അമർത്തുക.",smsCpT:"കുറിപ്പടി കോപ്പി",smsCpN:"നമ്പർ കോപ്പി",advS:"നിർദ്ദേശം: ഗുളികകൾ അടപ്പിൽ എടുത്ത് കൈ തൊടാതെ നാക്കിൽ വെക്കുക. കാപ്പി, പുതിന, കർപ്പൂരം എന്നിവ ഒഴിവാക്കുക.",smsBtn:"SMS വഴി അയക്കുക",mSms:"SMS തുറക്കുന്നു — അവിടെ Send അമർത്തുക. തുറന്നില്ലെങ്കിൽ കുറിപ്പടി കോപ്പി ചെയ്തിട്ടുണ്ട്; SMS-ൽ പേസ്റ്റ് ചെയ്യുക.",forD:"രോഗം",other:"മറ്റ് മരുന്നുകൾ",keyQ:"★ പ്രധാന മദർ ടിഞ്ചർ",sumFirst:"ആദ്യ തിരഞ്ഞെടുപ്പ്",sumQ:"മദർ ടിഞ്ചർ",fu:"ഫോളോ-അപ്പ് രോഗി",fuS:"പേര് / മൊബൈൽ തിരയുക",fuNone:"സേവ് ചെയ്ത രോഗികൾ ഇല്ല. WhatsApp-ൽ അയക്കുമ്പോഴോ കോപ്പി ചെയ്യുമ്പോഴോ രോഗി തനിയെ സേവ് ആകും.",fuLoaded:"പഴയ വിവരങ്ങൾ ലോഡ് ചെയ്തു — മരുന്നുകൾ മാറ്റി അയക്കാം.",fuLine:"ഫോളോ-അപ്പ് സന്ദർശനം — മുൻ സന്ദർശനം",visits:"സന്ദർശനങ്ങൾ",last:"അവസാനം",mBody:"ശരീരഭാഗം അനുസരിച്ച്",mCat:"വിഭാഗം അനുസരിച്ച്",formL:"രൂപം",qtyL:"അളവ് / നേരം",dayL:"ദിവസം",timeL:"സമയം",foodL:"ഭക്ഷണം",all:"എല്ലാ രോഗങ്ങളും (തൊടുക)",title:"ഹോമിയോ ഗുരു",sub:"ലക്ഷണങ്ങൾ ടൈപ്പ് ചെയ്യുക അല്ലെങ്കിൽ താഴെ തൊടുക — മരുന്നും potency-യും ഉടൻ വരും.",ph:"ഉദാ. പനി ചുവന്ന മുഖം ദാഹമില്ല / സന്ധി വേദന",search:"തിരയുക",gA:"തീവ്ര രോഗങ്ങൾ",gC:"ദീർഘകാല രോഗങ്ങൾ",gQ:"മദർ ടിഞ്ചറുകൾ",gS:"ചർമ്മ രോഗങ്ങൾ",gHd:"തലവേദനയുടെ തരങ്ങൾ",gB:"എല്ല്, നട്ടെല്ല് & സന്ധികൾ",gR:"ആസ്ത്മ & ശ്വാസകോശ അലർജി",gK:"കല്ലുകൾ (Calculus)",gW:"സ്ത്രീകളുടെ ആരോഗ്യം",gH:"മുടി പ്രശ്നങ്ങൾ",disc:"യോഗ്യതയുള്ള ഹോമിയോപ്പതി ഡോക്ടർമാർക്ക് മാത്രം. അന്തിമ മരുന്ന്, potency, ഡോസ് എന്നിവ ഡോക്ടറുടെ തീരുമാനമാണ്.",alertH:"അടിയന്തരം: ഉടൻ ആശുപത്രിയിൽ പോകുക / 108 വിളിക്കുക",alertS:"ആശുപത്രിയിലേക്കുള്ള യാത്രയിൽ സഹായമായി മാത്രം.",best:"★ മികച്ച യോജിപ്പ്",first:"★ ആദ്യ തിരഞ്ഞെടുപ്പ്",bestH:"ഈ ലക്ഷണങ്ങൾക്ക് മികച്ച മരുന്നുകൾ",bestHint:"കൂടുതൽ ലക്ഷണങ്ങൾ (ദാഹം, രാത്രി, ചലനം, തണുപ്പ്…) ചേർത്താൽ കൃത്യത കൂടും.",add:"ചേർക്കുക",usual:"സാധാരണ",extOnly:"പുറമെ പുരട്ടാൻ മാത്രം",slipH:"മരുന്ന് കുറിപ്പടി",clinic:"ക്ലിനിക്ക് പേര്",doctor:"ഡോക്ടറുടെ പേര്",pname:"രോഗിയുടെ പേര്",age:"വയസ്സ്",date:"തീയതി",mobile:"മൊബൈൽ (WhatsApp)",place:"സ്ഥലം",note:"കുറിപ്പ്",tapAdd:"മരുന്നിനടുത്ത് “ചേർക്കുക” തൊടുക.",send:"WhatsApp-ൽ അയക്കുക",copy:"കോപ്പി",clear:"പുതിയ രോഗി",clearMed:"മരുന്നുകൾ മാത്രം മായ്ക്കുക",mCleared:"മരുന്നുകൾ മാറ്റി; രോഗിയുടെ വിവരങ്ങൾ നിലനിർത്തി.",mAdd:"ആദ്യം ഒരു മരുന്ന് ചേർക്കുക.",mNum:"ശരിയായ മൊബൈൽ നമ്പർ നൽകുക.",mOpen:"WhatsApp തുറക്കുന്നു — അവിടെ Send അമർത്തുക.",mCopied:"കോപ്പി ചെയ്തു.",mNoCopy:"ഇവിടെ കോപ്പി അനുവദനീയമല്ല.",emptyQ:"പൊരുത്തമില്ല. മറ്റൊരു വാക്ക് (പനി, സന്ധി, Arnica) ശ്രമിക്കുക.",emptyN:"മുകളിൽ ലക്ഷണമോ മരുന്നിന്റെ പേരോ ടൈപ്പ് ചെയ്യുക, അല്ലെങ്കിൽ താഴെ തൊടുക.",rx:"മരുന്ന് കുറിപ്പടി",advT:"നിർദ്ദേശങ്ങൾ",advice:"• ഗുളികകൾ കുപ്പിയുടെ അടപ്പിൽ എടുത്ത് കൈ തൊടാതെ നേരിട്ട് നാക്കിൽ വെച്ച് അലിയാൻ വിടുക.\n• തുള്ളി മരുന്ന് വൃത്തിയുള്ള സ്പൂണിലോ ഗ്ലാസിലോ വെള്ളത്തിൽ കലക്കി കുടിക്കുക.\n• ചികിത്സാ സമയത്ത് കാപ്പി, പുതിന, കർപ്പൂരം, കടുത്ത മണം എന്നിവ ഒഴിവാക്കുക.\n• കുപ്പികൾ വെയിലിൽ നിന്നും കടുത്ത മണങ്ങളിൽ നിന്നും അകറ്റി മുറുക്കി അടച്ച് സൂക്ഷിക്കുക.",days:"ദിവസം",often:"ഇടയ്ക്കിടെ",acute:"തീവ്രം: ഓരോ 15–30 മിനിറ്റിലും, കുറയുമ്പോൾ ഇടവേള കൂട്ടുക",pickT:"സമയം തിരഞ്ഞെടുക്കുക",noFood:"ഭക്ഷണ നിർദ്ദേശമില്ല",
+ nT:(n,l)=>`ദിവസം ${n} നേരം (${l})`,times:["രാവിലെ","ഉച്ചയ്ക്ക്","വൈകിട്ട്","രാത്രി"],
+ forms:{oint:"ലേപനം (Ointment)",pills:"ഗുളിക (Pills)",tab:"ടാബ്‌ലെറ്റ് (Biochemic)",drops:"തുള്ളികൾ നാക്കിൽ",water:"തുള്ളികൾ വെള്ളത്തിൽ",ext:"പുറമെ പുരട്ടാൻ"},
+ unit:{oint:"ലേപനം — ബാധിച്ച ഭാഗത്ത് നേർത്തതായി പുരട്ടുക",pills:"ഗുളികകൾ",tab:"ടാബ്‌ലെറ്റ്",drops:"തുള്ളി നാക്കിൽ",water:"തുള്ളി അര ഗ്ലാസ് വെള്ളത്തിൽ",ext:"തുള്ളി കാൽ ഗ്ലാസ് വെള്ളത്തിൽ, പുറമെ പുരട്ടുക"},
+ food:["ഭക്ഷണത്തിന് 30 മിനിറ്റ് മുമ്പ്","ഭക്ഷണത്തിന് 30 മിനിറ്റ് ശേഷം","വെറും വയറ്റിൽ","ഉറങ്ങുന്നതിന് മുമ്പ്","—"]}};
+const RX={ta:{r:"டாக்டர்",d:"தேதி",n:"பெயர்",a:"வயது",m:"மொபைல்",p:"ஊர்"},en:{r:"Doctor",d:"Date",n:"Name",a:"Age",m:"Mobile",p:"Place"},hi:{r:"डॉक्टर",d:"तारीख",n:"नाम",a:"उम्र",m:"मोबाइल",p:"स्थान"},ml:{r:"ഡോക്ടർ",d:"തീയതി",n:"പേര്",a:"വയസ്സ്",m:"മൊബൈൽ",p:"സ്ഥലം"}};
 
 // ---------- Danger signs ----------
 const FLAGS=[
@@ -1231,9 +1237,11 @@ const POTS=["Q","1X","3X","6X","12X","30C","200C","1M","10M","CM","Ointment"];
 const QTY=[1,2,3,4,5,6,8,10,15,20];
 let lang="ta";try{lang=localStorage.getItem("hlang")||"ta"}catch(e){}
 const T=k=>L[lang][k];
-const cname=c=>lang==="ta"?c.ta:lang==="hi"?HI[c.id]:c.en;
+const ML={fever:"പനി",pain:"വേദന നിയന്ത്രണം (Pain)",dysentery:"വയറുകടി (Dysentery)",bp:"രക്തസമ്മർദ്ദം (BP)",piles:"മൂലക്കുരു (Piles)",fissure:"ഫിഷർ (Fissure)",fistula:"ഫിസ്റ്റുല (Fistula)",cold:"ജലദോഷം",cough:"ചുമ",throat:"തൊണ്ടവേദന",injury:"പരിക്ക് / ചതവ്",cut:"മുറിവ്",sprain:"ഉളുക്ക്",burn:"പൊള്ളൽ",bite:"പ്രാണി കടി",vomit:"ഛർദ്ദി / ഭക്ഷ്യവിഷബാധ",diarr:"വയറിളക്കം",colic:"വയറുവേദന",head:"തലവേദന",sun:"സൂര്യാഘാതം / ചൂട്",tooth:"പല്ലുവേദന",teeth:"പല്ല് മുളയ്ക്കൽ",ear:"ചെവിവേദന",eye:"കണ്ണുരോഗം / ചെങ്കണ്ണ്",travel:"യാത്രാ ഛർദ്ദി (Motion sickness)",shock:"ഞെട്ടൽ / ഭയം / ദുഃഖം",sleep:"ഉറക്കമില്ലായ്മ",cramp:"പേശിവലിവ്",asthma:"ആസ്ത്മ",joint:"സന്ധിവേദനയും വാതവും",stone:"വൃക്കയിലെ കല്ല്",ed:"ലൈംഗിക ബലഹീനത (പുരുഷൻ)",infF:"വന്ധ്യത (സ്ത്രീ)",infM:"വന്ധ്യത (പുരുഷൻ)",nerve:"നാഡീബലഹീനത",ulcer:"അൾസർ / അസിഡിറ്റി",hair:"മുടികൊഴിച്ചിൽ",hypo:"ഹൈപ്പോതൈറോയിഡ്",hyper:"ഹൈപ്പർതൈറോയിഡ്",goitre:"ഗോയിറ്റർ",dysmen:"ആർത്തവ വേദന",menorr:"അമിത ആർത്തവ രക്തസ്രാവം",metror:"ഇടവിട്ടുള്ള രക്തസ്രാവം",irreg:"ക്രമരഹിത ആർത്തവം",hairAA:"വട്ടത്തിൽ മുടികൊഴിച്ചിൽ",hairMP:"പുരുഷ കഷണ്ടി",hairTE:"രോഗം / പ്രസവത്തിന് ശേഷം മുടികൊഴിച്ചിൽ",hairDan:"താരൻ",hairGrey:"അകാല നര",lice:"പേൻ",acne:"മുഖക്കുരു",boil:"കുരു / പരു",mouth:"വായ്പ്പുണ്ണ്",pigm:"കരിമംഗല്യം / കറുത്ത പാടുകൾ",tan:"സൺ ടാൻ",vitil:"വെള്ളപ്പാണ്ട് (Vitiligo)",tinea:"വട്ടച്ചൊറി / ഫംഗസ്",dm:"പ്രമേഹം (Diabetes)",wt:"അമിതവണ്ണം / ഭാരം കുറയ്ക്കൽ",fibroid:"ഗർഭാശയ മുഴ (Fibroid)",cancer:"കാൻസർ — സഹായ പരിചരണം",hiv:"എച്ച്.ഐ.വി — സഹായ പരിചരണം",hFront:"നെറ്റിയിലെ തലവേദന",hSide:"വശങ്ങളിലെ തലവേദന",migr:"മൈഗ്രെയ്ൻ",hOcc:"തലയുടെ പിൻഭാഗത്തെ വേദന",hVert:"തലയുടെ മുകളിലെ വേദന",hTens:"സമ്മർദ്ദ തലവേദന",ra:"റുമാറ്റോയ്ഡ് ആർത്രൈറ്റിസ്",oa:"ഓസ്റ്റിയോ ആർത്രൈറ്റിസ്",lumbar:"ലംബാർ സ്പോണ്ടിലോസിസ്",disc:"L4-L5 ഡിസ്ക് ബൾജ് / സയാറ്റിക്ക",ankyl:"ആങ്കിലോസിംഗ് സ്പോണ്ടിലൈറ്റിസ്",cervical:"സെർവിക്കൽ സ്പോണ്ടിലോസിസ്",tennis:"ടെന്നീസ് എൽബോ / കൈമുട്ട് വേദന",rhin:"അലർജിക് റൈനൈറ്റിസ്",sinus:"അലർജിക് സൈനസൈറ്റിസ്",laryn:"തൊണ്ടയടപ്പ് (Laryngitis)",bronch:"ബ്രോങ്കൈറ്റിസ്",uret:"മൂത്രനാളി / മൂത്രാശയ കല്ല്",gall:"പിത്താശയ കല്ല്",eczema:"എക്സിമ (കരപ്പൻ)",dryecz:"വരണ്ട എക്സിമ",wetecz:"നനഞ്ഞ എക്സിമ",lichen:"ലൈക്കൺ പ്ലാനസ്",psor:"സോറിയാസിസ്",urti:"തേനീച്ചക്കടി പോലുള്ള ചൊറിച്ചിൽ (Urticaria)",q:"മദർ ടിഞ്ചറുകൾ"};
+const MK={fever:"pani പനി",pain:"vedana വേദന",dysentery:"vayarukadi വയറുകടി",bp:"rakthasammardam രക്തസമ്മർദ്ദം",piles:"moolakkuru മൂലക്കുരു",cold:"jaladosham ജലദോഷം",cough:"chuma ചുമ",throat:"thonda തൊണ്ട",vomit:"chardi ഛർദ്ദി",diarr:"vayarilakkam വയറിളക്കം",colic:"vayar vedana വയറുവേദന",head:"thalavedana തലവേദന",tooth:"pallu പല്ല്",ear:"chevi ചെവി",eye:"kannu കണ്ണ്",sleep:"urakkam ഉറക്കം",asthma:"asthma ശ്വാസം",joint:"sandhi സന്ധി",stone:"kallu കല്ല്",dm:"prameham പ്രമേഹം",wt:"bharam വണ്ണം",hair:"mudi മുടി"};
+const cname=c=>lang==="ta"?c.ta:lang==="hi"?HI[c.id]:lang==="ml"?(ML[c.id]||c.en):c.en;
 const csub=c=>lang==="en"?c.ta:c.en;
-const cnote=c=>!c.note?"":lang==="ta"?c.note:NE[c.id]?NE[c.id][lang==="en"?0:1]:"";
+const cnote=c=>!c.note?"":lang==="ta"?c.note:NE[c.id]?NE[c.id][lang==="hi"?1:0]:"";
 function def(p,ext){
  if(p==="Ointment")return{fm:"oint",q:1,t:[1,0,0,1],ac:0,days:7,food:4};
  if(ext)return{fm:"ext",q:10,t:[1,0,0,1],ac:0,days:5,food:4};
@@ -1264,14 +1272,14 @@ function applyLang(){
 const STOP=new Set(["in","of","on","at","to","the","for","and","or","with","from","is","are","was","my","me"]);
 function words(q){return q.toLowerCase().split(/[\s,./+]+/).filter(w=>w.length>1&&!STOP.has(w))}
 function phrases(q){return q.toLowerCase().split(/[\/,+]+/).map(s=>s.trim().replace(/\s+/g," ")).filter(s=>s.length>1)}
-function keys(c){return c.k.concat([c.en.toLowerCase(),HI[c.id]||""],(HK[c.id]||"").split(" ")).filter(Boolean)}
+function keys(c){return c.k.concat([c.en.toLowerCase(),HI[c.id]||"",ML[c.id]||""],(HK[c.id]||"").split(" "),(MK[c.id]||"").split(" ")).filter(Boolean)}
 const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 const hasW=(txt,w)=>{if(/^[a-z0-9 ]+$/.test(w))return new RegExp(`(?:^|[^a-z0-9])${escRe(w)}(?:$|[^a-z0-9])`).test(txt);return txt.includes(w)};
 const hi=(txt,ps)=>{let out=esc(txt);if(!ps||!ps.length)return out;const pat=ps.slice().sort((a,b)=>b.length-a.length).map(p=>/^[a-z0-9 ]+$/.test(p)?`\\b${escRe(p)}\\b`:escRe(p)).join("|");if(!pat)return out;return out.replace(new RegExp(`(${pat})`,"gi"),`<mark class="hl">$1</mark>`)};
 function render(){
  const q=$("#q").value.trim().toLowerCase(), ws=words(q), ps=phrases(q);
  const hits=q?FLAGS.filter(f=>f.k.some(k=>q.includes(k))):[];
- const li=lang==="ta"?0:lang==="en"?1:2;
+ const li=lang==="ta"?0:lang==="hi"?2:1;
  $("#alert").classList.toggle("on",hits.length>0);
  $("#alertIn").innerHTML=hits.length?`<b>${T("alertH")}</b>${T("alertS")}<ul>${hits.map(h=>`<li>${h.t[li]}</li>`).join('')}</ul>`:"";
  const cScore=c=>{
@@ -1322,7 +1330,7 @@ function render(){
   const pick=c.id==="q"?"":`<div class="pick"><span>${T("sumFirst")}: <b>${rs[0].r[0]} ${rs[0].r[1]}</b></span>${qr&&qr!==rs[0].r?`<span class="pq">${T("sumQ")}: <b>${qr[0]} Q</b>${qr[4]?` (${T("extOnly")})`:""}</span>`:""}</div>`;
   return `<section class="cond"><h2>${cname(c)}<small>${csub(c)}</small></h2>${cnote(c)?`<p class="cnote">${cnote(c)}</p>`:""}${pick}${rs.map(({r,s},n)=>card(r,n===0&&c.id!=="q"?(s?T("best"):T("first")):"",s>0&&n===0,r===qr,c.id==="q"?"":c.id,ps)).join('')}</section>`}).join('');
  const tops=[...agg.values()].sort((a,b)=>b.ms-a.ms||b.conds.length-a.conds.length||b.score-a.score);
- const bestRec=lang==="ta"?"சிறந்த பரிந்துரை":lang==="hi"?"सर्वोत्तम सुझाव":"Best recommended";
+ const bestRec=lang==="ta"?"சிறந்த பரிந்துரை":lang==="hi"?"सर्वोत्तम सुझाव":lang==="ml"?"മികച്ച നിർദ്ദേശം":"Best recommended";
  const best=q&&tops.length?`<section class="best"><h2>${T("bestH")}</h2><p class="h">${T("bestHint")}</p>${tops.slice(0,6).map(({c,r,s,ms,conds},idx)=>{const p0=r[1].split(/[ /]/)[0],inS=has(r[0],!!r[4],c.id);return `<div class="bi"><div><b>${s||ms||conds.length>1?"★ ":""}${hi(r[0],ps)}</b> <span class="pot${p0==="Q"?" q":p0==="Ointment"?" oi":""}">${r[1]}</span>${idx===0?`<span class="brec">★ ${bestRec}</span>`:""}<small>${conds.map(x=>hi(x,ps)).join(" • ")} — ${hi(lang==="ta"?r[2]:r[3],ps)}</small></div><button class="add${inS?" in":""}" data-n="${esc(r[0])}" data-p="${esc(p0)}" data-e="${r[4]?1:""}" data-c="${c.id}">${inS?"✓":T("add")}</button></div>`}).join('')}</section>`:"";
  $("#res").innerHTML=best+html;
 }
@@ -1388,23 +1396,23 @@ $("#lang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 $("#f").addEventListener("submit",e=>{e.preventDefault();render()});
 $("#q").addEventListener("input",render);
 const PARTS=[
- {id:"hair",s:"l",d:[197,32],n:["முடி","Hair & scalp","बाल / सिर की त्वचा"],ids:["hair","lice","hairAA","hairMP","hairTE","hairDan","hairGrey"]},
- {id:"eye",s:"l",d:[181,59],n:["கண் / காது","Eyes & ears","आँख / कान"],ids:["eye","ear"]},
- {id:"throat",s:"l",d:[200,90],n:["தொண்டை / தைராய்டு","Throat, neck & thyroid","गला / गर्दन / थायरॉइड"],ids:["throat","laryn","goitre","hypo","hyper","cervical"]},
- {id:"chest",s:"l",d:[183,131],n:["நெஞ்சு / சுவாசம்","Chest & breathing","छाती / साँस"],ids:["cough","bronch","asthma","rhin","sinus"]},
- {id:"arm",s:"l",d:[140,202],n:["கை / முழங்கை","Arm & elbow","हाथ / कोहनी"],ids:["tennis","ra","joint","sprain","injury"]},
- {id:"skin",s:"l",d:[131,281],n:["தோல்","Skin","त्वचा"],ids:["acne","boil","tan","pigm","vitil","tinea","eczema","dryecz","wetecz","lichen","psor","urti","burn","cut","bite"]},
- {id:"leg",s:"l",d:[169,371],n:["கால் / மூட்டு","Legs & joints","पैर / जोड़"],ids:["oa","ra","joint","disc","sprain","cramp","injury"]},
- {id:"head",s:"r",d:[209,43],n:["தலை / மனம்","Head, mind & sleep","सिर / मन / नींद"],ids:["head","hFront","hSide","migr","hOcc","hVert","hTens","sun","shock","sleep","nerve","travel"]},
- {id:"nose",s:"r",d:[203,67],n:["மூக்கு / பல்","Nose, mouth & teeth","नाक / मुँह / दाँत"],ids:["cold","rhin","sinus","mouth","tooth","teeth"]},
- {id:"whole",s:"r",d:[219,120],n:["முழு உடல் / காய்ச்சல்","Whole body & fever","पूरा शरीर / बुखार"],ids:["fever","dm","bp","wt","pain","cancer","hiv","hypo","hyper","nerve","cramp"]},
- {id:"back",s:"r",d:[200,164],n:["முதுகெலும்பு","Back & spine","पीठ / रीढ़"],ids:["lumbar","disc","ankyl","cervical","sprain"]},
- {id:"stomach",s:"r",d:[203,199],n:["வயிறு / செரிமானம்","Stomach & digestion","पेट / पाचन"],ids:["vomit","diarr","dysentery","colic","ulcer","gall","piles","fissure","fistula"]},
- {id:"kidney",s:"r",d:[222,216],n:["சிறுநீரகம்","Kidney & urine","गुर्दा / पेशाब"],ids:["stone","uret"]},
- {id:"women",s:"r",d:[197,255],n:["பெண்கள் நலம்","Women's health","महिला स्वास्थ्य"],ids:["dysmen","menorr","metror","irreg","fibroid","infF"]},
- {id:"men",s:"r",d:[205,266],n:["ஆண்கள் நலம்","Men's health","पुरुष स्वास्थ्य"],ids:["ed","nerve","infM"]}];
+ {id:"hair",s:"l",d:[197,32],n:["முடி","Hair & scalp","बाल / सिर की त्वचा","മുടിയും തലയോട്ടിയും"],ids:["hair","lice","hairAA","hairMP","hairTE","hairDan","hairGrey"]},
+ {id:"eye",s:"l",d:[181,59],n:["கண் / காது","Eyes & ears","आँख / कान","കണ്ണും ചെവിയും"],ids:["eye","ear"]},
+ {id:"throat",s:"l",d:[200,90],n:["தொண்டை / தைராய்டு","Throat, neck & thyroid","गला / गर्दन / थायरॉइड","തൊണ്ട, കഴുത്ത് & തൈറോയ്ഡ്"],ids:["throat","laryn","goitre","hypo","hyper","cervical"]},
+ {id:"chest",s:"l",d:[183,131],n:["நெஞ்சு / சுவாசம்","Chest & breathing","छाती / साँस","നെഞ്ചും ശ്വാസവും"],ids:["cough","bronch","asthma","rhin","sinus"]},
+ {id:"arm",s:"l",d:[140,202],n:["கை / முழங்கை","Arm & elbow","हाथ / कोहनी","കൈയും കൈമുട്ടും"],ids:["tennis","ra","joint","sprain","injury"]},
+ {id:"skin",s:"l",d:[131,281],n:["தோல்","Skin","त्वचा","ചർമ്മം"],ids:["acne","boil","tan","pigm","vitil","tinea","eczema","dryecz","wetecz","lichen","psor","urti","burn","cut","bite"]},
+ {id:"leg",s:"l",d:[169,371],n:["கால் / மூட்டு","Legs & joints","पैर / जोड़","കാലുകളും സന്ധികളും"],ids:["oa","ra","joint","disc","sprain","cramp","injury"]},
+ {id:"head",s:"r",d:[209,43],n:["தலை / மனம்","Head, mind & sleep","सिर / मन / नींद","തല, മനസ്സ് & ഉറക്കം"],ids:["head","hFront","hSide","migr","hOcc","hVert","hTens","sun","shock","sleep","nerve","travel"]},
+ {id:"nose",s:"r",d:[203,67],n:["மூக்கு / பல்","Nose, mouth & teeth","नाक / मुँह / दाँत","മൂക്ക്, വായ & പല്ല്"],ids:["cold","rhin","sinus","mouth","tooth","teeth"]},
+ {id:"whole",s:"r",d:[219,120],n:["முழு உடல் / காய்ச்சல்","Whole body & fever","पूरा शरीर / बुखार","മുഴുവൻ ശരീരവും പനിയും"],ids:["fever","dm","bp","wt","pain","cancer","hiv","hypo","hyper","nerve","cramp"]},
+ {id:"back",s:"r",d:[200,164],n:["முதுகெலும்பு","Back & spine","पीठ / रीढ़","നടുവും നട്ടെല്ലും"],ids:["lumbar","disc","ankyl","cervical","sprain"]},
+ {id:"stomach",s:"r",d:[203,199],n:["வயிறு / செரிமானம்","Stomach & digestion","पेट / पाचन","വയറും ദഹനവും"],ids:["vomit","diarr","dysentery","colic","ulcer","gall","piles","fissure","fistula"]},
+ {id:"kidney",s:"r",d:[222,216],n:["சிறுநீரகம்","Kidney & urine","गुर्दा / पेशाब","വൃക്കയും മൂത്രവും"],ids:["stone","uret"]},
+ {id:"women",s:"r",d:[197,255],n:["பெண்கள் நலம்","Women's health","महिला स्वास्थ्य","സ്ത്രീകളുടെ ആരോഗ്യം"],ids:["dysmen","menorr","metror","irreg","fibroid","infF"]},
+ {id:"men",s:"r",d:[205,266],n:["ஆண்கள் நலம்","Men's health","पुरुष स्वास्थ्य","പുരുഷന്മാരുടെ ആരോഗ്യം"],ids:["ed","nerve","infM"]}];
 let mode="body",openP="";
-const pn=p=>p.n[lang==="ta"?0:lang==="en"?1:2];
+const pn=p=>p.n[{ta:0,en:1,hi:2,ml:3}[lang]??1];
 const GR=[["a","gA"],["hd","gHd"],["c","gC"],["b","gB"],["r","gR"],["k","gK"],["w","gW"],["h","gH"],["s","gS"],["q","gQ"]];
 let openG="",shut=new Set();try{mode=localStorage.getItem("hmode")||"body"}catch(e){}
 function chips(){
@@ -1521,16 +1529,92 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 {
 const C=window.HOMOEO_CONFIG, sb=supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{db:{schema:"homeo"}});
 const $=s=>document.querySelector(s);
-const gl=()=>{try{return localStorage.getItem("hlang")==="ta"||!localStorage.getItem("hlang")?"ta":"en"}catch(e){return "ta"}};
-const t=(ta,en)=>gl()==="en"?en:ta;
+const GLANGS=["ta","en","hi","ml"];
+const gl=()=>{try{const l=localStorage.getItem("hlang");return GLANGS.includes(l)?l:"ta"}catch(e){return "ta"}};
+const t=(ta,en,hi,ml)=>{const l=gl();return l==="ta"?ta:l==="hi"?(hi||en):l==="ml"?(ml||en):en};
+const GATE_HI={
+ "Enter your username, password and serial key.":"लॉगिन करने के लिए username, password और serial key डालें।",
+ "Your seller (Admin) gives you all three. Super Admin / Reseller / Admin: use your control panel login, no serial key needed.":"ये तीनों आपका विक्रेता (Admin) देगा। Super Admin / Reseller / Admin: कंट्रोल पैनल लॉगिन ही काफी है, serial key की ज़रूरत नहीं।",
+ "Serial key / Coupon code":"Serial key / कूपन कोड",
+ "Sign in":"लॉगिन करें",
+ "or":"या",
+ "Free demo with a coupon code / QR":"कूपन कोड / QR से मुफ़्त डेमो",
+ "Create an account":"नया खाता बनाएँ",
+ "Sign up":"साइन अप",
+ "Name":"नाम",
+ "Mobile No.":"मोबाइल नंबर",
+ "Age":"उम्र",
+ "Place":"स्थान",
+ "Username (for login)":"Username (लॉगिन के लिए)",
+ "Password (at least 6)":"Password (कम से कम 6 अक्षर)",
+ "Generate 7-day free trial coupon code":"7-दिन का मुफ़्त ट्रायल कूपन कोड बनाएँ",
+ "Usable for 7 days only • One-time use for this account only":"केवल 7 दिनों के लिए • इस खाते पर एक बार ही उपयोग",
+ "Create account":"खाता बनाएँ",
+ "← Back to login":"← लॉगिन पर वापस जाएँ",
+ "Demo with a coupon":"कूपन से डेमो",
+ "Coupon code":"कूपन कोड",
+ "Check":"जाँचें",
+ "📷 Scan QR":"📷 QR स्कैन",
+ "Doctor name":"डॉक्टर का नाम",
+ "Clinic / hospital name":"क्लिनिक / अस्पताल का नाम",
+ "Mobile (this is your username)":"मोबाइल (यही आपका username होगा)",
+ "New password (at least 6)":"नया password (कम से कम 6)",
+ "Start the demo":"डेमो शुरू करें",
+ "Your demo / licence has ended":"आपका डेमो / लाइसेंस समाप्त हो गया है",
+ "Choose a plan to keep using Homeo Guru.":"Homeo Guru जारी रखने के लिए कोई प्लान चुनें।",
+ "Coupon / referral code (if you have one)":"कूपन / रेफ़रल कोड (यदि है तो)",
+ "Apply":"लागू करें",
+ "Paid and got your key? Open again":"भुगतान करके key मिल गई? फिर से खोलें",
+ "Have a serial key / coupon code? Enter it here":"Serial key / कूपन कोड है? यहाँ डालें",
+ "Open":"खोलें",
+ "Log out":"लॉग आउट"
+};
+const GATE_ML={
+ "Enter your username, password and serial key.":"ലോഗിൻ ചെയ്യാൻ username, password, serial key എന്നിവ നൽകുക.",
+ "Your seller (Admin) gives you all three. Super Admin / Reseller / Admin: use your control panel login, no serial key needed.":"ഈ മൂന്നും നിങ്ങളുടെ വിൽപ്പനക്കാരൻ (Admin) നൽകും. Super Admin / Reseller / Admin: കൺട്രോൾ പാനൽ ലോഗിൻ മതി, serial key ആവശ്യമില്ല.",
+ "Serial key / Coupon code":"Serial key / കൂപ്പൺ കോഡ്",
+ "Sign in":"ലോഗിൻ",
+ "or":"അല്ലെങ്കിൽ",
+ "Free demo with a coupon code / QR":"കൂപ്പൺ കോഡ് / QR വഴി സൗജന്യ ഡെമോ",
+ "Create an account":"പുതിയ അക്കൗണ്ട് തുടങ്ങുക",
+ "Sign up":"സൈൻ അപ്പ്",
+ "Name":"പേര്",
+ "Mobile No.":"മൊബൈൽ നമ്പർ",
+ "Age":"വയസ്സ്",
+ "Place":"സ്ഥലം",
+ "Username (for login)":"Username (ലോഗിൻ ചെയ്യാൻ)",
+ "Password (at least 6)":"Password (കുറഞ്ഞത് 6 അക്ഷരം)",
+ "Generate 7-day free trial coupon code":"7 ദിവസത്തെ സൗജന്യ ട്രയൽ കൂപ്പൺ കോഡ് നിർമ്മിക്കുക",
+ "Usable for 7 days only • One-time use for this account only":"7 ദിവസത്തേക്ക് മാത്രം • ഈ അക്കൗണ്ടിൽ ഒരിക്കൽ മാത്രം",
+ "Create account":"അക്കൗണ്ട് തുടങ്ങുക",
+ "← Back to login":"← ലോഗിനിലേക്ക് മടങ്ങുക",
+ "Demo with a coupon":"കൂപ്പൺ വഴി ഡെമോ",
+ "Coupon code":"കൂപ്പൺ കോഡ്",
+ "Check":"പരിശോധിക്കുക",
+ "📷 Scan QR":"📷 QR സ്കാൻ",
+ "Doctor name":"ഡോക്ടറുടെ പേര്",
+ "Clinic / hospital name":"ക്ലിനിക്ക് / ആശുപത്രിയുടെ പേര്",
+ "Mobile (this is your username)":"മൊബൈൽ (ഇതാണ് നിങ്ങളുടെ username)",
+ "New password (at least 6)":"പുതിയ password (കുറഞ്ഞത് 6)",
+ "Start the demo":"ഡെമോ തുടങ്ങുക",
+ "Your demo / licence has ended":"നിങ്ങളുടെ ഡെമോ / ലൈസൻസ് അവസാനിച്ചു",
+ "Choose a plan to keep using Homeo Guru.":"Homeo Guru തുടർന്ന് ഉപയോഗിക്കാൻ ഒരു പ്ലാൻ തിരഞ്ഞെടുക്കുക.",
+ "Coupon / referral code (if you have one)":"കൂപ്പൺ / റഫറൽ കോഡ് (ഉണ്ടെങ്കിൽ)",
+ "Apply":"ഉപയോഗിക്കുക",
+ "Paid and got your key? Open again":"പണമടച്ച് key ലഭിച്ചോ? വീണ്ടും തുറക്കുക",
+ "Have a serial key / coupon code? Enter it here":"Serial key / കൂപ്പൺ കോഡ് ഉണ്ടോ? ഇവിടെ നൽകുക",
+ "Open":"തുറക്കുക",
+ "Log out":"ലോഗ് ഔട്ട്"
+};
+const gateTxt=(ta,en)=>{const l=gl();return l==="ta"?ta:l==="hi"?(GATE_HI[en]||en):l==="ml"?(GATE_ML[en]||en):en};
 const MSG={INVALID_KEY:["இந்த serial key / coupon code தவறு அல்லது உங்கள் கணக்குக்கு ஒதுக்கப்படவில்லை","This serial key / coupon code is invalid or not assigned to your account"],EXPIRED:["லைசென்ஸ் முடிந்துவிட்டது — உங்கள் விற்பனையாளரிடம் புதிய கீ பெறுங்கள்","Licence expired — get a new key from your seller"],BLOCKED:["இந்தக் கணக்கு தடுக்கப்பட்டுள்ளது","This account is blocked"],REVOKED:["இந்த கீ ரத்து செய்யப்பட்டது","This key has been cancelled"],NOT_CUSTOMER:["இது மருத்துவர் கணக்கு அல்ல. Admin கொடுத்த மருத்துவர் username-ஐப் பயன்படுத்துங்கள்","This is not a doctor account. Use the doctor username given by your Admin"],COUPON_OFF:["இந்தக் கூப்பன் நிறுத்தப்பட்டுள்ளது","This coupon is switched off"],COUPON_EXPIRED:["இந்தக் கூப்பன் காலாவதியாகிவிட்டது","This coupon has expired"],COUPON_NOT_STARTED:["இந்தக் கூப்பன் இன்னும் தொடங்கவில்லை","This coupon has not started yet"],COUPON_USED_UP:["இந்தக் கூப்பன் முழுவதும் பயன்படுத்தப்பட்டுவிட்டது","This coupon has been used up"],COUPON_ALREADY_USED:["இந்தக் கூப்பன் ஏற்கனவே பயன்படுத்தப்பட்டுவிட்டது (ஒருமுறை மட்டுமே)","This coupon has already been used (one-time only)"],NO_DEMO_STOCK:["விற்பனையாளரிடம் டெமோ கீ தீர்ந்துவிட்டது — அவரைத் தொடர்புகொள்ளுங்கள்","The seller has no demo keys left — please contact them"]};
 const usedCp=c=>{try{const a=JSON.parse(localStorage.getItem("hg_used_cp")||"[]");return a.includes(String(c||"").trim().toUpperCase())}catch(e){return false}};
 const markCp=c=>{const k=String(c||"").trim().toUpperCase();if(!k||/^HGURU-/.test(k))return;try{const a=JSON.parse(localStorage.getItem("hg_used_cp")||"[]");if(!a.includes(k)){a.push(k);localStorage.setItem("hg_used_cp",JSON.stringify(a))}}catch(e){}};
 let lastErr=null,lastInfo=null;
 const errMsg=e=>{const m=String(e?.message||e);const k=Object.keys(MSG).find(k=>m.includes(k));return k?t(...MSG[k]):t("இணைப்பில் பிழை — மீண்டும் முயலுங்கள்","Connection error — please try again")};
 function gateLang(){
- const l=gl();for(const el of document.querySelectorAll("#gate [data-gt]")){const [ta,en]=el.dataset.gt.split("|");el.textContent=l==="en"?en:ta}
- for(const el of document.querySelectorAll("#gate [data-gp]")){const [ta,en]=el.dataset.gp.split("|");el.placeholder=l==="en"?en:ta}
+ const l=gl();for(const el of document.querySelectorAll("#gate [data-gt]")){const [ta,en]=el.dataset.gt.split("|");el.textContent=gateTxt(ta,en)}
+ for(const el of document.querySelectorAll("#gate [data-gp]")){const [ta,en]=el.dataset.gp.split("|");el.placeholder=gateTxt(ta,en)}
  for(const b of document.querySelectorAll("#gate [data-gl]"))b.setAttribute("aria-pressed",b.dataset.gl===l);
  if(lastErr)$("#gErr").textContent=lastErr();
  if(lastInfo&&!document.body.classList.contains("locked"))unlock(lastInfo);
@@ -1718,12 +1802,12 @@ const FB_DAY=864e5,FB_HR=36e5;
 function fbStop(){clearInterval(fbTimer);fbTimer=null;fbOpenShown=false;const d=document.getElementById("hgFbDlg");if(d)d.hidden=true}
 function fbLang(){
  const d=document.getElementById("hgFbDlg");if(!d)return;
- document.getElementById("hgFbT").textContent=t("உங்கள் கருத்து எங்களுக்கு முக்கியம்","We'd love your feedback!");
- document.getElementById("hgFbSub").textContent=t("உங்கள் மதிப்பீடு மற்றும் ஆலோசனைகள் சாஃப்ட்வேரை அடுத்தடுத்த அப்டேட்களில் மேம்படுத்த உதவும்.","Your rating & suggestions help us improve the software in upcoming updates.");
- document.getElementById("hgFbLbl").textContent=t("சாஃப்ட்வேரை மேம்படுத்த & புதிய அப்டேட்களுக்கு:","For improving the software & more updates:");
- document.getElementById("hgFbTxt").placeholder=t("புதிய வசதிகள், மாற்றங்கள் அல்லது உங்கள் ஆலோசனைகளை இங்கே எழுதுங்கள்...","Share features, improvements, or ideas for future updates...");
- document.getElementById("hgFbSend").textContent=t("சமர்ப்பி","Submit Feedback");
- document.getElementById("hgFbLater").textContent=t("பிறகு","Later");
+ document.getElementById("hgFbT").textContent=t("உங்கள் கருத்து எங்களுக்கு முக்கியம்","We'd love your feedback!","आपकी राय हमारे लिए महत्वपूर्ण है!","നിങ്ങളുടെ അഭിപ്രായം ഞങ്ങൾക്ക് പ്രധാനമാണ്!");
+ document.getElementById("hgFbSub").textContent=t("உங்கள் மதிப்பீடு மற்றும் ஆலோசனைகள் சாஃப்ட்வேரை அடுத்தடுத்த அப்டேட்களில் மேம்படுத்த உதவும்.","Your rating & suggestions help us improve the software in upcoming updates.","आपकी रेटिंग और सुझाव अगले अपडेट में सॉफ़्टवेयर को बेहतर बनाने में मदद करेंगे।","അടുത്ത അപ്ഡേറ്റുകളിൽ സോഫ്റ്റ്‌വെയർ മെച്ചപ്പെടുത്താൻ നിങ്ങളുടെ റേറ്റിംഗും നിർദ്ദേശങ്ങളും സഹായിക്കും.");
+ document.getElementById("hgFbLbl").textContent=t("சாஃப்ட்வேரை மேம்படுத்த & புதிய அப்டேட்களுக்கு:","For improving the software & more updates:","सॉफ़्टवेयर सुधारने और नए अपडेट के लिए:","സോഫ്റ്റ്‌വെയർ മെച്ചപ്പെടുത്താനും പുതിയ അപ്ഡേറ്റുകൾക്കും:");
+ document.getElementById("hgFbTxt").placeholder=t("புதிய வசதிகள், மாற்றங்கள் அல்லது உங்கள் ஆலோசனைகளை இங்கே எழுதுங்கள்...","Share features, improvements, or ideas for future updates...","भविष्य के अपडेट के लिए सुझाव या नए फीचर्स लिखें...","പുതിയ ഫീച്ചറുകളോ നിർദ്ദേശങ്ങളോ ഇവിടെ എഴുതുക...");
+ document.getElementById("hgFbSend").textContent=t("சமர்ப்பி","Submit Feedback","सबमिट करें","സമർപ്പിക്കുക");
+ document.getElementById("hgFbLater").textContent=t("பிறகு","Later","बाद में","പിന്നീട്");
  fbRenderStars(fbRate);
 }
 function fbRenderStars(n){
