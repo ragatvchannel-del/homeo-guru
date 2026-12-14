@@ -2,7 +2,7 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8">
-<meta name="hg-version" content="15">
+<meta name="hg-version" content="16">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Homeo Guru</title>
 <link rel="manifest" href="/app/manifest.webmanifest?v=2"><meta name="theme-color" content="#1f4d3a"><link rel="icon" type="image/png" sizes="32x32" href="/app/icons/favicon-32.png?v=2"><link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Homeo Guru">
@@ -27,6 +27,8 @@ body.locked>*:not(#gate):not(#hgUpd):not(script){display:none!important}
 body.locked #gate{display:grid}
 #gate form{background:#fff;color:#16261e;border-radius:16px;padding:24px;width:min(400px,100%);display:grid;gap:12px;box-shadow:0 10px 40px #0005}
 #gate h2{margin:0;color:var(--green);font-size:22px}
+#gate{position:relative}#gate .gLogo{position:absolute;top:14px;left:16px;width:60px;height:60px;filter:drop-shadow(0 2px 8px #0006)}
+@media(max-width:480px){#gate{padding-top:84px}}
 #gate .glg{display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap;width:min(400px,100%)}
 #gate .glg button{min-height:34px;padding:0 12px;border-radius:99px;background:#eee6cf;color:#16261e;font-weight:600;font-size:14px}
 #gate .glg button[aria-pressed=true]{background:#b8892f;color:#fff}
@@ -69,6 +71,7 @@ body.locked #gate{display:grid}
 </head>
 <body class="locked">
 <section id="gate">
+<img class="gLogo" src="/app/icons/icon-192.png?v=2" alt="Homeo Guru" width="60" height="60">
 <div class="glg" role="group" aria-label="Language"><button type="button" data-gl="ta">தமிழ்</button><button type="button" data-gl="en">English</button><button type="button" data-gl="hi">हिन्दी</button><button type="button" data-gl="ml">മലയാളം</button></div>
 <form id="gf">
  <h2>Homeo Guru</h2><p style="margin-top:-6px;font-weight:600;color:#b8892f">Prescription Software <span data-hg-vtext style="font-weight:400;color:#8a9a90;font-size:12px"></span></p><p data-gt="உள்நுழைய username, password, serial key போடுங்கள்.|Enter your username, password and serial key."></p>
@@ -136,6 +139,7 @@ body.locked #gate{display:grid}
 
 <style>
 header{background:var(--green);color:#f5efdf;padding:18px 0 24px}
+.brand{display:flex;align-items:center;gap:10px}.hgLogo{width:52px;height:52px;border-radius:12px;flex:none;filter:drop-shadow(0 2px 6px #0005)}
 .hbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
 .lang{display:flex;gap:4px;background:#ffffff14;border-radius:99px;padding:3px}
 .lang button{border:0;background:transparent;color:#f5efdf;border-radius:99px;padding:4px 12px;min-height:36px;font-size:14px}
@@ -233,7 +237,7 @@ header p{margin:6px 0 16px;color:#d9d0b8;font-size:15px}
 </style>
 <header>
  <div class="wrap">
-  <div class="hbar"><span style="font-size:13px;color:#d9d0b8">Prescription Software</span><button type="button" class="hgver" data-hg-ver></button><button type="button" id="hgInst" class="hgInst" hidden data-k="install"></button>
+  <div class="hbar"><span class="brand"><img class="hgLogo" src="/app/icons/icon-192.png?v=2" alt="Homeo Guru" width="52" height="52"><span style="font-size:13px;color:#d9d0b8">Prescription Software</span></span><button type="button" class="hgver" data-hg-ver></button><button type="button" id="hgInst" class="hgInst" hidden data-k="install"></button>
    <div class="lang" id="lang" role="group" aria-label="Language"><button data-l="ta">தமிழ்</button><button data-l="en">English</button><button data-l="hi">हिन्दी</button><button data-l="ml">മലയാളം</button></div></div>
   <h1 data-k="title">ஹோமியோ குரு</h1>
   <p data-k="sub"></p><div class="lic" id="lic"></div>

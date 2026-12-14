@@ -1,7 +1,7 @@
 {
-  "version": 15,
+  "version": 16,
   "notes": {
-    "ta": "பிளான் திரை சீரமைப்பு; QR-க்குக் கீழே \"இப்போது செலுத்து\" பட்டன்.",
-    "en": "Neater plans screen; \"Pay now\" button below the QR."
+    "ta": "Homeo Guru லோகோ இப்போது எல்லாத் திரைகளிலும் மேலே இடதுபுறம்.",
+    "en": "The Homeo Guru logo now shows at the top left of every screen."
   }
 }
