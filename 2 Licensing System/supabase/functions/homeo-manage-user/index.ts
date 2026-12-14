@@ -49,6 +49,50 @@ Deno.serve(async (req) => {
       return reply(200, { ok: true, username: mobile, key });
     }
 
+    // ---------- Public: new doctor self-signup with 7-day one-time trial coupon ----------
+    if (body.action === "signup") {
+      const svc = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { db: { schema: "homeo" } });
+      const name = String(body.name ?? "").trim().slice(0, 80);
+      const mobile = String(body.mobile ?? "").replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+      const age = Number(body.age);
+      const place = String(body.place ?? "").trim().slice(0, 60);
+      const username = String(body.username ?? "").trim().toLowerCase();
+      const password = String(body.password ?? "");
+      const couponReq = String(body.coupon_code ?? "").trim().toUpperCase().replace(/[^A-Z0-9\-]/g, "");
+
+      if (!name) return reply(400, { error: "MISSING_NAME" });
+      if (!/^\d{10}$/.test(mobile)) return reply(400, { error: "BAD_MOBILE" });
+      if (!Number.isInteger(age) || age < 10 || age > 120) return reply(400, { error: "BAD_AGE" });
+      if (!place) return reply(400, { error: "MISSING_PLACE" });
+      if (!/^[a-z0-9._-]{3,30}$/.test(username)) return reply(400, { error: "BAD_USERNAME" });
+      if (password.length < 6) return reply(400, { error: "SHORT_PASSWORD" });
+
+      const { data: uExists } = await svc.from("profiles").select("id").eq("username", username).maybeSingle();
+      if (uExists) return reply(409, { error: "USERNAME_TAKEN" });
+      const { data: mExists } = await svc.from("profiles").select("id").eq("phone", mobile).maybeSingle();
+      if (mExists) return reply(409, { error: "MOBILE_EXISTS" });
+
+      const { data: sa } = await svc.from("profiles").select("id").eq("role", "super_admin").order("created_at", { ascending: true }).limit(1).maybeSingle();
+      if (!sa) return reply(500, { error: "NO_SUPER_ADMIN" });
+
+      const { data: created, error: cErr } = await svc.auth.admin.createUser({ email: `${username}@${DOMAIN}`, password, email_confirm: true });
+      if (cErr || !created.user) return reply(400, { error: cErr?.message ?? "CREATE_FAILED" });
+      const uid = created.user.id;
+
+      const { error: pErr } = await svc.from("profiles").insert({
+        id: uid, role: "customer", username, parent_id: sa.id,
+        brand_name: name, doctor_name: name, phone: mobile, age, place,
+      });
+      if (pErr) { await svc.auth.admin.deleteUser(uid); return reply(400, { error: pErr.message }); }
+
+      const { data: key, error: kErr } = await svc.rpc("signup_issue_7day_coupon", {
+        p_customer: uid, p_mobile: mobile, p_coupon_code: couponReq || null,
+      });
+      if (kErr) { await svc.from("profiles").delete().eq("id", uid); await svc.auth.admin.deleteUser(uid); return reply(400, { error: kErr.message }); }
+
+      return reply(200, { ok: true, username, coupon_code: key });
+    }
+
     const auth = req.headers.get("Authorization") ?? "";
     const userClient = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } }, db: { schema: "homeo" } });
     const { data: { user } } = await userClient.auth.getUser();

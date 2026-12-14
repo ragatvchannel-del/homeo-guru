@@ -70,6 +70,28 @@ body.locked #gate{display:grid}
  <button id="gGo" data-gt="உள்ளே செல்|Sign in">Sign in</button><div id="gErr" role="alert"></div>
  <div class="or" data-gt="அல்லது|or">or</div>
  <button type="button" class="alt" id="gCp" data-gt="கூப்பன் கோடு / QR மூலம் இலவச டெமோ|Free demo with a coupon code / QR">Free demo with a coupon code / QR</button>
+ <div style="text-align:center;font-size:14px;margin-top:4px;color:#4a5850"><span data-gt="புதிய பயனரா? கணக்கு உருவாக்க|Create an account">Create an account</span> · <button type="button" class="lnk" id="gSu" style="display:inline;min-height:0;padding:0;font-weight:700" data-gt="Sign up|Sign up">Sign up</button></div>
+</form>
+<form id="suF" style="display:none" autocomplete="off">
+ <h2 data-gt="புதிய கணக்கு உருவாக்கு|Create an account">Create an account</h2>
+ <label><span data-gt="பெயர்|Name">Name</span><input id="suName" maxlength="80" required></label>
+ <label><span data-gt="மொபைல் எண்|Mobile No.">Mobile No.</span><input id="suMob" inputmode="tel" maxlength="14" required></label>
+ <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:10px">
+  <label><span data-gt="வயது|Age">Age</span><input id="suAge" type="number" min="10" max="120" required></label>
+  <label><span data-gt="ஊர் / இடம்|Place">Place</span><input id="suPlace" maxlength="60" required></label>
+ </div>
+ <label><span data-gt="Username (உள்நுழைய)|Username (for login)">Username (for login)</span><input id="suUser" maxlength="30" autocapitalize="none" spellcheck="false" required></label>
+ <label><span data-gt="Password (குறைந்தது 6 எழுத்து)|Password (at least 6)">Password (at least 6)</span><input id="suPass" type="password" autocomplete="new-password" minlength="6" required></label>
+ <div style="background:#f5f2e9;border:1px dashed #b8892f;border-radius:10px;padding:10px 12px">
+  <button type="button" class="lnk" id="suGenCp" style="display:inline;min-height:0;padding:0;font-weight:700;color:#8a6116" data-gt="7 நாள் இலவச கூப்பன் கோடு உருவாக்க கிளிக் செய்க|Generate 7-day free trial coupon code">Generate 7-day free trial coupon code</button>
+  <div id="suCpBox" style="display:none;margin-top:8px">
+   <input id="suCp" readonly style="font-weight:700;letter-spacing:.08em;text-align:center;background:#fff;color:#1b3b2b">
+   <div style="font-size:12px;color:#516058;margin-top:4px" data-gt="7 நாட்களுக்கு மட்டுமே செல்லுபடியாகும் • இந்த Username-க்கு ஒருமுறை மட்டுமே|Usable for 7 days only • One-time use for this account only">Usable for 7 days only • One-time use for this account only</div>
+  </div>
+ </div>
+ <button id="suGo" data-gt="கணக்கு உருவாக்கு|Create account">Create account</button>
+ <div id="suErr" role="alert" style="color:#b3261e;font-size:13px;min-height:18px"></div>
+ <button type="button" class="lnk" id="suBack" data-gt="← Login-க்குத் திரும்பு|← Back to login">← Back to login</button>
 </form>
 <form id="cpF" style="display:none" autocomplete="off">
  <h2 data-gt="கூப்பன் மூலம் டெமோ|Demo with a coupon"></h2>
@@ -1423,7 +1445,7 @@ function gateLang(){
 }
 $("#gate").addEventListener("click",e=>{const b=e.target.closest("[data-gl]");if(!b)return;const ab=document.querySelector(`#lang button[data-l="${b.dataset.gl}"]`);if(ab)ab.click();else{try{localStorage.setItem("hlang",b.dataset.gl)}catch(err){}}gateLang()});
 document.querySelector("#lang")?.addEventListener("click",()=>setTimeout(gateLang,0));
-function lock(f){document.body.classList.add("locked");lastErr=typeof f==="function"?f:null;$("#gErr").textContent=lastErr?lastErr():""}
+function lock(f){document.body.classList.add("locked");lastErr=typeof f==="function"?f:null;$("#gErr").style.color="";$("#gErr").textContent=lastErr?lastErr():""}
 const STAFF=["super_admin","reseller","admin"];
 async function staffInfo(){const {data:{user}}=await sb.auth.getUser();if(!user)return null;const {data:p}=await sb.from("profiles").select("username,full_name,role,active").eq("id",user.id).single();
  if(!p||!STAFF.includes(p.role))return null;if(!p.active)return "BLOCKED";return {username:p.full_name||p.username,role:p.role,staff:true,brand:"",expires_at:new Date(Date.now()+864e5).toISOString()}}
@@ -1565,6 +1587,38 @@ $("#gf").addEventListener("submit",async e=>{
  if(error){if(/EXPIRED/.test(error.message)&&!/COUPON_/.test(error.message)){$("#gK").value="";return showPlans()}await sb.auth.signOut({scope:"local"});return lock(()=>errMsg(error))}
  markCp(k);$("#gK").value="";unlock(data);
 });
+const SUMSG={BAD_USERNAME:["Username 3–30 எழுத்துகளில் (a-z, 0-9, ., _, -) இருக்க வேண்டும்","Username must be 3–30 characters (a-z, 0-9, ., _, -)"],USERNAME_TAKEN:["இந்த Username ஏற்கனவே உள்ளது — வேறு Username போடுங்கள்","This username is already taken — choose another"],BAD_AGE:["சரியான வயது போடுங்கள் (10–120)","Enter a valid age (10–120)"],MISSING_PLACE:["உங்கள் ஊர் / இடத்தைப் போடுங்கள்","Enter your place"],SIGNUP_DEVICE_USED:["இந்த சாதனத்தில் ஏற்கனவே ஒரு 7-நாள் இலவச கணக்கு உருவாக்கப்பட்டுவிட்டது","A 7-day free trial account has already been created on this device"]};
+const suErr=e=>{const m=String(e?.message||e?.error||e);const k=Object.keys(SUMSG).find(k=>m.includes(k));return k?t(...SUMSG[k]):cpErr(e)};
+function showSu(on){$("#gf").style.display=on?"none":"";$("#cpF").style.display="none";$("#suF").style.display=on?"grid":"none";$("#suErr").textContent="";gateLang()}
+function gen7DayCp(){
+ const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="HG7-";
+ for(let i=0;i<6;i++)s+=chars[Math.floor(Math.random()*chars.length)];
+ $("#suCp").value=s;$("#suCpBox").style.display="";return s;
+}
+$("#gSu").addEventListener("click",()=>showSu(true));
+$("#suBack").addEventListener("click",()=>showSu(false));
+$("#suGenCp").addEventListener("click",()=>{gen7DayCp();$("#suErr").textContent=""});
+$("#suF").addEventListener("submit",async e=>{
+ e.preventDefault();
+ try{if(localStorage.getItem("hg_su_done")==="1"){$("#suErr").textContent=t(...SUMSG.SIGNUP_DEVICE_USED);return}}catch(err){}
+ const cp=$("#suCp").value.trim()||gen7DayCp();
+ const mobile=$("#suMob").value.replace(/\D/g,"").replace(/^(91|0)(?=\d{10}$)/,"");
+ const username=$("#suUser").value.trim().toLowerCase();
+ $("#suErr").textContent="...";$("#suGo").disabled=true;
+ try{
+  const {data,error}=await sb.functions.invoke("homeo-manage-user",{body:{
+   action:"signup",name:$("#suName").value.trim(),mobile,age:+$("#suAge").value,
+   place:$("#suPlace").value.trim(),username,password:$("#suPass").value,coupon_code:cp
+  }});
+  if(error){const why=(await error.context?.json?.().catch(()=>null))?.error||error.message;$("#suErr").textContent=suErr(why);return}
+  try{localStorage.setItem("hg_su_done","1")}catch(err){}
+  showSu(false);
+  $("#gU").value=data.username;$("#gK").value=data.coupon_code;$("#gP").value="";$("#gP").focus();
+  $("#gErr").style.color="#1e7a3c";
+  $("#gErr").textContent=t(`கணக்கு உருவாக்கப்பட்டது! உங்கள் 7-நாள் கூப்பன்: ${data.coupon_code}. இப்போது உங்கள் username & password மூலம் உள்நுழையுங்கள்.`,`Account created! Your 7-day coupon: ${data.coupon_code}. Now sign in with your username and password.`);
+ }finally{$("#suGo").disabled=false}
+});
+
 // ---------- customer feedback popup (1 day before expiry, after 1 day of use; every 1h / every open until submitted) ----------
 let fbTimer=null,fbRate=0,fbOpenShown=false;
 const FB_DAY=864e5,FB_HR=36e5;
