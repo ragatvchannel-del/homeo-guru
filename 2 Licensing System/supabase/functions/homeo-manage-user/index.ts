@@ -31,20 +31,35 @@ Deno.serve(async (req) => {
       if (!/^\d{10}$/.test(mobile)) return reply(400, { error: "BAD_MOBILE" });
       if (password.length < 6) return reply(400, { error: "SHORT_PASSWORD" });
       if (!name || !clinic) return reply(400, { error: "MISSING_NAME" });
-      const { data: cp } = await svc.from("coupons").select("owner_id, kind").eq("code", code).maybeSingle();
-      if (!cp || cp.kind !== "demo") return reply(400, { error: "INVALID_COUPON" });
-      const { data: info, error: iErr } = await svc.rpc("coupon_info", { p_code: code });
-      if (iErr) return reply(400, { error: iErr.message });
-      if (info.status !== "ok") return reply(400, { error: "COUPON_" + String(info.status).toUpperCase() });
+      // A referral link (body.ref) works like a demo coupon: the new doctor joins under the referrer's seller.
+      const ref = String(body.ref ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      let owner = "";
+      if (ref) {
+        const { data: rinfo, error: rfErr } = await svc.rpc("referral_info", { p_code: ref });
+        if (rfErr) return reply(400, { error: rfErr.message });
+        if (rinfo.status !== "ok") return reply(400, { error: rinfo.status === "off" ? "REFERRAL_OFF" : "INVALID_REFERRAL" });
+        const { data: rp } = await svc.from("profiles").select("parent_id").eq("ref_code", ref).maybeSingle();
+        owner = rp?.parent_id ?? "";
+        if (!owner) { const { data: sa } = await svc.from("profiles").select("id").eq("role", "super_admin").order("created_at").limit(1).maybeSingle(); owner = sa?.id ?? ""; }
+      } else {
+        const { data: cp } = await svc.from("coupons").select("owner_id, kind").eq("code", code).maybeSingle();
+        if (!cp || cp.kind !== "demo") return reply(400, { error: "INVALID_COUPON" });
+        const { data: info, error: iErr } = await svc.rpc("coupon_info", { p_code: code });
+        if (iErr) return reply(400, { error: iErr.message });
+        if (info.status !== "ok") return reply(400, { error: "COUPON_" + String(info.status).toUpperCase() });
+        owner = cp.owner_id;
+      }
       const { data: exists } = await svc.from("profiles").select("id").eq("username", mobile).maybeSingle();
       if (exists) return reply(409, { error: "MOBILE_EXISTS" });
       const { data: created, error: cErr } = await svc.auth.admin.createUser({ email: `${mobile}@${DOMAIN}`, password, email_confirm: true });
       if (cErr || !created.user) return reply(400, { error: cErr?.message ?? "CREATE_FAILED" });
       const uid = created.user.id;
-      const { error: pErr } = await svc.from("profiles").insert({ id: uid, role: "customer", username: mobile, parent_id: cp.owner_id,
+      const { error: pErr } = await svc.from("profiles").insert({ id: uid, role: "customer", username: mobile, parent_id: owner,
         brand_name: clinic, doctor_name: name, phone: mobile, place: String(body.place ?? "").slice(0, 60) || null });
       if (pErr) { await svc.auth.admin.deleteUser(uid); return reply(400, { error: pErr.message }); }
-      const { data: key, error: rErr } = await svc.rpc("coupon_redeem", { p_code: code, p_customer: uid, p_mobile: mobile });
+      const { data: key, error: rErr } = ref
+        ? await svc.rpc("referral_redeem", { p_code: ref, p_customer: uid, p_mobile: mobile })
+        : await svc.rpc("coupon_redeem", { p_code: code, p_customer: uid, p_mobile: mobile });
       if (rErr) { await svc.from("profiles").delete().eq("id", uid); await svc.auth.admin.deleteUser(uid); return reply(400, { error: rErr.message }); }
       return reply(200, { ok: true, username: mobile, key });
     }

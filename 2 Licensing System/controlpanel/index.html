@@ -2,7 +2,7 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8">
-<meta name="hg-version" content="9">
+<meta name="hg-version" content="11">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Homeo Guru — Control panel</title>
@@ -127,6 +127,14 @@ dialog form{display:grid;gap:12px}
    <label><span data-en="1 month (₹)">1 மாதம் (₹)</span><input id="prM" type="number" min="1" step="1" inputmode="numeric" required></label>
    <label><span data-en="1 year (₹)">1 வருடம் (₹)</span><input id="prY" type="number" min="1" step="1" inputmode="numeric" required></label>
    <button class="btn" data-en="Save prices">விலைகளைச் சேமி</button>
+  </form>
+  <h3 style="margin:18px 0 4px;font-size:16px" data-en="Doctor referral reward">மருத்துவர் ரெஃபரல் பரிசு</h3>
+  <p style="margin:0 0 10px;color:var(--mute);font-size:14px" data-en="Each doctor gets a share link. When this many new doctors start a demo through it, a one-time discount code is made for them automatically (for their seller to apply).">ஒவ்வொரு மருத்துவருக்கும் ஒரு பகிர்வு லிங்க் உண்டு. இத்தனை புதிய மருத்துவர்கள் அதன் மூலம் டெமோவில் சேர்ந்தால், அவருக்கு ஒருமுறை தள்ளுபடி கோடு தானாக உருவாகும்.</p>
+  <form id="refF" class="grid">
+   <label><span data-en="Doctors to join">சேர வேண்டிய மருத்துவர்கள்</span><input id="rfN" type="number" min="1" max="100" step="1" inputmode="numeric" required></label>
+   <label><span data-en="Discount (%)">தள்ளுபடி (%)</span><input id="rfP" type="number" min="1" max="100" step="1" inputmode="numeric" required></label>
+   <label><span data-en="Free demo for new doctor (days)">புதியவருக்கு இலவச டெமோ (நாள்)</span><input id="rfD" type="number" min="1" max="7" step="1" inputmode="numeric" required></label>
+   <button class="btn" data-en="Save referral">ரெஃபரலைச் சேமி</button>
   </form>
   <h3 style="margin:18px 0 4px;font-size:16px" data-en="Plan discount / referral coupon">பிளான் தள்ளுபடி / ரெஃபரல் கூப்பன்</h3>
   <p style="margin:0 0 10px;color:var(--mute);font-size:14px" data-en="Doctors type this code on the plans screen. The discount is taken off both plans and shown as a minus.">மருத்துவர்கள் பிளான் திரையில் இந்தக் கோடைப் போட்டால், இரண்டு பிளானிலும் தள்ளுபடி கழிக்கப்பட்டு மைனஸ் ஆகக் காட்டப்படும்.</p>
@@ -316,6 +324,7 @@ async function start() {
   $("#priceCard").classList.toggle("hide", me.role !== "super_admin");
   $("#payUpi").value = me.upi_id || ""; $("#payPh").value = me.phone || "";
   if (me.role === "super_admin") sb.rpc("get_prices").then(({ data }) => { if (data) { $("#prM").value = data.month; $("#prY").value = data.year; } });
+  if (me.role === "super_admin") sb.rpc("get_ref_settings").then(({ data }) => { if (data) { $("#rfN").value = data.need; $("#rfP").value = +data.pct; $("#rfD").value = data.days; } });
   $("#allKeys").classList.toggle("hide", me.role !== "super_admin");
   $("#fbCard").classList.toggle("hide", me.role !== "super_admin");
   buildCreateForm();
@@ -533,6 +542,12 @@ const plcPrev = () => {
 };
 ["#plcV", "#plcT", "#prM", "#prY"].forEach(q => $(q).addEventListener("input", plcPrev));
 $("#plcT").addEventListener("change", plcPrev);
+$("#refF").addEventListener("submit", async e => {
+  e.preventDefault();
+  const { error } = await sb.rpc("set_ref_settings", { p_need: +$("#rfN").value, p_pct: +$("#rfP").value, p_days: +$("#rfD").value });
+  if (error) return tell(errText(error));
+  tell(t(`சேமிக்கப்பட்டது: ${$("#rfN").value} பேர் சேர்ந்தால் ${$("#rfP").value}% தள்ளுபடி`, `Saved: ${$("#rfP").value}% off after ${$("#rfN").value} doctors join`));
+});
 $("#plcF").addEventListener("submit", async e => {
   e.preventDefault();
   if ($("#plcT").value === "pct" && +$("#plcV").value > 100) return tell(t("100%-க்கு மேல் முடியாது","Can't be more than 100%"));
