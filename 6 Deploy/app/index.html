@@ -1351,11 +1351,11 @@ async function plApply(){
  if(error)return msg(cpErr(error));
  if(data.status&&data.status!=="ok")return msg(cpErr({message:"COUPON_"+String(data.status).toUpperCase()}));
  if(data.kind!=="discount")return msg(t("இது இலவச டெமோ கூப்பன்; பிளான் தள்ளுபடிக்கு அல்ல","This is a free-demo coupon, not a plan discount"));
- plDisc={code,disc_type:data.disc_type,disc_value:+data.disc_value};$("#plCp").value="";$("#plPay").style.display="none";plansText();
+ plDisc={code,disc_type:data.disc_type,disc_value:+data.disc_value};try{localStorage.setItem("hgPlanCp",code)}catch(e){}$("#plCp").value="";$("#plPay").style.display="none";plansText();
 }
 $("#plCpGo").addEventListener("click",plApply);
 $("#plCp").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();plApply()}});
-$("#plCpMsg").addEventListener("click",e=>{if(e.target.id==="plCpX"){plDisc=null;$("#plPay").style.display="none";plansText()}});
+$("#plCpMsg").addEventListener("click",e=>{if(e.target.id==="plCpX"){plDisc=null;try{localStorage.removeItem("hgPlanCp")}catch(e){}$("#plPay").style.display="none";plansText()}});
 function payPanel(plan){
  const P=plInfo.prices||{month:999,year:9999},full=P[plan],amt=plCut(full),cpTxt=plDisc?`\nCoupon: ${plDisc.code} (−${inr(full-amt)})`:"",nm=plan==="year"?t("1 வருடம்","1 year"):t("1 மாதம்","1 month");
  const note=`Homeo Guru ${plan==="year"?"1 Year":"1 Month"} - ${plInfo.username}${plDisc?" - "+plDisc.code:""}`;
@@ -1375,6 +1375,7 @@ async function showPlans(){
  lock(null);$("#gf").style.display="none";$("#cpF").style.display="none";$("#plF").style.display="grid";$("#plErr").textContent="";$("#plPay").style.display="none";gateLang();
  const {data,error}=await sb.rpc("buy_info");if(error){$("#plErr").textContent=errMsg(error);return}
  plInfo=data;plansText();
+ try{const sc=localStorage.getItem("hgPlanCp");if(sc&&!plDisc){$("#plCp").value=sc;await plApply();if(!plDisc)localStorage.removeItem("hgPlanCp")}}catch(e){}
  clearInterval(plTimer);plTimer=setInterval(async()=>{if($("#plF").style.display==="none")return clearInterval(plTimer);const {data:d,error:e}=await sb.rpc("customer_status");if(!e){clearInterval(plTimer);hidePlans();unlock(d)}},60e3);
 }
 function hidePlans(){$("#plF").style.display="none";$("#gf").style.display="";clearInterval(plTimer)}
@@ -1398,7 +1399,8 @@ async function cpCheck(){
  if(data.status!=="ok"){$("#cpErr").textContent=cpErr("COUPON_"+String(data.status).toUpperCase());return}
  $("#cpErr").textContent="";
  if(data.kind==="demo"){$("#cpDemo").style.display="grid";setTimeout(()=>$("#cpN").focus(),50)}
- else if(data.seller_phone){const ph=data.seller_phone.replace(/\D/g,"").replace(/^0/,"");$("#cpWa").href=`https://wa.me/${ph.length===10?"91"+ph:ph}?text=${encodeURIComponent(t(`வணக்கம், Homeo Guru வாங்க விரும்புகிறேன். கூப்பன்: ${data.code}`,`Hello, I would like to buy Homeo Guru. Coupon: ${data.code}`))}`;$("#cpWa").textContent=t("WhatsApp-ல் வாங்க தொடர்புகொள்ளுங்கள்","Contact on WhatsApp to buy");$("#cpWa").style.cssText="display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:46px;border-radius:10px;background:#1e9e4a;color:#fff;font-weight:700"}
+ else{try{localStorage.setItem("hgPlanCp",data.code)}catch(e){}const n=document.createElement("div");n.style.cssText="margin-top:6px;color:#1e7a3c;font-weight:700";n.textContent=t("இது பிளான் தள்ளுபடி கூப்பன். Login செய்து, பிளான் வாங்கும்போது இந்தத் தள்ளுபடி தானாகக் கழிக்கப்படும்.","This is a plan discount. Log in — when you buy a plan, the discount is taken off automatically.");$("#cpOffer").append(n)}
+ if(data.kind!=="demo"&&data.seller_phone){const ph=data.seller_phone.replace(/\D/g,"").replace(/^0/,"");$("#cpWa").href=`https://wa.me/${ph.length===10?"91"+ph:ph}?text=${encodeURIComponent(t(`வணக்கம், Homeo Guru வாங்க விரும்புகிறேன். கூப்பன்: ${data.code}`,`Hello, I would like to buy Homeo Guru. Coupon: ${data.code}`))}`;$("#cpWa").textContent=t("WhatsApp-ல் வாங்க தொடர்புகொள்ளுங்கள்","Contact on WhatsApp to buy");$("#cpWa").style.cssText="display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:46px;border-radius:10px;background:#1e9e4a;color:#fff;font-weight:700"}
 }
 function stopScan(){if(cpStream){cpStream.getTracks().forEach(x=>x.stop());cpStream=null}$("#cpVid").style.display="none"}
 async function startScan(){

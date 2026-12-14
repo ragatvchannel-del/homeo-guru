@@ -533,7 +533,7 @@ $("#plcF").addEventListener("submit", async e => {
   tell(t(`கூப்பன் ${data} உருவாக்கப்பட்டது — மருத்துவர்களிடம் கொடுங்கள்`, `Coupon ${data} created — give it to doctors`));
   $("#plcCode").value = ""; $("#plcV").value = ""; $("#plcMax").value = ""; $("#plcTo").value = ""; $("#plcPrev").innerHTML = ""; await load();
 });
-$("#cpNoEnd").addEventListener("change", () => { $("#cpTo").disabled = $("#cpNoEnd").checked; });
+$("#cpNoEnd").addEventListener("change", () => { const n = $("#cpNoEnd").checked; $("#cpTo").disabled = n; $("#cpFrom").disabled = n; if (n) $("#cpFrom").value = todayL(); });
 
 // ---------- coupons ----------
 const cpOffer = c => c.kind === "demo" ? t(`${c.days} நாள் இலவச டெமோ`, `${c.days}-day free demo`) : c.disc_type === "pct" ? t(`${+c.disc_value}% தள்ளுபடி`, `${+c.disc_value}% off`) : t(`₹${(+c.disc_value).toLocaleString("en-IN")} தள்ளுபடி`, `₹${(+c.disc_value).toLocaleString("en-IN")} off`);
@@ -558,7 +558,7 @@ $("#cpk").addEventListener("change", syncCp);
 $("#cpf").addEventListener("submit", async e => {
   e.preventDefault();
   const d = $("#cpk").value === "demo";
-  const { data, error } = await sb.rpc("create_coupon", { p_kind: $("#cpk").value, p_valid_to: $("#cpNoEnd").checked ? null : ($("#cpTo").value || null), p_valid_from: $("#cpFrom").value || null,
+  const { data, error } = await sb.rpc("create_coupon", { p_kind: $("#cpk").value, p_valid_to: $("#cpNoEnd").checked ? null : ($("#cpTo").value || null), p_valid_from: $("#cpNoEnd").checked ? null : ($("#cpFrom").value || null),
     p_days: d ? +$("#cpDays").value : null, p_disc_type: d ? null : $("#cpDt").value, p_disc_value: d ? null : +$("#cpDv").value,
     p_max_uses: +$("#cpMax").value || null, p_title: $("#cpTitle").value || null, p_code: $("#cpCode").value || null });
   if (error) return tell(errText(error));
