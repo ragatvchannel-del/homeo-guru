@@ -2,7 +2,7 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8">
-<meta name="hg-version" content="4">
+<meta name="hg-version" content="5">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Homeo Guru</title>
 <meta name="claude:search" content="A homoeopathy clinic tool in Tamil, English and Hindi: type or tap symptoms for acute and chronic conditions and it suggests remedies and mother tinctures with potency, highlighting the best match. Warns about danger signs that need a hospital. Remedies go onto a prescription with patient details, dose and timing, sent straight to the patient's WhatsApp. Like a quick repertory and e-prescription pad.">
@@ -40,6 +40,7 @@ body.locked #gate{display:grid}
 #cpOffer b{display:block;font-size:22px;color:#1f4d3a}
 #cpVid{width:100%;border-radius:12px;background:#000;max-height:260px;object-fit:cover}
 #cpErr,#plErr{color:#b3261e;font-size:14px;min-height:18px}
+.plan .was{color:#8a8a8a;text-decoration:line-through;font-size:14px}.plan .off{color:#b3261e;font-weight:800;font-size:14px}
 #plCards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .plan{border:1px solid #e4dcc6;border-radius:14px;padding:14px 12px;text-align:center;display:grid;gap:6px;position:relative;background:#fff}
 .plan.best{border:2px solid #b8892f;background:#fffaf0}
@@ -91,6 +92,7 @@ body.locked #gate{display:grid}
  <h2 data-gt="உங்கள் டெமோ / லைசென்ஸ் முடிந்துவிட்டது|Your demo / licence has ended"></h2>
  <p data-gt="தொடர்ந்து பயன்படுத்த ஒரு பிளானைத் தேர்ந்தெடுங்கள்.|Choose a plan to keep using Homeo Guru."></p>
  <div id="plCards"></div>
+ <div id="plCpBox"><div style="display:flex;gap:8px"><input id="plCp" data-gp="கூப்பன் / ரெஃபரல் கோடு இருந்தால் இங்கே|Coupon / referral code (if you have one)" style="flex:1;text-transform:uppercase"><button type="button" id="plCpGo" style="padding:0 16px" data-gt="பயன்படுத்து|Apply"></button></div><div id="plCpMsg" style="font-size:14px;margin-top:6px"></div></div>
  <div id="plPay" style="display:none"></div>
  <button type="button" id="plRe" data-gt="பணம் செலுத்தி கீ கிடைத்ததா? மீண்டும் திற|Paid and got your key? Open again"></button>
  <details><summary data-gt="Serial key கையில் உள்ளதா? இங்கே போடுங்கள்|Have a serial key? Enter it here"></summary>
@@ -1307,6 +1309,7 @@ let lastErr=null,lastInfo=null;
 const errMsg=e=>{const m=String(e?.message||e);const k=Object.keys(MSG).find(k=>m.includes(k));return k?t(...MSG[k]):t("இணைப்பில் பிழை — மீண்டும் முயலுங்கள்","Connection error — please try again")};
 function gateLang(){
  const l=gl();for(const el of document.querySelectorAll("#gate [data-gt]")){const [ta,en]=el.dataset.gt.split("|");el.textContent=l==="en"?en:ta}
+ for(const el of document.querySelectorAll("#gate [data-gp]")){const [ta,en]=el.dataset.gp.split("|");el.placeholder=l==="en"?en:ta}
  for(const b of document.querySelectorAll("#gate [data-gl]"))b.setAttribute("aria-pressed",b.dataset.gl===l);
  if(lastErr)$("#gErr").textContent=lastErr();
  if(lastInfo&&!document.body.classList.contains("locked"))unlock(lastInfo);
@@ -1332,16 +1335,32 @@ function unlock(info){
 // ---------- plans / Buy now (after the demo or licence ends) ----------
 let plInfo=null,plTimer=null;
 const inr=v=>"₹"+(+v).toLocaleString("en-IN");
+let plDisc=null;
+const plCut=a=>!plDisc?a:Math.max(0,plDisc.disc_type==="pct"?Math.round(a*(1-plDisc.disc_value/100)):a-plDisc.disc_value);
+const plPrice=a=>plDisc?`<div class="was">${inr(a)}</div><div class="off">−${inr(a-plCut(a))}</div><div class="pr">${inr(plCut(a))}</div>`:`<div class="pr">${inr(a)}</div>`;
 function plansText(){
  if(!plInfo)return;const P=plInfo.prices||{month:999,year:9999},save=Math.round(P.month*12-P.year);
- $("#plCards").innerHTML=`<div class="plan"><div class="nm">${t("1 மாதம்","1 month")}</div><div class="pr">${inr(P.month)}</div><div class="sv"></div><button type="button" data-plan="month">${t("இப்போது வாங்கு","Buy now")}</button></div>
-  <div class="plan best"><span class="tag">${t("சிறந்த மதிப்பு","Best value")}</span><div class="nm">${t("1 வருடம்","1 year")}</div><div class="pr">${inr(P.year)}</div><div class="sv">${save>0?t(`${inr(save)} சேமிப்பு`,`Save ${inr(save)}`):""}</div><button type="button" class="alt" data-plan="year">${t("இப்போது வாங்கு","Buy now")}</button></div>`;
+ $("#plCards").innerHTML=`<div class="plan"><div class="nm">${t("1 மாதம்","1 month")}</div>${plPrice(P.month)}<div class="sv"></div><button type="button" data-plan="month">${t("இப்போது வாங்கு","Buy now")}</button></div>
+  <div class="plan best"><span class="tag">${t("சிறந்த மதிப்பு","Best value")}</span><div class="nm">${t("1 வருடம்","1 year")}</div>${plPrice(P.year)}<div class="sv">${save>0&&!plDisc?t(`${inr(save)} சேமிப்பு`,`Save ${inr(save)}`):""}</div><button type="button" class="alt" data-plan="year">${t("இப்போது வாங்கு","Buy now")}</button></div>`;
+ $("#plCpMsg").innerHTML=plDisc?`<span style="color:#1e7a3c;font-weight:700">✓ ${plDisc.code}: ${plDisc.disc_type==="pct"?t(`${+plDisc.disc_value}% தள்ளுபடி`,`${+plDisc.disc_value}% off`):t(`${inr(plDisc.disc_value)} தள்ளுபடி`,`${inr(plDisc.disc_value)} off`)}</span> <button type="button" id="plCpX" class="lnk" style="font-size:13px">${t("நீக்கு","Remove")}</button>`:"";
 }
+async function plApply(){
+ const code=$("#plCp").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");if(!code)return;
+ const msg=m=>{$("#plCpMsg").innerHTML=`<span style="color:#b3261e">${m}</span>`};$("#plCpMsg").textContent="...";
+ const {data,error}=await sb.rpc("coupon_info",{p_code:code});
+ if(error)return msg(cpErr(error));
+ if(data.status&&data.status!=="ok")return msg(cpErr({message:"COUPON_"+String(data.status).toUpperCase()}));
+ if(data.kind!=="discount")return msg(t("இது இலவச டெமோ கூப்பன்; பிளான் தள்ளுபடிக்கு அல்ல","This is a free-demo coupon, not a plan discount"));
+ plDisc={code,disc_type:data.disc_type,disc_value:+data.disc_value};$("#plCp").value="";$("#plPay").style.display="none";plansText();
+}
+$("#plCpGo").addEventListener("click",plApply);
+$("#plCp").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();plApply()}});
+$("#plCpMsg").addEventListener("click",e=>{if(e.target.id==="plCpX"){plDisc=null;$("#plPay").style.display="none";plansText()}});
 function payPanel(plan){
- const P=plInfo.prices||{month:999,year:9999},amt=P[plan],nm=plan==="year"?t("1 வருடம்","1 year"):t("1 மாதம்","1 month");
- const note=`Homeo Guru ${plan==="year"?"1 Year":"1 Month"} - ${plInfo.username}`;
- const ph=(plInfo.seller_phone||"").replace(/\D/g,"").replace(/^0/,""),wa=ph?`https://wa.me/${ph.length===10?"91"+ph:ph}?text=${encodeURIComponent(t(`வணக்கம், Homeo Guru ${nm} பிளானுக்கு ${inr(amt)} செலுத்தியுள்ளேன் / செலுத்த விரும்புகிறேன்.\nUsername: ${plInfo.username}\nClinic: ${plInfo.brand||""}`,`Hello, I have paid / want to pay ${inr(amt)} for the Homeo Guru ${nm} plan.\nUsername: ${plInfo.username}\nClinic: ${plInfo.brand||""}`))}`:"";
- const el=$("#plPay");el.innerHTML="";const h=document.createElement("div");h.className="amt";h.textContent=`${nm} — ${inr(amt)}`;el.append(h);
+ const P=plInfo.prices||{month:999,year:9999},full=P[plan],amt=plCut(full),cpTxt=plDisc?`\nCoupon: ${plDisc.code} (−${inr(full-amt)})`:"",nm=plan==="year"?t("1 வருடம்","1 year"):t("1 மாதம்","1 month");
+ const note=`Homeo Guru ${plan==="year"?"1 Year":"1 Month"} - ${plInfo.username}${plDisc?" - "+plDisc.code:""}`;
+ const ph=(plInfo.seller_phone||"").replace(/\D/g,"").replace(/^0/,""),wa=ph?`https://wa.me/${ph.length===10?"91"+ph:ph}?text=${encodeURIComponent(t(`வணக்கம், Homeo Guru ${nm} பிளானுக்கு ${inr(amt)} செலுத்தியுள்ளேன் / செலுத்த விரும்புகிறேன்.\nUsername: ${plInfo.username}\nClinic: ${plInfo.brand||""}${cpTxt}`,`Hello, I have paid / want to pay ${inr(amt)} for the Homeo Guru ${nm} plan.\nUsername: ${plInfo.username}\nClinic: ${plInfo.brand||""}${cpTxt}`))}`:"";
+ const el=$("#plPay");el.innerHTML="";const h=document.createElement("div");h.className="amt";h.textContent=plDisc?`${nm} — ${inr(amt)} (${plDisc.code}: −${inr(full-amt)})`:`${nm} — ${inr(amt)}`;el.append(h);
  if(plInfo.upi){
   const upi=`upi://pay?pa=${encodeURIComponent(plInfo.upi)}&pn=${encodeURIComponent(plInfo.upi_name||"Homeo Guru")}&am=${amt}&cu=INR&tn=${encodeURIComponent(note)}`;
   const a=document.createElement("a");a.href=upi;a.style.background="#5f259f";a.textContent=t("UPI ஆப்பில் செலுத்து (GPay / PhonePe / Paytm)","Pay with a UPI app (GPay / PhonePe / Paytm)");el.append(a);

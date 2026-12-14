@@ -1,18 +1,7 @@
 {
-  "version": 4,
-  "date": "2026-12-14",
+  "version": 5,
   "notes": {
-    "ta": [
-      "டெமோ / லைசென்ஸ் முடிந்ததும் பிளான்கள்: 1 மாதம் ₹999, 1 வருடம் ₹9,999 — “இப்போது வாங்கு” (UPI + WhatsApp)",
-      "விற்பனையாளர் கீ அனுப்பியதும் சாஃப்ட்வேர் தானாகத் திறக்கும்",
-      "கூப்பனுக்குத் தேதி வரம்பு இல்லாமலும் உருவாக்கலாம் (ஒரு மொபைலுக்கு ஒருமுறை)",
-      "Super Admin பிளான் விலை மாற்றலாம்; ஒவ்வொரு விற்பனையாளரும் தன் UPI ID சேமிக்கலாம்"
-    ],
-    "en": [
-      "When a demo / licence ends: plans 1 month ₹999, 1 year ₹9,999 with “Buy now” (UPI + WhatsApp)",
-      "The software reopens by itself once the seller sends the key",
-      "Coupons can now have no date limit (once per mobile)",
-      "Super Admin sets plan prices; every seller can save their UPI ID"
-    ]
+    "ta": "புதியது: பிளான் திரையில் கூப்பன் / ரெஃபரல் கோடு — தள்ளுபடி கழிக்கப்பட்டு காட்டப்படும்.",
+    "en": "New: coupon / referral code on the plans screen — the discount is taken off and shown."
   }
 }

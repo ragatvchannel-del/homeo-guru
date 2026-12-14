@@ -2,7 +2,7 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8">
-<meta name="hg-version" content="4">
+<meta name="hg-version" content="5">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Homeo Guru — Control panel</title>
@@ -128,6 +128,17 @@ dialog form{display:grid;gap:12px}
    <label><span data-en="1 year (₹)">1 வருடம் (₹)</span><input id="prY" type="number" min="1" step="1" inputmode="numeric" required></label>
    <button class="btn" data-en="Save prices">விலைகளைச் சேமி</button>
   </form>
+  <h3 style="margin:18px 0 4px;font-size:16px" data-en="Plan discount / referral coupon">பிளான் தள்ளுபடி / ரெஃபரல் கூப்பன்</h3>
+  <p style="margin:0 0 10px;color:var(--mute);font-size:14px" data-en="Doctors type this code on the plans screen. The discount is taken off both plans and shown as a minus.">மருத்துவர்கள் பிளான் திரையில் இந்தக் கோடைப் போட்டால், இரண்டு பிளானிலும் தள்ளுபடி கழிக்கப்பட்டு மைனஸ் ஆகக் காட்டப்படும்.</p>
+  <form id="plcF" class="grid">
+   <label><span data-en="Code (empty = automatic)">கோடு (காலியாக விட்டால் தானாக)</span><input id="plcCode" maxlength="20" placeholder="REFER10" style="text-transform:uppercase"></label>
+   <label><span data-en="Discount type">தள்ளுபடி வகை</span><select id="plcT"><option value="pct" data-en="Percentage (%)">சதவீதம் (%)</option><option value="amt" data-en="Amount (₹)">தொகை (₹)</option></select></label>
+   <label><span data-en="Discount">தள்ளுபடி</span><input id="plcV" type="number" min="1" step="1" inputmode="numeric" required></label>
+   <label><span data-en="How many doctors (empty = no limit)">எத்தனை மருத்துவர்கள் (காலி = வரம்பு இல்லை)</span><input id="plcMax" type="number" min="1" step="1" inputmode="numeric"></label>
+   <label><span data-en="Valid till (empty = no end)">கடைசி தேதி (காலி = முடிவு இல்லை)</span><input id="plcTo" type="date"></label>
+   <button class="btn" data-en="Make coupon">கூப்பன் உருவாக்கு</button>
+  </form>
+  <div id="plcPrev" style="margin-top:10px;font-size:15px"></div>
  </section>
 
  <section class="card hide" id="cpCard"><h2 data-en="Coupon codes">கூப்பன் கோடுகள்</h2>
@@ -502,6 +513,25 @@ $("#priceF").addEventListener("submit", async e => {
   e.preventDefault();
   const { error } = await sb.rpc("set_prices", { p_month: +$("#prM").value, p_year: +$("#prY").value });
   if (error) return tell(errText(error)); tell(t("விலைகள் சேமிக்கப்பட்டன","Prices saved"));
+});
+// ---------- plan discount / referral coupon ----------
+const plcCut = (amt, ty, v) => Math.max(0, ty === "pct" ? Math.round(amt * (1 - v / 100)) : amt - v);
+const plcPrev = () => {
+  const v = +$("#plcV").value, ty = $("#plcT").value, m = +$("#prM").value || 999, y = +$("#prY").value || 9999, r = x => "₹" + x.toLocaleString("en-IN");
+  if (!v || (ty === "pct" && v > 100)) { $("#plcPrev").innerHTML = ty === "pct" && v > 100 ? `<span style="color:#b3261e">${t("100%-க்கு மேல் முடியாது","Can't be more than 100%")}</span>` : ""; return; }
+  const row = (nm, a) => `${nm}: <s style="color:var(--mute)">${r(a)}</s> <b style="color:#b3261e">−${r(a - plcCut(a, ty, v))}</b> = <b>${r(plcCut(a, ty, v))}</b>`;
+  $("#plcPrev").innerHTML = `${t("மருத்துவர் பார்ப்பது","Doctor sees")}:<br>${row(t("1 மாதம்","1 month"), m)}<br>${row(t("1 வருடம்","1 year"), y)}`;
+};
+["#plcV", "#plcT", "#prM", "#prY"].forEach(q => $(q).addEventListener("input", plcPrev));
+$("#plcT").addEventListener("change", plcPrev);
+$("#plcF").addEventListener("submit", async e => {
+  e.preventDefault();
+  if ($("#plcT").value === "pct" && +$("#plcV").value > 100) return tell(t("100%-க்கு மேல் முடியாது","Can't be more than 100%"));
+  const { data, error } = await sb.rpc("create_coupon", { p_kind: "discount", p_disc_type: $("#plcT").value, p_disc_value: +$("#plcV").value,
+    p_valid_to: $("#plcTo").value || null, p_valid_from: null, p_max_uses: +$("#plcMax").value || null, p_title: t("பிளான் தள்ளுபடி","Plan discount"), p_code: $("#plcCode").value || null });
+  if (error) return tell(errText(error));
+  tell(t(`கூப்பன் ${data} உருவாக்கப்பட்டது — மருத்துவர்களிடம் கொடுங்கள்`, `Coupon ${data} created — give it to doctors`));
+  $("#plcCode").value = ""; $("#plcV").value = ""; $("#plcMax").value = ""; $("#plcTo").value = ""; $("#plcPrev").innerHTML = ""; await load();
 });
 $("#cpNoEnd").addEventListener("change", () => { $("#cpTo").disabled = $("#cpNoEnd").checked; });
 
