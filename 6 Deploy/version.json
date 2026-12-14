@@ -1,7 +1,7 @@
 {
-  "version": 8,
+  "version": 9,
   "notes": {
-    "ta": "புதியது: ⛺ முகாம் — முகாமுக்கான நோய்களையும் மருந்துகளையும் மட்டும் தேர்ந்தெடுத்துக் காட்டலாம்.",
-    "en": "New: ⛺ Camp mode — show only the diseases and medicines you choose for a camp."
+    "ta": "முகாம் இடம் / முகவரி — மருந்துச் சீட்டிலும் தானாக வரும்.",
+    "en": "Camp place / address — also added to the prescription automatically."
   }
 }
