@@ -224,6 +224,11 @@ dialog form{display:grid;gap:12px}
    <label><span data-en="Status">நிலை</span><select id="kf"><option value="" data-en="All">எல்லாம்</option><option value="available" data-en="In stock">கையிருப்பு</option><option value="assigned" data-en="Assigned">ஒதுக்கப்பட்டது</option><option value="active" data-en="In use">பயன்பாட்டில்</option><option value="expired" data-en="Expired">முடிந்தது</option><option value="revoked" data-en="Cancelled">ரத்து</option></select></label></div>
   <div class="scroll" style="margin-top:12px"><table id="kt" class="stack"></table></div>
  </section>
+
+ <section class="card hide" id="fbCard"><h2 data-en="Customer feedback (for software updates)">வாடிக்கையாளர் கருத்துகள் (அடுத்த அப்டேட்களுக்கு)</h2>
+  <div class="stock" id="fbSum" style="margin-bottom:12px"></div>
+  <div class="scroll"><table id="fbt" class="stack"></table></div>
+ </section>
 </main>
 
 <dialog id="dlg"><form method="dialog" id="df"><h3 id="dh" style="margin:0;color:var(--g)"></h3><div id="db" style="display:grid;gap:12px"></div><div class="row2"><button type="button" id="dno" class="btn ghost" data-en="Cancel">ரத்து</button><button value="ok" class="btn" id="dok"></button></div></form></dialog>
@@ -312,6 +317,7 @@ async function start() {
   $("#payUpi").value = me.upi_id || ""; $("#payPh").value = me.phone || "";
   if (me.role === "super_admin") sb.rpc("get_prices").then(({ data }) => { if (data) { $("#prM").value = data.month; $("#prY").value = data.year; } });
   $("#allKeys").classList.toggle("hide", me.role !== "super_admin");
+  $("#fbCard").classList.toggle("hide", me.role !== "super_admin");
   buildCreateForm();
   await load();
 }
@@ -330,6 +336,9 @@ async function load() {
   if (me.role === "super_admin") {
     const ev = await sb.from("key_events").select("action,from_id,to_id,by_id").in("action", ["transferred","assigned","created"]).limit(20000);
     events = ev.error ? [] : ev.data;
+    const fb = await sb.rpc("list_feedback");
+    feedbacks = fb.error ? [] : (fb.data || []);
+    drawFeedback();
   }
   drawStock(); drawKids(); drawKeys();
 }
@@ -763,6 +772,22 @@ $("#kt").addEventListener("click", async e => {
   const b = e.target.closest("[data-rv]"); if (!b || !confirm(t(`${b.dataset.rv} — ரத்து செய்யவா? இதை மீண்டும் பயன்படுத்த முடியாது.`, `Cancel ${b.dataset.rv}? It can never be used again.`))) return;
   const { error } = await sb.rpc("revoke_key", { p_code: b.dataset.rv }); if (error) return tell(errText(error)); load();
 });
+
+let feedbacks = [];
+function drawFeedback() {
+  if (!me || me.role !== "super_admin") return;
+  const total = feedbacks.length;
+  const avg = total ? (feedbacks.reduce((a, x) => a + (+x.rating || 0), 0) / total).toFixed(1) : "—";
+  const five = feedbacks.filter(x => +x.rating === 5).length;
+  $("#fbSum").innerHTML = `<div><b>${total}</b>${t("மொத்த கருத்துகள்","Total responses")}</div><div><b>${avg} ★</b>${t("சராசரி மதிப்பீடு","Average rating")}</div><div><b>${five}</b>${t("5-நட்சத்திரம்","5-star ratings")}</div>`;
+  $("#fbt").innerHTML = `<tr><th>${t("தேதி","Date")}</th><th>${t("வாடிக்கையாளர்","Customer")}</th><th>${t("மதிப்பீடு","Rating")}</th><th>${t("மேம்படுத்த ஆலோசனை","Suggestion for updates")}</th><th>${t("பதிப்பு","Version")}</th></tr>` +
+    (total ? feedbacks.map(f => {
+      const stars = "★".repeat(+f.rating || 0) + "☆".repeat(Math.max(0, 5 - (+f.rating || 0)));
+      const who = [f.brand_name, f.doctor_name, f.username ? "@" + f.username : ""].filter(Boolean).map(esc).join(" • ");
+      const dt = new Date(f.created_at).toLocaleDateString("en-GB");
+      return `<tr><td>${esc(dt)}</td><td>${who}${f.phone ? `<div style="font-size:12px;color:var(--mute)">${esc(f.phone)}</div>` : ""}</td><td style="color:#c88a12;font-weight:700;white-space:nowrap" title="${+f.rating}/5">${stars} (${+f.rating})</td><td>${f.suggestion ? esc(f.suggestion) : `<span style="color:var(--mute)">—</span>`}</td><td>${f.app_version ? "v" + esc(f.app_version) : "—"}</td></tr>`;
+    }).join("") : `<tr><td colspan="5" style="color:var(--mute)">${t("இன்னும் கருத்துகள் இல்லை","No customer feedback yet")}</td></tr>`);
+}
 
 new MutationObserver(()=>{for(const c of document.querySelectorAll('table.stack td:not([data-l])')){const t=c.closest('table');const h=t.rows[0];c.dataset.l=h&&h.cells[c.cellIndex]?h.cells[c.cellIndex].textContent:''}}).observe(document.body,{childList:true,subtree:true});
 applyStatic();

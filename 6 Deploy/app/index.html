@@ -1433,8 +1433,9 @@ function unlock(info){
  if(!$("#dr").value&&info.doctor){$("#dr").value=info.doctor;$("#dr").dispatchEvent(new Event("input"))}
  const d=Math.ceil((new Date(info.expires_at)-Date.now())/864e5);
  lastInfo=info;$("#lic").innerHTML="";const sp=document.createElement("span");sp.className=!info.staff&&d<=7?"warn":"";const dt=new Date(info.expires_at).toLocaleDateString("en-GB");const RN={super_admin:"Super Admin",reseller:"Reseller",admin:"Admin"}[info.role];sp.textContent=info.staff?t(`${RN} அணுகல்`,`${RN} access`):t(`லைசென்ஸ்: ${d} நாள் மீதம் (${dt})`,`Licence: ${d} days left (${dt})`);
- const u=document.createElement("b");u.textContent=info.username;const o=document.createElement("button");o.textContent=t("வெளியேறு","Log out");o.onclick=async()=>{await sb.auth.signOut({scope:"local"});try{localStorage.removeItem("hlic")}catch(e){}lastInfo=null;lock(null)};
+ const u=document.createElement("b");u.textContent=info.username;const o=document.createElement("button");o.textContent=t("வெளியேறு","Log out");o.onclick=async()=>{await sb.auth.signOut({scope:"local"});try{localStorage.removeItem("hlic")}catch(e){}lastInfo=null;if(typeof fbStop==="function")fbStop();lock(null)};
  $("#lic").append(u,sp,o);
+ if(typeof fbSchedule==="function")fbSchedule(info);
 }
 // ---------- plans / Buy now (after the demo or licence ends) ----------
 let plInfo=null,plTimer=null;
@@ -1476,7 +1477,73 @@ function payPanel(plan){
  el.style.display="grid";el.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 async function showPlans(){
- lock(null);$("#gf").style.display="none";$("#cpF").style.display="none";$("#plF").style.display="grid";$("#plErr").textContent="";$("#plPay").style.display="none";gateLang();
+ lock(null);$("#gf").style.display="none";$("#cpF").style.display="none";$("#plF").style.display="grid";$("#plErr").textContent="";$("#plPay").style.display="none";// ---------- customer feedback popup (1 day before expiry, after 1 day of use; every 1h / every open until submitted) ----------
+let fbTimer=null,fbRate=0,fbOpenShown=false;
+const FB_DAY=864e5,FB_HR=36e5;
+function fbStop(){clearInterval(fbTimer);fbTimer=null;fbOpenShown=false;const d=document.getElementById("hgFbDlg");if(d)d.hidden=true}
+function fbLang(){
+ const d=document.getElementById("hgFbDlg");if(!d)return;
+ document.getElementById("hgFbT").textContent=t("உங்கள் கருத்து எங்களுக்கு முக்கியம்","We'd love your feedback!");
+ document.getElementById("hgFbSub").textContent=t("உங்கள் மதிப்பீடு மற்றும் ஆலோசனைகள் சாஃப்ட்வேரை அடுத்தடுத்த அப்டேட்களில் மேம்படுத்த உதவும்.","Your rating & suggestions help us improve the software in upcoming updates.");
+ document.getElementById("hgFbLbl").textContent=t("சாஃப்ட்வேரை மேம்படுத்த & புதிய அப்டேட்களுக்கு:","For improving the software & more updates:");
+ document.getElementById("hgFbTxt").placeholder=t("புதிய வசதிகள், மாற்றங்கள் அல்லது உங்கள் ஆலோசனைகளை இங்கே எழுதுங்கள்...","Share features, improvements, or ideas for future updates...");
+ document.getElementById("hgFbSend").textContent=t("சமர்ப்பி","Submit Feedback");
+ document.getElementById("hgFbLater").textContent=t("பிறகு","Later");
+ fbRenderStars(fbRate);
+}
+function fbRenderStars(n){
+ const labels=gl()==="en"?["Tap a star to rate","Poor","Fair","Good","Very Good","Excellent!"]:["மதிப்பீடு செய்ய நட்சத்திரத்தைத் தொடவும்","மோசம்","சுமார்","நன்று","மிக நன்று","அருமை!"];
+ for(const b of document.querySelectorAll("#hgFbStars button")){const v=+b.dataset.v;b.classList.toggle("on",v<=n);b.setAttribute("aria-pressed",v===n)}
+ document.getElementById("hgFbRLbl").textContent=labels[n]||labels[0];
+}
+function fbEligible(info){
+ if(!info||info.staff||!info.expires_at||document.body.classList.contains("locked"))return false;
+ const fbKey="hg_fb_done_"+(info.username||"u")+"_"+info.expires_at;
+ if(info.feedback_given)return false;
+ try{if(localStorage.getItem(fbKey)==="1")return false}catch(e){}
+ const seenKey="hg_fb_seen_"+(info.username||"u");
+ let firstSeen=0;
+ try{firstSeen=+(localStorage.getItem(seenKey)||0);if(!firstSeen){firstSeen=Date.now();localStorage.setItem(seenKey,String(firstSeen))}}catch(e){firstSeen=Date.now()}
+ const now=Date.now(),exp=new Date(info.expires_at).getTime(),start=info.activated_at?new Date(info.activated_at).getTime():firstSeen;
+ const left=exp-now,used=now-start,total=exp-start;
+ if(left<=0||left>FB_DAY)return false;
+ return used>=FB_DAY||(total>0&&total<=FB_DAY&&used>=FB_HR);
+}
+function fbShow(){
+ if(!lastInfo||!fbEligible(lastInfo))return;
+ const d=document.getElementById("hgFbDlg");if(!d||!d.hidden)return;
+ fbRate=0;document.getElementById("hgFbTxt").value="";document.getElementById("hgFbErr").textContent="";
+ fbLang();d.hidden=false;
+}
+function fbSchedule(info){
+ if(!info||info.staff){fbStop();return}
+ if(!fbEligible(info)){clearInterval(fbTimer);fbTimer=null;return}
+ if(!fbOpenShown){fbOpenShown=true;setTimeout(fbShow,1200)}
+ if(!fbTimer)fbTimer=setInterval(fbShow,FB_HR);
+}
+document.getElementById("hgFbStars").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;fbRate=+b.dataset.v;document.getElementById("hgFbErr").textContent="";fbRenderStars(fbRate)});
+document.getElementById("hgFbLater").addEventListener("click",()=>{document.getElementById("hgFbDlg").hidden=true});
+document.getElementById("hgFbSend").addEventListener("click",async()=>{
+ const err=document.getElementById("hgFbErr"),btn=document.getElementById("hgFbSend");
+ if(!fbRate){err.textContent=t("தயவுசெய்து 1 முதல் 5 நட்சத்திரம் வரை தேர்வு செய்யுங்கள்","Please select a rating from 1 to 5 stars");return}
+ btn.disabled=true;err.textContent="";
+ try{
+  const sug=document.getElementById("hgFbTxt").value.trim();
+  const ver=document.querySelector('meta[name="hg-version"]')?.content||"";
+  const {error}=await sb.rpc("submit_feedback",{p_rating:fbRate,p_suggestion:sug||null,p_version:ver||null});
+  if(error){err.textContent=errMsg(error);return}
+  if(lastInfo){
+   lastInfo.feedback_given=true;
+   try{localStorage.setItem("hg_fb_done_"+(lastInfo.username||"u")+"_"+lastInfo.expires_at,"1")}catch(e){}
+  }
+  clearInterval(fbTimer);fbTimer=null;
+  document.getElementById("hgFbBody").innerHTML=`<div style="text-align:center;padding:18px 8px"><div style="font-size:38px;margin-bottom:8px">🙏</div><b style="font-size:16px;color:#1b3b2b">${t("நன்றி! உங்கள் கருத்து சேமிக்கப்பட்டது.","Thank you! Your feedback has been saved.")}</b><p style="margin:6px 0 0;color:#555;font-size:13px">${t("உங்கள் ஆலோசனைகள் அடுத்த அப்டேட்டில் உதவும்.","Your suggestions will help shape our next update.")}</p></div>`;
+  setTimeout(()=>{document.getElementById("hgFbDlg").hidden=true},1800);
+ }finally{btn.disabled=false}
+});
+document.querySelector("#lang")?.addEventListener("click",()=>setTimeout(fbLang,0));
+
+gateLang();
  const {data,error}=await sb.rpc("buy_info");if(error){$("#plErr").textContent=errMsg(error);return}
  plInfo=data;plansText();
  try{const sc=localStorage.getItem("hgPlanCp");if(sc&&!plDisc){$("#plCp").value=sc;await plApply();if(!plDisc)localStorage.removeItem("hgPlanCp")}}catch(e){}
@@ -1558,11 +1625,113 @@ $("#gf").addEventListener("submit",async e=>{
  if(error){if(/EXPIRED/.test(error.message)){$("#gK").value="";return showPlans()}await sb.auth.signOut({scope:"local"});return lock(()=>errMsg(error))}
  $("#gK").value="";unlock(data);
 });
+// ---------- customer feedback popup (1 day before expiry, after 1 day of use; every 1h / every open until submitted) ----------
+let fbTimer=null,fbRate=0,fbOpenShown=false;
+const FB_DAY=864e5,FB_HR=36e5;
+function fbStop(){clearInterval(fbTimer);fbTimer=null;fbOpenShown=false;const d=document.getElementById("hgFbDlg");if(d)d.hidden=true}
+function fbLang(){
+ const d=document.getElementById("hgFbDlg");if(!d)return;
+ document.getElementById("hgFbT").textContent=t("உங்கள் கருத்து எங்களுக்கு முக்கியம்","We'd love your feedback!");
+ document.getElementById("hgFbSub").textContent=t("உங்கள் மதிப்பீடு மற்றும் ஆலோசனைகள் சாஃப்ட்வேரை அடுத்தடுத்த அப்டேட்களில் மேம்படுத்த உதவும்.","Your rating & suggestions help us improve the software in upcoming updates.");
+ document.getElementById("hgFbLbl").textContent=t("சாஃப்ட்வேரை மேம்படுத்த & புதிய அப்டேட்களுக்கு:","For improving the software & more updates:");
+ document.getElementById("hgFbTxt").placeholder=t("புதிய வசதிகள், மாற்றங்கள் அல்லது உங்கள் ஆலோசனைகளை இங்கே எழுதுங்கள்...","Share features, improvements, or ideas for future updates...");
+ document.getElementById("hgFbSend").textContent=t("சமர்ப்பி","Submit Feedback");
+ document.getElementById("hgFbLater").textContent=t("பிறகு","Later");
+ fbRenderStars(fbRate);
+}
+function fbRenderStars(n){
+ const labels=gl()==="en"?["Tap a star to rate","Poor","Fair","Good","Very Good","Excellent!"]:["மதிப்பீடு செய்ய நட்சத்திரத்தைத் தொடவும்","மோசம்","சுமார்","நன்று","மிக நன்று","அருமை!"];
+ for(const b of document.querySelectorAll("#hgFbStars button")){const v=+b.dataset.v;b.classList.toggle("on",v<=n);b.setAttribute("aria-pressed",v===n)}
+ document.getElementById("hgFbRLbl").textContent=labels[n]||labels[0];
+}
+function fbEligible(info){
+ if(!info||info.staff||!info.expires_at||document.body.classList.contains("locked"))return false;
+ const fbKey="hg_fb_done_"+(info.username||"u")+"_"+info.expires_at;
+ if(info.feedback_given)return false;
+ try{if(localStorage.getItem(fbKey)==="1")return false}catch(e){}
+ const seenKey="hg_fb_seen_"+(info.username||"u");
+ let firstSeen=0;
+ try{firstSeen=+(localStorage.getItem(seenKey)||0);if(!firstSeen){firstSeen=Date.now();localStorage.setItem(seenKey,String(firstSeen))}}catch(e){firstSeen=Date.now()}
+ const now=Date.now(),exp=new Date(info.expires_at).getTime(),start=info.activated_at?new Date(info.activated_at).getTime():firstSeen;
+ const left=exp-now,used=now-start,total=exp-start;
+ if(left<=0||left>FB_DAY)return false;
+ return used>=FB_DAY||(total>0&&total<=FB_DAY&&used>=FB_HR);
+}
+function fbShow(){
+ if(!lastInfo||!fbEligible(lastInfo))return;
+ const d=document.getElementById("hgFbDlg");if(!d||!d.hidden)return;
+ fbRate=0;document.getElementById("hgFbTxt").value="";document.getElementById("hgFbErr").textContent="";
+ fbLang();d.hidden=false;
+}
+function fbSchedule(info){
+ if(!info||info.staff){fbStop();return}
+ if(!fbEligible(info)){clearInterval(fbTimer);fbTimer=null;return}
+ if(!fbOpenShown){fbOpenShown=true;setTimeout(fbShow,1200)}
+ if(!fbTimer)fbTimer=setInterval(fbShow,FB_HR);
+}
+document.getElementById("hgFbStars").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;fbRate=+b.dataset.v;document.getElementById("hgFbErr").textContent="";fbRenderStars(fbRate)});
+document.getElementById("hgFbLater").addEventListener("click",()=>{document.getElementById("hgFbDlg").hidden=true});
+document.getElementById("hgFbSend").addEventListener("click",async()=>{
+ const err=document.getElementById("hgFbErr"),btn=document.getElementById("hgFbSend");
+ if(!fbRate){err.textContent=t("தயவுசெய்து 1 முதல் 5 நட்சத்திரம் வரை தேர்வு செய்யுங்கள்","Please select a rating from 1 to 5 stars");return}
+ btn.disabled=true;err.textContent="";
+ try{
+  const sug=document.getElementById("hgFbTxt").value.trim();
+  const ver=document.querySelector('meta[name="hg-version"]')?.content||"";
+  const {error}=await sb.rpc("submit_feedback",{p_rating:fbRate,p_suggestion:sug||null,p_version:ver||null});
+  if(error){err.textContent=errMsg(error);return}
+  if(lastInfo){
+   lastInfo.feedback_given=true;
+   try{localStorage.setItem("hg_fb_done_"+(lastInfo.username||"u")+"_"+lastInfo.expires_at,"1")}catch(e){}
+  }
+  clearInterval(fbTimer);fbTimer=null;
+  document.getElementById("hgFbBody").innerHTML=`<div style="text-align:center;padding:18px 8px"><div style="font-size:38px;margin-bottom:8px">🙏</div><b style="font-size:16px;color:#1b3b2b">${t("நன்றி! உங்கள் கருத்து சேமிக்கப்பட்டது.","Thank you! Your feedback has been saved.")}</b><p style="margin:6px 0 0;color:#555;font-size:13px">${t("உங்கள் ஆலோசனைகள் அடுத்த அப்டேட்டில் உதவும்.","Your suggestions will help shape our next update.")}</p></div>`;
+  setTimeout(()=>{document.getElementById("hgFbDlg").hidden=true},1800);
+ }finally{btn.disabled=false}
+});
+document.querySelector("#lang")?.addEventListener("click",()=>setTimeout(fbLang,0));
+
 gateLang();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!document.body.classList.contains("locked"))check()});
 check();
 }
 </script>
+<!-- Homeo Guru: customer feedback popup -->
+<style>
+#hgFbDlg{position:fixed;inset:0;z-index:10000;background:rgba(15,28,21,.62);display:grid;place-items:center;padding:16px;backdrop-filter:blur(2px)}
+#hgFbDlg[hidden]{display:none}
+.hgFbCard{background:#fdfbf6;color:#1b2620;border:1px solid #d9d1bf;border-radius:16px;padding:20px;width:min(94vw,430px);box-shadow:0 18px 48px rgba(0,0,0,.35);font:14px/1.5 system-ui,'Noto Sans Tamil',sans-serif}
+.hgFbCard h3{margin:0 0 4px;font-size:18px;color:#1b3b2b}
+.hgFbStars{display:flex;justify-content:center;gap:8px;margin:12px 0 4px}
+.hgFbStars button{background:none;border:0;font-size:34px;line-height:1;cursor:pointer;color:#d1d5db;padding:2px 4px;transition:transform .12s,color .12s}
+.hgFbStars button:hover,.hgFbStars button.on{color:#d49b27;transform:scale(1.1)}
+#hgFbRLbl{text-align:center;font-size:13px;font-weight:700;color:#8a6116;min-height:20px;margin-bottom:10px}
+#hgFbTxt{width:100%;box-sizing:border-box;border:1px solid #cfc6b2;border-radius:10px;padding:10px;font:inherit;background:#fff;resize:vertical;min-height:76px}
+#hgFbTxt:focus{outline:2px solid #b8892f;border-color:#b8892f}
+</style>
+<div id="hgFbDlg" hidden role="dialog" aria-modal="true" aria-labelledby="hgFbT">
+ <div class="hgFbCard">
+  <div id="hgFbBody">
+   <h3 id="hgFbT"></h3>
+   <div id="hgFbSub" style="font-size:13px;color:#516058"></div>
+   <div id="hgFbStars" class="hgFbStars" role="group" aria-label="Rating">
+    <button type="button" data-v="1" aria-label="1 star">★</button>
+    <button type="button" data-v="2" aria-label="2 stars">★</button>
+    <button type="button" data-v="3" aria-label="3 stars">★</button>
+    <button type="button" data-v="4" aria-label="4 stars">★</button>
+    <button type="button" data-v="5" aria-label="5 stars">★</button>
+   </div>
+   <div id="hgFbRLbl"></div>
+   <label for="hgFbTxt" id="hgFbLbl" style="display:block;font-weight:600;font-size:13px;color:#1b3b2b;margin-bottom:5px"></label>
+   <textarea id="hgFbTxt" rows="3" maxlength="1000"></textarea>
+   <div id="hgFbErr" style="color:#b3261e;font-size:13px;min-height:18px;margin-top:6px"></div>
+   <div style="display:flex;gap:8px;margin-top:8px">
+    <button id="hgFbSend" type="button" style="flex:1;min-height:42px;border:0;border-radius:10px;background:#b8892f;color:#fff;font:inherit;font-weight:700;cursor:pointer"></button>
+    <button id="hgFbLater" type="button" style="min-height:42px;padding:0 16px;border:1px solid #cfc6b2;border-radius:10px;background:#fff;color:#1b3b2b;font:inherit;cursor:pointer"></button>
+   </div>
+  </div>
+ </div>
+</div>
 <!-- Homeo Guru: version + update notice -->
 <style>.hgver{border:1px solid #ffffff55;background:transparent;color:inherit;border-radius:99px;padding:2px 10px;font:600 12px/1.6 system-ui,sans-serif;cursor:pointer;margin-left:8px;white-space:nowrap}.hgver:hover{background:#ffffff22}</style>
 <div id="hgUpd" hidden role="status" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16261e;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px #0005;width:min(92vw,440px);font:14px/1.5 system-ui,'Noto Sans Tamil',sans-serif">
