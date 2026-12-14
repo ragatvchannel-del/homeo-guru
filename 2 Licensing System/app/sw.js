@@ -1,7 +1,7 @@
 // Homeo Guru — offline helper. Always tries the network first, so updates
 // arrive as soon as they are pushed; the saved copy is used only when offline.
-const CACHE = "hg-app-v2";
-const CORE = ["/app/", "/app/manifest.webmanifest", "/app/icons/icon-192.png", "/app/icons/icon-512.png", "/config.js"];
+const CACHE = "hg-app-v3";
+const CORE = ["/app/", "/app/manifest.webmanifest?v=2", "/app/icons/icon-192.png?v=2", "/app/icons/icon-512.png?v=2", "/app/icons/maskable-512.png?v=2", "/config.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {
