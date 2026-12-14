@@ -1,7 +1,7 @@
 {
-  "version": 16,
+  "version": 17,
   "notes": {
-    "ta": "Homeo Guru லோகோ இப்போது எல்லாத் திரைகளிலும் மேலே இடதுபுறம்.",
-    "en": "The Homeo Guru logo now shows at the top left of every screen."
+    "ta": "Control panel (Super Admin / Reseller / Admin) இப்போது தமிழ், English, हिन्दी, മലയാളം நான்கு மொழிகளிலும்.",
+    "en": "Control panel (Super Admin / Reseller / Admin) now in Tamil, English, Hindi and Malayalam."
   }
 }
