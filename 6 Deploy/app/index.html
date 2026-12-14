@@ -1211,12 +1211,13 @@ function applyLang(){
 }
 const STOP=new Set(["in","of","on","at","to","the","for","and","or","with","from","is","are","was","my","me"]);
 function words(q){return q.toLowerCase().split(/[\s,./+]+/).filter(w=>w.length>1&&!STOP.has(w))}
+function phrases(q){return q.toLowerCase().split(/[\/,+]+/).map(s=>s.trim().replace(/\s+/g," ")).filter(s=>s.length>1)}
 function keys(c){return c.k.concat([c.en.toLowerCase(),HI[c.id]||""],(HK[c.id]||"").split(" ")).filter(Boolean)}
 const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-const hasW=(txt,w)=>{if(/^[a-z0-9]+$/.test(w))return new RegExp(`(?:^|[^a-z0-9])${escRe(w)}`).test(txt);return txt.includes(w)};
-const hi=(txt,ws)=>{let out=esc(txt);if(!ws||!ws.length)return out;const pat=ws.slice().sort((a,b)=>b.length-a.length).map(escRe).join("|");if(!pat)return out;return out.replace(new RegExp(`(${pat})`,"gi"),`<mark class="hl">$1</mark>`)};
+const hasW=(txt,w)=>{if(/^[a-z0-9 ]+$/.test(w))return new RegExp(`(?:^|[^a-z0-9])${escRe(w)}(?:$|[^a-z0-9])`).test(txt);return txt.includes(w)};
+const hi=(txt,ps)=>{let out=esc(txt);if(!ps||!ps.length)return out;const pat=ps.slice().sort((a,b)=>b.length-a.length).map(p=>/^[a-z0-9 ]+$/.test(p)?`\\b${escRe(p)}\\b`:escRe(p)).join("|");if(!pat)return out;return out.replace(new RegExp(`(${pat})`,"gi"),`<mark class="hl">$1</mark>`)};
 function render(){
- const q=$("#q").value.trim().toLowerCase(), ws=words(q);
+ const q=$("#q").value.trim().toLowerCase(), ws=words(q), ps=phrases(q);
  const hits=q?FLAGS.filter(f=>f.k.some(k=>q.includes(k))):[];
  const li=lang==="ta"?0:lang==="en"?1:2;
  $("#alert").classList.toggle("on",hits.length>0);
@@ -1224,10 +1225,15 @@ function render(){
  const cScore=c=>{
   if(!q)return 0;
   const K=keys(c);let sc=0;
-  for(const k of K){if(q.includes(k))sc+=10+k.length*0.1;else if(ws.some(w=>w.length>2&&(k.startsWith(w)||hasW(k,w))))sc+=5}
+  for(const k of K){if(ps.some(p=>p===k||p.includes(k))||q.includes(k))sc+=10+k.length*0.1;else if(ws.some(w=>w.length>2&&(k.startsWith(w)||hasW(k,w))))sc+=5}
   if(ws.length){
    let rHits=0;
-   for(const r of c.r){const txt=(r[0]+" "+r[2]+" "+r[3]).toLowerCase();const h=ws.filter(w=>w.length>2&&hasW(txt,w)).length;if(h>rHits)rHits=h}
+   for(const r of c.r){
+    const txt=(r[0]+" "+r[2]+" "+r[3]).toLowerCase();
+    const ph=ps.filter(p=>hasW(txt,p)).length;
+    const h=ph*3+ws.filter(w=>w.length>2&&hasW(txt,w)).length;
+    if(h>rHits)rHits=h;
+   }
    sc+=rHits*3;
   }
   return sc;
@@ -1241,8 +1247,9 @@ function render(){
   const rs=c.r.map((r,i)=>{
    const txt=(r[0]+" "+r[2]+" "+r[3]).toLowerCase();
    const ind=(r[2]+" "+r[3]).toLowerCase();
-   let s=ws.filter(w=>w.length>2&&!K.some(k=>hasW(k,w))&&hasW(txt,w)).length;
-   let ms=ws.filter(w=>w.length>1&&hasW(txt,w)).length;
+   const ph=ps.filter(p=>hasW(txt,p)).length;
+   let s=ph*4+ws.filter(w=>w.length>2&&!K.some(k=>hasW(k,w))&&hasW(txt,w)).length;
+   let ms=ph*3+ws.filter(w=>w.length>1&&hasW(txt,w)).length;
    if(q.length>3&&ind.includes(q)){s+=3;ms+=2}
    for(let j=0;j+1<ws.length;j++){if(ind.includes(ws[j]+" "+ws[j+1])){s+=2;ms+=1}}
    return{r,i,s,ms};
@@ -1261,10 +1268,10 @@ function render(){
   const qr=c.id==="q"?null:(c.r.find(r=>r[1].startsWith("Q")&&!r[4])||c.r.find(r=>r[1].startsWith("Q")));
   if(qr){const qi=rs.findIndex(x=>x.r===qr);if(qi>1)rs.splice(1,0,rs.splice(qi,1)[0])}
   const pick=c.id==="q"?"":`<div class="pick"><span>${T("sumFirst")}: <b>${rs[0].r[0]} ${rs[0].r[1]}</b></span>${qr&&qr!==rs[0].r?`<span class="pq">${T("sumQ")}: <b>${qr[0]} Q</b>${qr[4]?` (${T("extOnly")})`:""}</span>`:""}</div>`;
-  return `<section class="cond"><h2>${cname(c)}<small>${csub(c)}</small></h2>${cnote(c)?`<p class="cnote">${cnote(c)}</p>`:""}${pick}${rs.map(({r,s},n)=>card(r,n===0&&c.id!=="q"?(s?T("best"):T("first")):"",s>0&&n===0,r===qr,c.id==="q"?"":c.id,ws)).join('')}</section>`}).join('');
+  return `<section class="cond"><h2>${cname(c)}<small>${csub(c)}</small></h2>${cnote(c)?`<p class="cnote">${cnote(c)}</p>`:""}${pick}${rs.map(({r,s},n)=>card(r,n===0&&c.id!=="q"?(s?T("best"):T("first")):"",s>0&&n===0,r===qr,c.id==="q"?"":c.id,ps)).join('')}</section>`}).join('');
  const tops=[...agg.values()].sort((a,b)=>b.ms-a.ms||b.conds.length-a.conds.length||b.score-a.score);
  const bestRec=lang==="ta"?"சிறந்த பரிந்துரை":lang==="hi"?"सर्वोत्तम सुझाव":"Best recommended";
- const best=q&&tops.length?`<section class="best"><h2>${T("bestH")}</h2><p class="h">${T("bestHint")}</p>${tops.slice(0,6).map(({c,r,s,ms,conds},idx)=>{const p0=r[1].split(/[ /]/)[0],inS=has(r[0],!!r[4],c.id);return `<div class="bi"><div><b>${s||ms||conds.length>1?"★ ":""}${hi(r[0],ws)}</b> <span class="pot${p0==="Q"?" q":p0==="Ointment"?" oi":""}">${r[1]}</span>${idx===0?`<span class="brec">★ ${bestRec}</span>`:""}<small>${conds.map(x=>hi(x,ws)).join(" • ")} — ${hi(lang==="ta"?r[2]:r[3],ws)}</small></div><button class="add${inS?" in":""}" data-n="${esc(r[0])}" data-p="${esc(p0)}" data-e="${r[4]?1:""}" data-c="${c.id}">${inS?"✓":T("add")}</button></div>`}).join('')}</section>`:"";
+ const best=q&&tops.length?`<section class="best"><h2>${T("bestH")}</h2><p class="h">${T("bestHint")}</p>${tops.slice(0,6).map(({c,r,s,ms,conds},idx)=>{const p0=r[1].split(/[ /]/)[0],inS=has(r[0],!!r[4],c.id);return `<div class="bi"><div><b>${s||ms||conds.length>1?"★ ":""}${hi(r[0],ps)}</b> <span class="pot${p0==="Q"?" q":p0==="Ointment"?" oi":""}">${r[1]}</span>${idx===0?`<span class="brec">★ ${bestRec}</span>`:""}<small>${conds.map(x=>hi(x,ps)).join(" • ")} — ${hi(lang==="ta"?r[2]:r[3],ps)}</small></div><button class="add${inS?" in":""}" data-n="${esc(r[0])}" data-p="${esc(p0)}" data-e="${r[4]?1:""}" data-c="${c.id}">${inS?"✓":T("add")}</button></div>`}).join('')}</section>`:"";
  $("#res").innerHTML=best+html;
 }
 const has=(n,ext,c)=>slip.some(x=>x.n===n&&!!x.ext===ext&&(x.c||"")===(c||""));
