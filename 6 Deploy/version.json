@@ -1,7 +1,1 @@
-{
-  "version": 17,
-  "notes": {
-    "ta": "Control panel (Super Admin / Reseller / Admin) இப்போது தமிழ், English, हिन्दी, മലയാളം நான்கு மொழிகளிலும்.",
-    "en": "Control panel (Super Admin / Reseller / Admin) now in Tamil, English, Hindi and Malayalam."
-  }
-}
+{"version": 18, "notes": {"ta": "Reseller / Admin link திறக்கும்போது வேறு கணக்கில் உள்நுழைந்திருந்தால், அந்த நபராக உள்நுழைய கேட்கும்.", "en": "Opening a Reseller / Admin / doctor link while signed in as someone else now asks to sign in as that person."}}

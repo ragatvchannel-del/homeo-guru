@@ -2,7 +2,7 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8">
-<meta name="hg-version" content="17">
+<meta name="hg-version" content="18">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Homeo Guru</title>
 <link rel="manifest" href="/app/manifest.webmanifest?v=2"><meta name="theme-color" content="#1f4d3a"><link rel="icon" type="image/png" sizes="32x32" href="/app/icons/favicon-32.png?v=2"><link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Homeo Guru">
@@ -1810,6 +1810,12 @@ $("#cpF").addEventListener("submit",async e=>{
 async function check(){
  const {data:{session}}=await sb.auth.getSession();
  if(!session)return lock(null);
+ const qu=new URLSearchParams(location.search).get("u");
+ if(qu&&!window.hgUok){window.hgUok=1;try{const {data:pu}=await sb.from("profiles").select("username,full_name").eq("id",session.user.id).maybeSingle();
+  if(pu&&String(pu.username||"").toLowerCase()!==qu.trim().toLowerCase()){const nm=pu.full_name||pu.username||"";
+   if(confirm(t(`இந்த link "${qu}"-க்கானது. நீங்கள் இப்போது ${nm} ஆக உள்நுழைந்துள்ளீர்கள்.\n\nOK = ${qu} ஆக உள்நுழை\nCancel = ${nm} ஆகவே தொடர்`,`This link is for "${qu}". You are signed in now as ${nm}.\n\nOK = sign in as ${qu}\nCancel = continue as ${nm}`,`यह लिंक "${qu}" के लिए है। आप अभी ${nm} के रूप में लॉगिन हैं।\n\nOK = ${qu} के रूप में लॉगिन\nCancel = ${nm} के रूप में जारी रखें`,`ഈ ലിങ്ക് "${qu}"-നുള്ളതാണ്. നിങ്ങൾ ഇപ്പോൾ ${nm} ആയി ലോഗിൻ ചെയ്തിരിക്കുന്നു.\n\nOK = ${qu} ആയി ലോഗിൻ\nCancel = ${nm} ആയി തുടരുക`))){
+    await sb.auth.signOut({scope:"local"});try{localStorage.removeItem("hlic")}catch(e){}if($("#gU"))$("#gU").value=qu;return lock(null)}
+   history.replaceState(null,"",location.pathname)}}catch(e){}}
  const {data,error}=await sb.rpc("customer_status");
  if(!error)return unlock(data);
  if(/NOT_CUSTOMER/.test(error.message)){const st=await staffInfo();if(st&&st!=="BLOCKED")return unlock(st);await sb.auth.signOut({scope:"local"});return lock(st==="BLOCKED"?()=>t(...MSG.BLOCKED):null)} // staff open the app directly
