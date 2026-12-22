@@ -2,7 +2,7 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8">
-<meta name="hg-version" content="22">
+<meta name="hg-version" content="24">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Homeo Guru</title>
 <link rel="manifest" href="/app/manifest.webmanifest?v=2"><meta name="theme-color" content="#1f4d3a"><link rel="icon" type="image/png" sizes="32x32" href="/app/icons/favicon-32.png?v=2"><link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Homeo Guru">
@@ -376,7 +376,36 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:20px 0 40
 #fuList{max-height:280px;overflow-y:auto;margin-top:6px;display:grid;gap:6px}
 .fr{display:grid;gap:2px;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 10px;min-height:44px;font-size:14px}
 .fr b{font-size:15px}.fr small{color:var(--mute);font-size:13px}
-.futag{margin:8px 0 0;font-size:13px;font-weight:600;color:var(--gold)}
+.futag{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--gold)}
+.remB{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border-radius:10px;border:1px dashed var(--gold);background:transparent;color:inherit;font-weight:600;font-size:14px}
+.remB[aria-expanded=true]{background:light-dark(#fdf8ec,#22301f);border-style:solid}
+.remB .rn{min-width:22px;height:22px;border-radius:99px;background:var(--red);color:#fff;font-size:12px;display:inline-grid;place-items:center;padding:0 6px}
+#remBox{margin-top:8px;border:1px solid var(--gold);border-radius:12px;padding:8px;background:var(--bg);max-height:420px;overflow-y:auto}
+.rmG{font-size:12px;font-weight:700;color:var(--mute);margin:8px 2px 4px;text-transform:uppercase;letter-spacing:.3px}
+.rmG.od{color:var(--red)}.rmG.td{color:var(--gold)}
+.rm{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;margin-bottom:6px;display:grid;gap:6px}
+.rm b{font-size:15px}.rm small{display:block;color:var(--mute);font-size:12.5px;line-height:1.4}
+.rm .ok{color:#1e9e4a;font-weight:600}
+.rmA{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 44px;gap:6px}
+.rmA a,.rmA button{min-height:40px;border-radius:8px;border:1px solid var(--green);background:transparent;color:inherit;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 6px;text-align:center;line-height:1.2}
+.rmA a{background:#1e9e4a;border-color:#1e9e4a;color:#fff}
+.rmA a[aria-disabled=true]{opacity:.45;pointer-events:none}
+.rmA .x{border-color:var(--line);color:var(--mute);font-size:18px}
+.nxRow{margin-top:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;padding:10px;border:1px solid var(--gold);border-radius:12px;background:light-dark(#fdf8ec,#22301f)}
+#slip .nxRow label{margin:0;font-size:14px;font-weight:700;color:var(--ink)}
+.nxQ{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.nxQ button{min-height:36px;min-width:44px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:13px;padding:0 10px}
+.nxQ button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.nxQ .nxd{flex-basis:100%;font-size:13px;color:var(--gold);font-weight:600;margin:0}
+.fuRow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin-top:10px}
+#slip .fuRow label{margin:0;font-size:14px;font-weight:700;color:var(--ink)}
+#slip #fuN.on{border-color:var(--gold);border-width:2px;color:var(--gold);font-weight:700;background-color:light-dark(#fdf8ec,#22301f)}
+.fuHist{margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.fuHist summary{cursor:pointer;padding:8px 12px;font-size:13px;font-weight:600;min-height:40px;display:flex;align-items:center}
+#fuHL{display:grid;gap:6px;padding:0 8px 8px}
+.fh{display:grid;gap:2px;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;min-height:44px;font-size:13px;color:inherit}
+.fh b{color:var(--green)}:root[data-theme=dark] .fh b{color:#cfe3d5}
+.fh small{color:var(--mute)}
 .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .acts button,.acts a{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--green);background:transparent;font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 12px;color:inherit}
 .acts #clm{flex-basis:100%;border-color:var(--red);color:var(--red)}
@@ -397,8 +426,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:20px 0 40
  <aside id="slip">
   <h2 data-k="slipH"></h2>
   <div class="pt2"><button type="button" id="clr" data-k="clear"></button><button type="button" id="fu" data-k="fu" aria-expanded="false"></button></div>
+  <button type="button" id="remB" class="remB" aria-expanded="false"></button>
+  <div id="remBox" hidden><div id="remList"></div></div>
   <div id="fuBox" hidden><input id="fuQ" type="search" autocomplete="off" data-kp="fuS" aria-label="Search patients"><div id="fuList"></div></div>
+  <div class="fuRow"><label for="fuN" id="fuNL"></label><select id="fuN"></select></div>
   <p id="fuTag" class="futag" hidden></p>
+  <details id="fuHist" class="fuHist" hidden><summary id="fuHS"></summary><div id="fuHL"></div></details>
   <div class="pg"><div><label for="dr" data-k="doctor"></label><input id="dr" placeholder="Dr. "></div><div><label for="cn" data-k="clinic"></label><input id="cn"></div></div>
   <div class="pg"><div class="w"><label for="ct" data-k="cityL"></label><input id="ct" data-kp="cityP" maxlength="40"></div></div>
   <div class="pg"><div class="w"><label for="ca" data-k="addrL"></label><input id="ca" data-kp="addrP"></div><div class="w"><label for="tg" data-k="tagL"></label><input id="tg" data-kp="tagP" maxlength="80"></div></div>
@@ -410,6 +443,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:20px 0 40
    <div class="w"><label for="pl" data-k="place"></label><input id="pl"></div>
   </div>
   <div id="items"></div>
+  <div class="nxRow"><label for="nx" id="nxL"></label><input id="nx" type="date"><div class="nxQ" id="nxQ"></div></div>
   <label for="nt" data-k="note"></label><textarea id="nt" rows="2"></textarea>
   <div class="acts"><a id="wa" class="wa" href="#" target="_blank" rel="noopener" aria-disabled="true" data-k="send"></a><a id="sms" class="sms" href="#" target="_blank" rel="noopener" aria-disabled="true" data-k="smsBtn"></a><button id="clm" data-k="clearMed"></button><button id="cp" data-k="copy"></button></div>
   <div id="smsBox" hidden><p id="smsH"></p><ol><li id="sms1"></li><li id="sms2"></li><li id="sms3"></li></ol><div class="sb"><button type="button" id="smsCpT"></button><button type="button" id="smsCpN"></button></div><pre id="smsPrev"></pre></div>
@@ -1316,7 +1350,7 @@ function def(p,ext){
 function when(x){const tl=T("times").filter((_,i)=>x.t[i]);return x.ac?T("acute"):tl.length?T("nT")(tl.length,tl.join(", ")):T("pickT")}
 function doseText(x){const f=T("food")[x.food];return `${x.fm==="oint"?"":x.q+" "}${T("unit")[x.fm]} • ${when(x)}${f!=="—"?" • "+f:""} • ${x.days} ${T("days")}`}
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
-const FIELDS=["pn","pa","pd","wn","pl","nt","cn","dr","cc","ca","tg","ct"];
+const FIELDS=["pn","pa","pd","wn","pl","nt","cn","dr","cc","ca","tg","ct","nx"];
 
 let sel=new Set(), slip=[];
 try{const s=JSON.parse(localStorage.getItem("hslip")||"null");if(s){slip=(s.items||[]).map(x=>({...def(x.p,x.ext),...x}));FIELDS.forEach(k=>{if(s[k]!=null)$("#"+k).value=s[k]})}}catch(e){}
@@ -1328,7 +1362,7 @@ function applyLang(){
  document.querySelectorAll("[data-kp]").forEach(e=>e.placeholder=T(e.dataset.kp));
  $("#lang").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
  try{campApply()}catch(e){}
- chips();fuTagDraw();if(!$("#fuBox").hidden)fuDraw();
+ chips();fuTagDraw();remDraw();nxDraw();if(!$("#fuBox").hidden)fuDraw();
  drawSlip();render();
 }
 const STOP=new Set(["in","of","on","at","to","the","for","and","or","with","from","is","are","was","my","me"]);
@@ -1402,16 +1436,66 @@ function card(r,star,top,kq,cid,ws){
  const ext=!!r[4],p0=r[1].split(/[ /]/)[0],inS=has(r[0],ext,cid);
  return `<div class="rem${top?" top":""}${kq?" keyq":""}"><div class="rh"><div>${star?`<span class="star">${star}</span>`:""}${kq?`<span class="star qs">${T("keyQ")}</span>`:""}<h3>${hi(r[0],ws)}</h3><div class="meta"><span class="pot${p0==="Q"?" q":p0==="Ointment"?" oi":""}">${r[1]}</span>${ext?`<span class="ext">${T("extOnly")}</span>`:""}</div></div><button class="add${inS?" in":""}" data-n="${esc(r[0])}" data-p="${esc(p0)}" data-e="${ext?1:""}" data-c="${cid}">${inS?"✓":T("add")}</button></div><p>${hi(rInd(r),ws)}</p>${lang==="ta"?`<p class="use">${hi(r[3],ws)}</p>`:""}<p class="dose">${T("usual")}: ${doseText(def(p0,ext))}</p></div>`;
 }
-let fuPrev="";
+let fuPrev="",fuN=0,fuHist=[];
+const FUO={ta:n=>n?(n===1?"முதல் ஃபாலோ-அப்":`${n}-வது ஃபாலோ-அப்`):"முதல் வருகை (புதியவர்)",en:n=>n?`${n}${(n%100>10&&n%100<14)?"th":["th","st","nd","rd"][n%10]||"th"} follow-up`:"First visit (new)",hi:n=>n?(["","पहला","दूसरा","तीसरा","चौथा"][n]||n+"वाँ")+" फॉलो-अप":"पहली विज़िट (नया)",ml:n=>n?`${n}-ാം ഫോളോ-അപ്പ്`:"ആദ്യ സന്ദർശനം (പുതിയത്)"};
+const fuL=n=>(FUO[lang]||FUO.en)(n);
+const FUX={ta:["வருகை","முந்தைய வருகை","முந்தைய வருகைகள்","தட்டினால் அந்த மருந்துகள் ஏற்றப்படும்","அடுத்து"],en:["Visit","Previous visit","Previous visits","tap to load those medicines","Next"],hi:["विज़िट","पिछली विज़िट","पिछली विज़िटें","दवाएँ लोड करने के लिए छुएँ","अगला"],ml:["സന്ദർശനം","മുൻ സന്ദർശനം","മുൻ സന്ദർശനങ്ങൾ","ആ മരുന്നുകൾ ലോഡ് ചെയ്യാൻ തൊടുക","അടുത്തത്"]};
+const fuX=i=>(FUX[lang]||FUX.en)[i];
+const dmy=d=>String(d||"").split("-").reverse().join("/");
+const fuNext=x=>x.v.filter(v=>v.d!==today()).length;
 const PK="hpat";
 function pats(){try{return JSON.parse(localStorage.getItem(PK)||"[]")}catch(e){return[]}}
 function savePat(){const n=$("#pn").value.trim(),m=$("#wn").value.replace(/\D/g,"");if(!n&&!m)return;const k=m||n.toLowerCase();
  let L=pats();const old=L.find(x=>x.k===k);L=L.filter(x=>x.k!==k);
- const v=(old?old.v:[]).filter(x=>x.d!==$("#pd").value).concat([{d:$("#pd").value,items:JSON.parse(JSON.stringify(slip)),nt:$("#nt").value}]).slice(-20);
- L.unshift({k,n,a:$("#pa").value,m:$("#wn").value,p:$("#pl").value,v});try{localStorage.setItem(PK,JSON.stringify(L.slice(0,500)))}catch(e){}}
+ const v=(old?old.v:[]).filter(x=>x.d!==$("#pd").value).concat([{d:$("#pd").value,items:JSON.parse(JSON.stringify(slip)),nt:$("#nt").value,fu:fuN,nx:$("#nx").value}]).slice(-20);
+ L.unshift({k,n,a:$("#pa").value,m:$("#wn").value,p:$("#pl").value,v,nx:$("#nx").value,rem:""});try{localStorage.setItem(PK,JSON.stringify(L.slice(0,500)))}catch(e){}remDraw()}
 function fuDraw(){const q=$("#fuQ").value.trim().toLowerCase(),L=pats().filter(x=>!q||x.n.toLowerCase().includes(q)||x.m.includes(q));
- $("#fuList").innerHTML=L.length?L.slice(0,50).map(x=>{const lv=x.v[x.v.length-1];return `<button type="button" class="fr" data-k="${esc(x.k)}"><b>${esc(x.n||"-")}${x.a?`, ${esc(x.a)}`:""}</b><small>${esc(x.m||"")} ${x.p?"• "+esc(x.p):""}</small><small>${T("last")}: ${esc(lv.d.split("-").reverse().join("/"))} • ${x.v.length} ${T("visits")} • ${lv.items.map(i=>esc(i.n.split(" ")[0])).join(", ")}</small></button>`}).join(''):`<p class="note">${T("fuNone")}</p>`}
-function fuTagDraw(){const t=$("#fuTag");t.hidden=!fuPrev;t.textContent=fuPrev?`${T("fuLine")}: ${fuPrev.split("-").reverse().join("/")}`:""}
+ $("#fuList").innerHTML=L.length?L.slice(0,50).map(x=>{const lv=x.v[x.v.length-1];return `<button type="button" class="fr" data-k="${esc(x.k)}"><b>${esc(x.n||"-")}${x.a?`, ${esc(x.a)}`:""}</b><small>${esc(x.m||"")} ${x.p?"• "+esc(x.p):""}</small><small>${T("last")}: ${esc(lv.d.split("-").reverse().join("/"))} • ${x.v.length} ${T("visits")} • ${fuX(4)}: <b>${fuL(fuNext(x))}</b> • ${lv.items.map(i=>esc(i.n.split(" ")[0])).join(", ")}</small></button>`}).join(''):`<p class="note">${T("fuNone")}</p>`}
+function fuTagDraw(){
+ const s=$("#fuN");s.innerHTML=Array.from({length:Math.max(21,fuN+1)},(_,i)=>`<option value="${i}"${i===fuN?" selected":""}>${fuL(i)}</option>`).join('');s.classList.toggle("on",fuN>0);
+ $("#fuNL").textContent=fuX(0);
+ const t=$("#fuTag");t.hidden=!fuPrev;t.textContent=fuPrev?`${fuX(1)}: ${dmy(fuPrev)}`:"";
+ const h=$("#fuHist");h.hidden=!fuHist.length;$("#fuHS").textContent=`🗂 ${fuX(2)} (${fuHist.length}) — ${fuX(3)}`;
+ $("#fuHL").innerHTML=fuHist.map((v,i)=>({v,i})).reverse().map(({v,i})=>`<button type="button" class="fh" data-hv="${i}"><span><b>${fuL(v.fu??i)}</b> • ${esc(dmy(v.d))}</span><small>${v.items.map(x=>esc(x.n.split(" ")[0]+" "+x.p)).join(", ")||"-"}</small>${v.nt?`<small>${esc(v.nt)}</small>`:""}</button>`).join('');
+}
+$("#fuN").addEventListener("change",e=>{fuN=+e.target.value;fuTagDraw();save()});
+$("#fuHL").addEventListener("click",e=>{const b=e.target.closest("[data-hv]");if(!b)return;const v=fuHist[+b.dataset.hv];if(!v)return;slip=JSON.parse(JSON.stringify(v.items));drawSlip();render();$("#msg").textContent=T("fuLoaded")});
+// ---------- follow-up reminders: next visit date + due list ----------
+let nxTouched=!!$("#nx").value;
+const RMT={ta:{next:"அடுத்த வருகை",none:"இல்லை",d:"நாள்",btn:"🔔 ஃபாலோ-அப் ரிமைண்டர்",od:"வரத் தவறியவர்கள்",td:"இன்று",tm:"நாளை",wk:"இந்த வாரம்",empty:"வரவிருக்கும் ஃபாலோ-அப் இல்லை. பிரிஸ்கிரிப்ஷனில் 'அடுத்த வருகை' தேதி போட்டு அனுப்பினால் இங்கே வரும்.",wa:"📲 WhatsApp நினைவூட்டு",open:"திற",sent:"✓ நினைவூட்டப்பட்டது",late:n=>`${n} நாள் தாமதம்`,inD:n=>`${n} நாளில்`,clr:"இந்த ரிமைண்டரை நீக்கவா?",due:n=>`🔔 இன்று ${n} ஃபாலோ-அப் ரிமைண்டர்`,
+ msg:(n,dt,wd,c,dr)=>`வணக்கம் ${n},\n${c?c+" — ":""}உங்கள் ஃபாலோ-அப் வருகை நாள்: *${dt} (${wd})*.\nமருந்து முடிந்ததும் தவறாமல் வந்து பாருங்கள். வர முடியவில்லை என்றால் இந்த எண்ணுக்குத் தெரிவியுங்கள்.${dr?"\n— "+dr:""}`},
+ en:{next:"Next visit",none:"None",d:"days",btn:"🔔 Follow-up reminders",od:"Missed",td:"Today",tm:"Tomorrow",wk:"This week",empty:"No follow-ups coming up. Set a 'Next visit' date on the prescription and send it; it will show here.",wa:"📲 WhatsApp reminder",open:"Open",sent:"✓ Reminded",late:n=>`${n} day${n>1?"s":""} late`,inD:n=>`in ${n} days`,clr:"Remove this reminder?",due:n=>`🔔 ${n} follow-up reminder${n>1?"s":""} today`,
+ msg:(n,dt,wd,c,dr)=>`Hello ${n},\n${c?c+" — ":""}your follow-up visit is due on *${dt} (${wd})*.\nPlease come in when your medicines finish. If you cannot come, please reply to this number.${dr?"\n— "+dr:""}`},
+ hi:{next:"अगली विज़िट",none:"नहीं",d:"दिन",btn:"🔔 फॉलो-अप रिमाइंडर",od:"छूट गए",td:"आज",tm:"कल",wk:"इस हफ़्ते",empty:"कोई आने वाला फॉलो-अप नहीं। पर्चे में 'अगली विज़िट' की तारीख डालकर भेजें, यहाँ दिखेगा।",wa:"📲 WhatsApp रिमाइंडर",open:"खोलें",sent:"✓ याद दिलाया",late:n=>`${n} दिन देर`,inD:n=>`${n} दिन में`,clr:"यह रिमाइंडर हटाएँ?",due:n=>`🔔 आज ${n} फॉलो-अप रिमाइंडर`,
+ msg:(n,dt,wd,c,dr)=>`नमस्ते ${n},\n${c?c+" — ":""}आपकी फॉलो-अप विज़िट की तारीख: *${dt} (${wd})*।\nदवा खत्म होने पर ज़रूर आएँ। न आ सकें तो इस नंबर पर बताएँ।${dr?"\n— "+dr:""}`},
+ ml:{next:"അടുത്ത സന്ദർശനം",none:"ഇല്ല",d:"ദിവസം",btn:"🔔 ഫോളോ-അപ്പ് റിമൈൻഡർ",od:"വരാത്തവർ",td:"ഇന്ന്",tm:"നാളെ",wk:"ഈ ആഴ്ച",empty:"വരാനിരിക്കുന്ന ഫോളോ-അപ്പ് ഇല്ല. കുറിപ്പടിയിൽ 'അടുത്ത സന്ദർശനം' തീയതി ഇട്ട് അയച്ചാൽ ഇവിടെ കാണാം.",wa:"📲 WhatsApp ഓർമ്മപ്പെടുത്തൽ",open:"തുറക്കുക",sent:"✓ ഓർമ്മിപ്പിച്ചു",late:n=>`${n} ദിവസം വൈകി`,inD:n=>`${n} ദിവസത്തിൽ`,clr:"ഈ റിമൈൻഡർ നീക്കണോ?",due:n=>`🔔 ഇന്ന് ${n} ഫോളോ-അപ്പ് റിമൈൻഡർ`,
+ msg:(n,dt,wd,c,dr)=>`നമസ്കാരം ${n},\n${c?c+" — ":""}നിങ്ങളുടെ ഫോളോ-അപ്പ് സന്ദർശന തീയതി: *${dt} (${wd})*.\nമരുന്ന് തീരുമ്പോൾ തീർച്ചയായും വരുക. വരാൻ കഴിയില്ലെങ്കിൽ ഈ നമ്പറിൽ അറിയിക്കുക.${dr?"\n— "+dr:""}`}};
+const RM=k=>(RMT[lang]||RMT.en)[k];
+const addD=(d,n)=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+n);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`};
+const dDiff=d=>Math.round((new Date(d+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);
+const wday=d=>{try{return new Date(d+"T00:00:00").toLocaleDateString({ta:"ta-IN",en:"en-IN",hi:"hi-IN",ml:"ml-IN"}[lang]||"en-IN",{weekday:"long"})}catch(e){return ""}};
+function nxAuto(){if(nxTouched)return;const m=Math.max(0,...slip.map(x=>+x.days||0));$("#nx").value=slip.length&&m?addD($("#pd").value||today(),m):""}
+function nxDraw(){const v=$("#nx").value,dd=v?dDiff(v):null;$("#nxL").textContent="📅 "+RM("next");
+ $("#nxQ").innerHTML=[3,5,7,10,15,30].map(n=>`<button type="button" data-nx="${n}" aria-pressed="${v===addD($("#pd").value||today(),n)}">+${n}</button>`).join('')+`<button type="button" data-nx="0" aria-pressed="${!v}">${RM("none")}</button>`+(v?`<p class="nxd">${dmy(v)} • ${wday(v)}${dd>0?" • "+RM("inD")(dd):""}</p>`:"")}
+$("#nxQ").addEventListener("click",e=>{const b=e.target.closest("[data-nx]");if(!b)return;nxTouched=true;const n=+b.dataset.nx;$("#nx").value=n?addD($("#pd").value||today(),n):"";nxDraw();save()});
+$("#nx").addEventListener("input",()=>{nxTouched=true;nxDraw()});
+const remPhone=x=>{const m=String(x.m||"").replace(/\D/g,"").replace(/^0/,"");if(m.length===10)return ($("#cc").value.replace(/\D/g,"")||"91")+m;return m.length>=11&&m.length<=13?m:""};
+function remDue(){return pats().filter(x=>x.nx&&dDiff(x.nx)<=7).sort((a,b)=>a.nx<b.nx?-1:1)}
+function remDraw(){const L=remDue(),due=L.filter(x=>dDiff(x.nx)<=0&&x.rem!==today()).length,b=$("#remB");
+ b.innerHTML=`<span>${RM("btn")}</span>${due?`<b class="rn">${due}</b>`:""}`;b.dataset.due=due;
+ if($("#remBox").hidden)return;
+ const grp=[["od",x=>dDiff(x.nx)<0],["td",x=>dDiff(x.nx)===0],["tm",x=>dDiff(x.nx)===1],["wk",x=>dDiff(x.nx)>1]];
+ const c=$("#cn").value.trim(),dr=$("#dr").value.trim();
+ $("#remList").innerHTML=L.length?grp.map(([g,f])=>{const xs=L.filter(f);if(!xs.length)return "";return `<p class="rmG ${g}">${RM(g)} (${xs.length})</p>`+xs.map(x=>{const dd=dDiff(x.nx),ph=remPhone(x),lv=x.v[x.v.length-1]||{items:[]},nN=fuNext(x);
+  const href=ph?`https://wa.me/${ph}?text=${encodeURIComponent(RM("msg")(x.n||"",dmy(x.nx),wday(x.nx),c,dr))}`:"#";
+  return `<div class="rm"><div><b>${esc(x.n||"-")}${x.a?`, ${esc(x.a)}`:""}</b><small>📅 ${esc(dmy(x.nx))} • ${esc(wday(x.nx))}${dd<0?` • <span style="color:var(--red)">${RM("late")(-dd)}</span>`:""} • ${esc(fuL(nN))}</small><small>${esc(x.m||"")} • ${lv.items.map(i=>esc(i.n.split(" ")[0]+" "+i.p)).join(", ")}</small>${x.rem?`<small class="ok">${RM("sent")} ${esc(dmy(x.rem))}</small>`:""}</div>
+  <div class="rmA"><a href="${href}" target="_blank" rel="noopener" data-rw="${esc(x.k)}" aria-disabled="${!ph}">${RM("wa")}</a><button type="button" data-ro="${esc(x.k)}">${RM("open")}</button><button type="button" class="x" data-rx="${esc(x.k)}" aria-label="Remove">×</button></div></div>`}).join('')}).join(''):`<p class="note" style="margin:6px">${RM("empty")}</p>`}
+function remSet(k,ch){let L=pats();const x=L.find(p=>p.k===k);if(!x)return;ch(x);try{localStorage.setItem(PK,JSON.stringify(L))}catch(e){}remDraw()}
+$("#remB").addEventListener("click",()=>{const o=$("#remBox").hidden;$("#remBox").hidden=!o;$("#remB").setAttribute("aria-expanded",o);remDraw()});
+$("#remList").addEventListener("click",e=>{const w=e.target.closest("[data-rw]"),o=e.target.closest("[data-ro]"),x=e.target.closest("[data-rx]");
+ if(w){if(w.getAttribute("aria-disabled")==="true"){e.preventDefault();return}const k=w.dataset.rw;setTimeout(()=>remSet(k,p=>{p.rem=today()}),300);return}
+ if(x){if(confirm(RM("clr")))remSet(x.dataset.rx,p=>{p.nx="";p.rem=""});return}
+ if(o){const k=o.dataset.ro;$("#remBox").hidden=true;$("#remB").setAttribute("aria-expanded","false");$("#fuBox").hidden=false;$("#fu").setAttribute("aria-expanded","true");$("#fuQ").value="";fuDraw();const b=[...document.querySelectorAll("#fuList .fr")].find(b=>b.dataset.k===k);if(b)b.click()}});
 function cnT(){const c=$("#cn").value.trim(),t=$("#ct").value.trim();return [c,t].filter(Boolean).join(", ").toUpperCase()}
 function campOn(){try{return mode==="camp"&&!!camp}catch(e){return false}}
 function drN(){const d=$("#dr").value.trim();return /^dr\b\.?/i.test(d)?d.replace(/^dr\b\.?\s*/i,"Dr. "):"Dr. "+d}
@@ -1420,12 +1504,13 @@ function msg(){
  const pd=v("pd").split("-").reverse().join("/");
  const cp=campOn()?`⛺ *${camp.name||T("cpDef")}*${camp.place?`\n📍 ${camp.place}`:""}`:"";
  const top=`*${T("rx").toUpperCase()}*${cnT()?`\n*${cnT()}*`:""}${v("dr")?`\n\n*${drN()}*`:""}${cp?`\n\n${cp}`:""}`;
- const pat=[`${R.d}: ${pd||"-"}`,fuPrev?`${T("fuLine")}: ${fuPrev.split("-").reverse().join("/")}`:"",`${R.n}: ${v("pn")||"-"}`,`${R.a}: ${v("pa")||"-"}`,`${R.m}: ${v("wn")||"-"}`,`${R.p}: ${v("pl")||"-"}`].filter(Boolean).join("\n");
+ const pat=[`${R.d}: ${pd||"-"}`,fuN?`*${fuL(fuN)}*${fuPrev?` — ${fuX(1)}: ${dmy(fuPrev)}`:""}`:"",`${R.n}: ${v("pn")||"-"}`,`${R.a}: ${v("pa")||"-"}`,`${R.m}: ${v("wn")||"-"}`,`${R.p}: ${v("pl")||"-"}`].filter(Boolean).join("\n");
  const groups=[];slip.forEach(x=>{const k=x.c||"";let g=groups.find(g=>g.k===k);if(!g)groups.push(g={k,items:[]});g.items.push(x)});
  groups.sort((a,b)=>(a.k?0:1)-(b.k?0:1));let no=0;
  const body=groups.map(g=>{const h=g.k?`▪ *${T("forD")}: ${dname(g.k)}*`:(groups.length>1?`▪ *${T("other")}*`:"");
   const meds=g.items.map(x=>`${++no}. *${x.n} ${x.p}*\n     ${doseText(x)}`).join("\n\n");return h?`${h}\n\n${meds}`:meds}).join(`\n\n\n`);
  const parts=[top,pat,HR,body];
+if(v("nx"))parts.push(`📅 *${RM("next")}:* ${dmy(v("nx"))} (${wday(v("nx"))})`);
  if(v("nt"))parts.push(`*${T("note")}:*\n\n${v("nt")}`);
  if(slip.some(x=>x.fm!=="ext"&&x.fm!=="oint"))parts.push(HR,`*${T("advT")}:*\n\n${T("advice").split("\n").join("\n\n")}`);
  if(v("dr")||cnT()||v("ca")||v("tg"))parts.push(HR,[v("dr")?`*${drN()}*`:"",cnT()?`*${cnT()}*`:"",v("ca")?`📍 ${v("ca")}`:"",v("tg")?`_${v("tg")}_`:""].filter(Boolean).join("\n"));
@@ -1435,9 +1520,9 @@ function num(){const cc=$("#cc").value.replace(/\D/g,""),n=$("#wn").value.replac
 const plain=()=>{const R=RX[lang],v=k=>$("#"+k).value.trim();
  const groups=[];slip.forEach(x=>{const k=x.c||"";let g=groups.find(g=>g.k===k);if(!g)groups.push(g={k,items:[]});g.items.push(x)});
  groups.sort((a,b)=>(a.k?0:1)-(b.k?0:1));let no=0;
- const head=[T("rx").toUpperCase()+(cnT()?"\n"+cnT():""),v("dr")?drN():"",campOn()?`${T("mCamp").replace("⛺ ","")}: ${camp.name||T("cpDef")}${camp.place?", "+camp.place:""}`:"",`${R.d}: ${v("pd").split("-").reverse().join("/")}`,`${R.n}: ${v("pn")||"-"}${v("pa")?", "+v("pa"):""}`].filter(Boolean).join("\n");
+ const head=[T("rx").toUpperCase()+(cnT()?"\n"+cnT():""),v("dr")?drN():"",campOn()?`${T("mCamp").replace("⛺ ","")}: ${camp.name||T("cpDef")}${camp.place?", "+camp.place:""}`:"",`${R.d}: ${v("pd").split("-").reverse().join("/")}`,fuN?fuL(fuN)+(fuPrev?` (${fuX(1)}: ${dmy(fuPrev)})`:""):"",`${R.n}: ${v("pn")||"-"}${v("pa")?", "+v("pa"):""}`].filter(Boolean).join("\n");
  const body=groups.map(g=>(g.k?`${dname(g.k)}:\n`:"")+g.items.map(x=>`${++no}) ${x.n} ${x.p}\n   ${doseText(x).replace(/ • /g,", ")}`).join("\n")).join("\n\n");
- return [head,body,v("nt")?`${T("note")}: ${v("nt")}`:"",slip.some(x=>x.fm!=="ext"&&x.fm!=="oint")?T("advS"):"",[v("dr")?drN():"",v("ca")].filter(Boolean).join(", ")].filter(Boolean).join("\n\n")};
+ return [head,body,v("nx")?`${RM("next")}: ${dmy(v("nx"))} (${wday(v("nx"))})`:"",v("nt")?`${T("note")}: ${v("nt")}`:"",slip.some(x=>x.fm!=="ext"&&x.fm!=="oint")?T("advS"):"",[v("dr")?drN():"",v("ca")].filter(Boolean).join(", ")].filter(Boolean).join("\n\n")};
 function updWA(){const n=num(),a=$("#wa"),sm=$("#sms"),ok=n&&slip.length;
  if(ok){a.href=`https://wa.me/${n}?text=${encodeURIComponent(msg())}`;sm.href=`sms:+${n}${/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?"&":"?"}body=${encodeURIComponent(plain())}`}
  else{a.href="#";sm.href="#"}
@@ -1452,7 +1537,7 @@ function drawSlip(){
   <div class="fl"><span>${T("timeL")}</span><div class="tm">${T("times").map((t,j)=>`<button type="button" data-t="${j}" aria-pressed="${!!x.t[j]&&!x.ac}">${t}</button>`).join('')}</div></div>
   <div class="r3"><label class="fl"><span>${T("foodL")}</span><select class="fd">${T("food").map((f,j)=>`<option value="${j}"${j==x.food?" selected":""}>${f==="—"?T("noFood"):f}</option>`).join('')}</select></label><button type="button" class="ac" data-ac="1" aria-pressed="${!!x.ac}">${T("often")}</button></div>
   <p class="ds">${esc(doseText(x))}</p></div>`).join(''):`<p class="note" style="margin-top:12px">${T("tapAdd")}</p>`;
- save();
+ nxAuto();nxDraw();save();
 }
 $("#lang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lang=b.dataset.l;try{localStorage.setItem("hlang",lang)}catch(err){}applyLang()});
 $("#f").addEventListener("submit",e=>{e.preventDefault();render()});
@@ -1581,10 +1666,10 @@ campApply();
 $("#clm").addEventListener("click",()=>{slip=[];drawSlip();render();$("#msg").textContent=T("mCleared")});
 $("#fu").addEventListener("click",()=>{const o=$("#fuBox").hidden;$("#fuBox").hidden=!o;$("#fu").setAttribute("aria-expanded",o);if(o){$("#fuQ").value="";fuDraw()}});
 $("#fuQ").addEventListener("input",fuDraw);
-$("#fuList").addEventListener("click",e=>{const b=e.target.closest(".fr");if(!b)return;const x=pats().find(p=>p.k===b.dataset.k);if(!x)return;const lv=x.v[x.v.length-1];
+$("#fuList").addEventListener("click",e=>{const b=e.target.closest(".fr");if(!b)return;const x=pats().find(p=>p.k===b.dataset.k);if(!x)return;const pv=x.v.filter(v=>v.d!==today()),lv=pv[pv.length-1]||x.v[x.v.length-1];fuHist=pv;fuN=pv.length;nxTouched=false;
  $("#pn").value=x.n;$("#pa").value=x.a||"";$("#wn").value=x.m||"";$("#pl").value=x.p||"";$("#pd").value=today();$("#nt").value="";
  fuPrev=lv.d;slip=JSON.parse(JSON.stringify(lv.items));$("#fuBox").hidden=true;$("#fu").setAttribute("aria-expanded","false");fuTagDraw();drawSlip();render();$("#msg").textContent=T("fuLoaded")});
-$("#clr").addEventListener("click",()=>{$("#smsBox").hidden=true;fuPrev="";fuTagDraw();$("#fuBox").hidden=true;$("#fu").setAttribute("aria-expanded","false");slip=[];["pn","pa","wn","pl","nt"].forEach(k=>$("#"+k).value="");$("#pd").value=today();$("#msg").textContent="";drawSlip();render()});
+$("#clr").addEventListener("click",()=>{$("#smsBox").hidden=true;fuPrev="";fuN=0;fuHist=[];$("#nx").value="";nxTouched=false;fuTagDraw();$("#fuBox").hidden=true;$("#fu").setAttribute("aria-expanded","false");slip=[];["pn","pa","wn","pl","nt"].forEach(k=>$("#"+k).value="");$("#pd").value=today();$("#msg").textContent="";drawSlip();render()});
 applyLang();
 }
 </script>
@@ -2138,6 +2223,7 @@ body.hgCust .hgShare{display:inline-flex}
  #mnav button[aria-pressed=true]{background:var(--green);color:#fff}
  #mnav .bdg{position:absolute;top:3px;left:calc(50% + 8px);min-width:22px;height:22px;border-radius:99px;background:var(--gold);color:#fff;font-size:13px;display:inline-grid;place-items:center;padding:0 6px;border:2px solid var(--card)}
  #mnav .bdg[hidden]{display:none}
+ #mnav .rdot::before{content:"🔔";position:absolute;top:2px;right:calc(50% + 12px);font-size:13px;animation:mb 1s ease 2}
  #mnav .bump{animation:mb .5s ease}
  @keyframes mb{40%{transform:scale(1.35)}}
  /* added toast */
@@ -2229,6 +2315,8 @@ body.hgCust .hgShare{display:inline-flex}
     open.has(k) ? open.delete(k) : open.add(k); rows();
   });
   new MutationObserver(rows).observe($m("#items"), { childList: true });
+  const rb = $m("#remB"), rxb = $m('#mnav [data-v=rx]');
+  if (rb) { const bell = () => rxb.classList.toggle("rdot", +rb.dataset.due > 0); new MutationObserver(bell).observe(rb, { attributes: true, attributeFilter: ["data-due"] }); bell(); }
 
   // "Added" toast with a shortcut to the prescription
   let tt = 0;
