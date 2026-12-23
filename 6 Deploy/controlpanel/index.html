@@ -2,7 +2,7 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8">
-<meta name="hg-version" content="24">
+<meta name="hg-version" content="25">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Homeo Guru — Control panel</title><link rel="icon" type="image/png" href="/app/icons/favicon-32.png?v=2"><link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png?v=2">
@@ -96,7 +96,7 @@ dialog form{display:grid;gap:12px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><img src="/app/icons/icon-192.png?v=2" alt="Homeo Guru" width="44" height="44" style="width:44px;height:44px;flex:none;filter:drop-shadow(0 2px 6px #0005)"><h1>Homeo Guru — <span data-en="Control panel">கட்டுப்பாட்டுப் பலகை</span></h1><button type="button" class="hgver" data-hg-ver style="color:#fff"></button><div class="lg" id="lg" role="group" aria-label="Language"><button data-l="ta">தமிழ்</button><button data-l="en">English</button><button data-l="hi">हिन्दी</button><button data-l="ml">മലയാളം</button></div><span id="who" class="hide"></span><span id="roleB" class="badge hide"></span><a id="openApp" class="btn sm hide" href="../app/" style="display:inline-flex;align-items:center;text-decoration:none;color:#fff" data-en="Open prescription app">மருந்துச் சீட்டு ஆப் திற</a><button id="out" class="btn sm hide" data-en="Log out">வெளியேறு</button></div></header>
+<header><div class="wrap"><img src="/app/icons/icon-192.png?v=2" alt="Homeo Guru" width="44" height="44" style="width:44px;height:44px;flex:none;filter:drop-shadow(0 2px 6px #0005)"><h1>Homeo Guru — <span data-en="Control panel">கட்டுப்பாட்டுப் பலகை</span></h1><button type="button" class="hgver" data-hg-ver style="color:#fff"></button><div class="lg" id="lg" role="group" aria-label="Language"><button data-l="ta">தமிழ்</button><button data-l="en">English</button><button data-l="hi">हिन्दी</button><button data-l="ml">മലയാളം</button></div><span id="who" class="hide"></span><span id="roleB" class="badge hide"></span><button type="button" id="shareB" class="btn sm hide" style="background:var(--gold);border-color:var(--gold);font-weight:700"></button><a id="openApp" class="btn sm hide" href="../app/" style="display:inline-flex;align-items:center;text-decoration:none;color:#fff" data-en="Open prescription app">மருந்துச் சீட்டு ஆப் திற</a><button id="out" class="btn sm hide" data-en="Log out">வெளியேறு</button></div></header>
 
 <section id="login">
  <h2 data-en="Login">உள்நுழைவு</h2>
@@ -284,6 +284,7 @@ $("#lg").addEventListener("click", e => {
   const b = e.target.closest("button[data-l]"); if (!b || b.dataset.l === lang) return;
   lang = b.dataset.l; try { localStorage.setItem("hlang", lang); } catch (err) {}
   applyStatic();
+  shLbl();
   if (me) { $("#roleB").textContent = ROLE[me.role]; buildCreateForm(); drawStock(); drawKids(); drawKeys(); }
 });
 
@@ -338,7 +339,7 @@ async function start() {
   $("#swB").classList.add("hide"); $("#lf").classList.remove("hide");
   me = data;
   $("#login").classList.add("hide"); $("#app").classList.remove("hide");
-  ["#who","#roleB","#out","#openApp"].forEach(s => $(s).classList.remove("hide"));
+  ["#who","#roleB","#out","#openApp","#shareB"].forEach(s => $(s).classList.remove("hide")); shLbl();
   $("#who").textContent = me.full_name || me.username; $("#roleB").textContent = ROLE[me.role];
   $("#genCard").classList.toggle("hide", me.role !== "super_admin");
   $("#sendCard").classList.toggle("hide", me.role !== "super_admin");
@@ -664,6 +665,25 @@ $("#cpt").addEventListener("click", async e => {
   if (b.dataset.cp === "onoff") { const { error } = await sb.rpc("set_coupon", { p_code: c.code, p_active: !c.active }); if (error) return tell(errText(error)); return load(); }
   if (b.dataset.cp === "del") { if (!confirm(t(`கூப்பன் ${c.code}-ஐ நீக்கவா?`, `Delete coupon ${c.code}?`, `कूपन ${c.code} हटाएँ?`, `കൂപ്പൺ ${c.code} ഇല്ലാതാക്കണോ?`))) return; const { error } = await sb.rpc("set_coupon", { p_code: c.code, p_delete: true }); if (error) return tell(errText(error)); tell(t("நீக்கப்பட்டது","Deleted")); load(); }
 });
+// ---------- header Share button: one reusable free-demo coupon per person ----------
+const SH_MARK = "இலவச டெமோ • Free demo";
+function shLbl() { const b = document.getElementById("shareB"); if (b) b.textContent = t("📤 பகிர் — இலவச டெமோ", "📤 Share — free demo", "📤 शेयर — मुफ़्त डेमो", "📤 ഷെയർ — സൗജന്യ ഡെമോ"); }
+$("#shareB").addEventListener("click", async () => {
+  const b = $("#shareB"); if (!me || b.disabled) return; b.disabled = true;
+  try {
+    let d = 7; try { const { data } = await sb.rpc("get_ref_settings"); if (data && +data.days) d = +data.days; } catch {}
+    let c = coupons.find(x => x.owner_id === me.id && x.kind === "demo" && +x.days === d && x.title === SH_MARK && cpState(x) === "ok");
+    if (!c) {
+      const { data, error } = await sb.rpc("create_coupon", { p_kind: "demo", p_days: d, p_title: SH_MARK, p_valid_to: null, p_valid_from: null, p_max_uses: null });
+      if (error) return tell(errText(error));
+      await load(); c = coupons.find(x => x.code === data);
+    }
+    if (!c) return;
+    if (me.role !== "super_admin" && !keys.some(k => k.holder_id === me.id && k.status === "available" && k.kind === "demo"))
+      tell(t("கவனம்: உங்களிடம் டெமோ கீ இல்லை — இந்த லிங்கில் சேருபவருக்கு டெமோ கிடைக்காது. மேலிருந்து டெமோ கீ வாங்குங்கள்.", "Note: you have no demo keys left — people who join through this link will not get a demo. Get demo keys from above.", "ध्यान दें: आपके पास डेमो कुंजी नहीं है — इस लिंक से जुड़ने वालों को डेमो नहीं मिलेगा। ऊपर से डेमो कुंजी लें।", "ശ്രദ്ധിക്കുക: നിങ്ങളുടെ പക്കൽ ഡെമോ കീ ഇല്ല — ഈ ലിങ്ക് വഴി ചേരുന്നവർക്ക് ഡെമോ ലഭിക്കില്ല. മുകളിൽ നിന്ന് ഡെമോ കീ വാങ്ങുക."));
+    await showPoster(c);
+  } finally { b.disabled = false; }
+});
 // Poster: 1080×1350 PNG with the offer, code, dates and a QR that opens the coupon page
 async function posterBlob(c) {
   try { await Promise.all([document.fonts.load('700 80px "Noto Sans Tamil"'), document.fonts.load('400 30px "Noto Sans Tamil"'), document.fonts.load('700 60px "Hanken Grotesk"')]); } catch {}
@@ -676,7 +696,7 @@ async function posterBlob(c) {
   if (c.title) { g.fillStyle = "#f5efdf"; g.font = F(600, 40); g.fillText(c.title.slice(0, 40), W / 2, 305); }
   // offer band
   g.fillStyle = "#b8892f"; const by = 345; g.beginPath(); g.roundRect(90, by, W - 180, 170, 28); g.fill();
-  g.fillStyle = "#fff"; g.font = F(800, cpOffer(c).length > 16 ? 64 : 80); g.fillText(cpOffer(c), W / 2, by + 112);
+  g.fillStyle = "#fff"; { let fs = 80; g.font = F(800, fs); while (fs > 36 && g.measureText(cpOffer(c)).width > W - 260) { fs -= 4; g.font = F(800, fs); } } g.fillText(cpOffer(c), W / 2, by + 112);
   // code
   g.fillStyle = "#f5efdf"; g.font = F(400, 34); g.fillText(t("கூப்பன் கோடு","Coupon code"), W / 2, 590);
   g.setLineDash([14, 10]); g.strokeStyle = "#e9d7a8"; g.lineWidth = 4; g.beginPath(); g.roundRect(250, 615, W - 500, 110, 20); g.stroke(); g.setLineDash([]);
